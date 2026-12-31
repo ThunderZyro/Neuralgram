@@ -6,11 +6,13 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Owner / primary user: ThunderZyro
-Current version: 0.4.0 (implementation preview branch)
+Current version: 0.5.0 (implementation preview branch)
 Hosting: GitHub Pages
 Site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
 Current implementation branch: feature/v0.4-forward-propagation
+Review: Draft pull request #1 contains v0.4 and v0.5 work.
+Production main is unchanged until the PR is merged.
 
 PURPOSE
 -------
@@ -19,7 +21,7 @@ through editable diagrams, signal animations, short explanations, and optional
 equations. The intended audience includes beginners. Keep explanations concrete
 and avoid assuming advanced algebra knowledge.
 
-CURRENT STATUS — V0.4 IMPLEMENTATION
+CURRENT STATUS — V0.5 IMPLEMENTATION
 -----------------------------------
 1. Minimal home page
    - Compact introduction and three module cards.
@@ -40,19 +42,16 @@ CURRENT STATUS — V0.4 IMPLEMENTATION
    - Editable neuron count per hidden layer: 1–6 neurons.
    - Editable output layer: 1–4 neurons.
    - SVG network diagram redraws nodes and fully connected links between
-     each adjacent pair of layers when architecture controls change.
-   - Signal animations between layers respect the animation preference.
-   - Click or keyboard-select any neuron to inspect its layer and role.
+     each adjacent pair when architecture controls change.
+   - Signal animations respect the animation preference.
+   - Click or keyboard-select neurons to inspect their layer and role.
    - Live summary of layer sizes, total neuron count, and connection count.
-   - Reset architecture control.
    - "Run forward pass" carries the current layer sizes into the simulator.
 
-4. Forward Pass Simulator (v0.4)
+4. Forward Pass Simulator
    - Route: /learn/forward-pass, within the HashRouter URL.
    - Can be opened directly with a default example network or launched from
      Architecture Explorer with the current architecture.
-   - Deterministic demonstration inputs, weights, and biases; no random values.
-   - ReLU activation for hidden and output neurons.
    - Calculates one neuron at a time, from the first hidden layer to output.
    - SVG network displays input values, computed activations, and pending nodes.
    - Signal animation highlights the active incoming connections.
@@ -60,9 +59,23 @@ CURRENT STATUS — V0.4 IMPLEMENTATION
      pre-activation value, and final activation.
    - Playback supports Play, Pause, Next, Previous, Replay, and Reset.
    - Respects diagram-label and animation preferences.
-   - Inputs, weights, and biases are fixed demonstration values in v0.4.
 
-5. Ten themes
+5. Editable parameters (v0.5)
+   - Input values can be edited in the parameter editor.
+   - Every connection weight between adjacent layers can be edited.
+   - Every non-input neuron bias can be edited.
+   - Weights are stored by destination layer, destination neuron, and source
+     neuron. Biases are stored by destination layer and neuron.
+   - Values are bounded to -10 through 10.
+   - All changes recalculate the complete network immediately.
+   - The playback position resets after a parameter edit so the next pass uses
+     the new values consistently.
+   - Reset parameters restores deterministic example inputs, weights, and biases.
+   - Edited values are session-only and are not persisted after refresh or route
+     changes.
+   - ReLU is currently used for all non-input layers.
+
+6. Ten themes
    - Neural Dark
    - Arctic Light
    - Violet Nebula
@@ -74,14 +87,14 @@ CURRENT STATUS — V0.4 IMPLEMENTATION
    - Cyber Lime
    - Midnight Gold
 
-6. Shared settings
+7. Shared settings
    - Bottom-left settings dock on every route.
    - Theme selection across all ten themes.
    - Font size: 90% to 120%.
    - Animation intensity: Reduced, Standard, Full.
    - Diagram labels toggle.
    - Default explanation: Visual or Math.
-   - Preferences saved to localStorage and applied across routes.
+   - Display preferences saved to localStorage and applied across routes.
 
 TECH STACK
 -----------
@@ -92,7 +105,7 @@ TECH STACK
 - KaTeX and react-katex for math typesetting
 - lucide-react
 - CSS custom properties and data-theme selectors for themes
-- Space Grotesk and JetBrains Mono fonts
+- Node.js built-in test runner
 
 ROUTES
 ------
@@ -113,26 +126,26 @@ IMPORTANT FILES
 - src/pages/HomePage.jsx                Minimal module launcher.
 - src/pages/NeuronPage.jsx              Neuron lesson.
 - src/pages/ArchitecturePage.jsx        Architecture controls and run action.
-- src/pages/ForwardPassPage.jsx         Forward pass playback and layout.
+- src/pages/ForwardPassPage.jsx         Forward pass playback and parameter state.
 - src/components/Header.jsx             Main navigation.
 - src/components/NeuronDiagram.jsx      Single-neuron SVG diagram.
 - src/components/NetworkCanvas.jsx     Architecture SVG.
 - src/components/ForwardPassCanvas.jsx Animated forward-pass SVG.
 - src/components/CalculationPanel.jsx   Per-neuron calculation display.
+- src/components/ParameterEditor.jsx  Editable inputs, weights, and biases.
 - src/components/PlaybackControls.jsx  Simulation playback.
 - src/components/SettingsPanel.jsx     Shared preferences panel.
 - src/context/ThemeContext.jsx          Preference state and localStorage.
 - src/themes/themes.js                  Ten theme definitions.
-- src/utils/forwardPass.js              Deterministic forward calculations.
+- src/utils/forwardPass.js              Parameter normalization and calculations.
 - src/styles.css                        Design system and responsive styles.
-- tests/forwardPass.test.js              Calculation tests.
-- README.md                              User-facing documentation.
+- tests/forwardPass.test.js             Calculation and parameter tests.
+- README.md                              User-facing project documentation.
 
 NOT IMPLEMENTED YET
 -------------------
-- Editable numeric input values, weights, and biases with live recalculations.
-- Activation-function selector (ReLU, sigmoid, tanh, etc.).
-- Separate activation-function explorer and comparison.
+- Activation selector and sigmoid / tanh options; all layers currently use ReLU.
+- Parameter persistence or reusable saved network presets.
 - Loss-function visualizer.
 - Gradient descent playground.
 - Backpropagation animation.
@@ -145,12 +158,11 @@ NOT IMPLEMENTED YET
 
 ROADMAP
 -------
-1. v0.5 — Editable input values, weights, and biases with live calculations.
-2. v0.6 — Activation-function explorer and selectable activations.
-3. v0.7 — Loss functions and gradient descent.
-4. v0.8 — Backpropagation visualization.
-5. v0.9 — Training playground and simple datasets.
-6. v1.0 — Reinforcement learning introduction and a small agent playground.
+1. v0.6 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
+2. v0.7 — Loss functions and gradient descent.
+3. v0.8 — Backpropagation visualization.
+4. v0.9 — Training playground with simple datasets.
+5. v1.0 — Reinforcement learning introduction and a small agent playground.
 
 DEVELOPMENT RULES
 -----------------
@@ -162,7 +174,7 @@ DEVELOPMENT RULES
 - Explain ideas in simple language before introducing equations.
 - Offer Visual and Math modes where useful.
 - Do not add controls that do not work.
-- Preserve settings across routes and refreshes.
+- Preserve display settings across routes and refreshes.
 - Respect the animation preference and the operating system's reduced-motion
   preference.
 - Do not add user-supplied images until the owner supplies and approves them.

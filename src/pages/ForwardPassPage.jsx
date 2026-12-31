@@ -3,9 +3,15 @@ import { ArrowLeft, Network } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import CalculationPanel from "../components/CalculationPanel.jsx";
 import ForwardPassCanvas from "../components/ForwardPassCanvas.jsx";
+import ParameterEditor from "../components/ParameterEditor.jsx";
 import PlaybackControls from "../components/PlaybackControls.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
-import { createForwardPass, getVisibleLayerValues, normalizeArchitecture } from "../utils/forwardPass.js";
+import {
+  createDefaultParameters,
+  createForwardPass,
+  getVisibleLayerValues,
+  normalizeArchitecture,
+} from "../utils/forwardPass.js";
 
 const DEFAULT_NETWORK = { inputCount: 3, hiddenSizes: [3, 3], outputCount: 2 };
 
@@ -16,7 +22,16 @@ export default function ForwardPassPage() {
     () => normalizeArchitecture(location.state?.architecture ?? DEFAULT_NETWORK),
     [location.state]
   );
-  const model = useMemo(() => createForwardPass(architecture), [architecture]);
+  const architectureKey = JSON.stringify(architecture);
+  const defaultParameters = useMemo(() => createDefaultParameters(architecture), [architecture]);
+  const [parameterState, setParameterState] = useState(null);
+  const parameters = parameterState?.architectureKey === architectureKey
+    ? parameterState.value
+    : defaultParameters;
+  const model = useMemo(
+    () => createForwardPass(architecture, parameters),
+    [architecture, parameters]
+  );
   const [stepIndex, setStepIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -48,6 +63,34 @@ export default function ForwardPassPage() {
   const complete = completedSteps === model.steps.length;
   const networkShape = [model.architecture.inputCount, ...model.architecture.hiddenSizes, model.architecture.outputCount].join(" → ");
 
+  const saveParameters = (nextParameters) => {
+    setIsPlaying(false);
+    setStepIndex(-1);
+    setParameterState({ architectureKey, value: nextParameters });
+  };
+
+  const updateInput = (inputIndex, value) => {
+    const nextParameters = {
+      ...parameters,
+      inputValues: parameters.inputValues.map((current, index) => index === inputIndex ? value : current),
+    };
+    saveParameters(nextParameters);
+  };
+
+  const updateWeight = (layerIndex, neuronIndex, sourceIndex, value) => {
+    const nextWeights = parameters.weights.map((layer) => layer.map((neuron) => [...neuron]));
+    nextWeights[layerIndex][neuronIndex][sourceIndex] = value;
+    saveParameters({ ...parameters, weights: nextWeights });
+  };
+
+  const updateBias = (layerIndex, neuronIndex, value) => {
+    const nextBiases = parameters.biases.map((layer) => [...layer]);
+    nextBiases[layerIndex][neuronIndex] = value;
+    saveParameters({ ...parameters, biases: nextBiases });
+  };
+
+  const resetParameters = () => saveParameters(defaultParameters);
+
   const previous = () => {
     setIsPlaying(false);
     setStepIndex((current) => Math.max(-1, current - 1));
@@ -75,9 +118,9 @@ export default function ForwardPassPage() {
         <div>
           <span className="eyebrow"><span className="eyebrow-line" /> MODULE 03</span>
           <h1>Forward <span>Pass.</span></h1>
-          <p>Watch information move through the network, one neuron at a time.</p>
+          <p>Edit the numbers and see how the network output changes.</p>
         </div>
-        <span className="version-chip">V0.4</span>
+        <span className="version-chip">V0.5</span>
       </div>
 
       <section className="forward-summary-bar">
@@ -85,6 +128,15 @@ export default function ForwardPassPage() {
         <div><span>NEURONS</span><strong>{model.totalNeurons}</strong></div>
         <div><span>CONNECTIONS</span><strong>{model.connectionCount}</strong></div>
       </section>
+
+      <ParameterEditor
+        model={model}
+        parameters={parameters}
+        onInputChange={updateInput}
+        onWeightChange={updateWeight}
+        onBiasChange={updateBias}
+        onReset={resetParameters}
+      />
 
       <section className="forward-layout">
         <div className="canvas-card forward-canvas-card">

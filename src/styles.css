@@ -394,3 +394,60 @@ button { font: inherit; }
   .weighted-row strong, .weighted-row b { font-size: .56rem; }
   .module-grid { grid-template-columns: 1fr; }
 }
+
+
+/* v0.5 — Editable network parameters */
+.parameter-editor-card {
+  margin: 0 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.parameter-editor-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.parameter-editor-summary::-webkit-details-marker { display: none; }
+.parameter-editor-summary > div { display: grid; gap: 4px; }
+.parameter-editor-summary strong { color: var(--text); font-size: .83rem; }
+.parameter-editor-summary > div > span:last-child { color: var(--muted); font-size: .66rem; }
+.parameter-summary-action { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font: .6rem "JetBrains Mono", monospace; }
+.parameter-summary-action > span { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid var(--border); border-radius: 7px; font-size: 1rem; }
+.parameter-editor-card[open] .parameter-summary-action > span { transform: rotate(45deg); }
+.parameter-editor-body { display: grid; gap: 0; padding: 0 16px 14px; }
+.parameter-group { padding: 14px 0; border-top: 1px solid var(--border); }
+.parameter-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.parameter-group-heading > div { display: grid; gap: 4px; }
+.parameter-group-heading h3 { margin: 0; color: var(--text); font-size: .78rem; font-weight: 600; }
+.parameter-group-heading > span { color: var(--muted); font: .56rem "JetBrains Mono", monospace; }
+.parameter-input-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.parameter-field { display: grid; min-width: 0; gap: 5px; }
+.parameter-field > span { overflow: hidden; color: var(--muted); font: .55rem "JetBrains Mono", monospace; text-overflow: ellipsis; white-space: nowrap; }
+.parameter-field input { width: 100%; min-width: 0; height: 32px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; outline: none; color: var(--text); background: var(--surface-soft); font: .65rem "JetBrains Mono", monospace; }
+.parameter-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent); }
+.parameter-table-scroll { width: 100%; overflow-x: auto; scrollbar-color: var(--faint) transparent; }
+.parameter-table { width: 100%; border-collapse: separate; border-spacing: 6px 5px; }
+.parameter-table th { min-width: 65px; color: var(--muted); font: 500 .56rem "JetBrains Mono", monospace; text-align: center; white-space: nowrap; }
+.parameter-table th:first-child { min-width: 48px; text-align: left; }
+.parameter-table th:last-child { min-width: 76px; color: var(--accent-2); }
+.parameter-table td { min-width: 65px; padding: 0; }
+.parameter-table td .parameter-field { gap: 0; }
+.parameter-table td .parameter-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.parameter-table .parameter-field input { text-align: center; }
+.parameter-table tbody th { color: var(--text-soft); font-weight: 600; }
+.parameter-editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.parameter-editor-footer > span { color: var(--faint); font-size: .6rem; }
+.parameter-editor-footer .reset-button { display: inline-flex; width: auto; gap: 7px; padding: 0 9px; font-size: .61rem; }
+@media (max-width: 680px) {
+  .parameter-editor-summary { padding: 12px; }
+  .parameter-editor-body { padding: 0 12px 12px; }
+  .parameter-input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .parameter-group-heading > span { font-size: .5rem; }
+  .parameter-table th, .parameter-table td { min-width: 60px; }
+  .parameter-editor-footer { align-items: flex-start; flex-direction: column; }
+}

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  createDefaultParameters,
   createForwardPass,
   getVisibleLayerValues,
   normalizeArchitecture,
@@ -63,4 +64,53 @@ test("reveals neuron values only after their calculation step", () => {
 
   const finished = getVisibleLayerValues(model, model.steps.length);
   assert.deepEqual(finished[2], model.outputs);
+});
+
+test("changing an input, connection weight, or bias changes calculations", () => {
+  const architecture = { inputCount: 2, hiddenSizes: [2], outputCount: 1 };
+  const defaults = createDefaultParameters(architecture);
+  const original = createForwardPass(architecture, defaults);
+
+  const editedParameters = {
+    inputValues: [1.5, 0.4],
+    weights: defaults.weights.map((layer) => layer.map((neuron) => [...neuron])),
+    biases: defaults.biases.map((layer) => [...layer]),
+  };
+  editedParameters.weights[0][0][0] = 1.7;
+  editedParameters.biases[0][0] = 0.9;
+
+  const updated = createForwardPass(architecture, editedParameters);
+  assert.notEqual(updated.steps[0].activation, original.steps[0].activation);
+  assert.notDeepEqual(updated.outputs, original.outputs);
+});
+
+test("recalculates later layers from the edited previous-layer activations", () => {
+  const architecture = { inputCount: 2, hiddenSizes: [1], outputCount: 1 };
+  const parameters = createDefaultParameters(architecture);
+  parameters.inputValues = [1, 1];
+  parameters.weights[0][0] = [1, 1];
+  parameters.biases[0][0] = 0;
+  parameters.weights[1][0] = [2];
+  parameters.biases[1][0] = 0;
+
+  const model = createForwardPass(architecture, parameters);
+  assert.equal(model.steps[0].activation, 2);
+  assert.equal(model.steps[1].weightedInputs[0].inputValue, 2);
+  assert.equal(model.outputs[0], 4);
+});
+
+test("parameter normalization fills missing values and clamps extremes", () => {
+  const architecture = { inputCount: 1, hiddenSizes: [1], outputCount: 1 };
+  const defaults = createDefaultParameters(architecture);
+  const normalized = createForwardPass(architecture, {
+    inputValues: [20],
+    weights: [[[ -20 ]], [[1]]],
+    biases: [[-12], [12]],
+  }).parameters;
+
+  assert.equal(normalized.inputValues[0], 10);
+  assert.equal(normalized.weights[0][0][0], -10);
+  assert.equal(normalized.biases[0][0], -10);
+  assert.equal(normalized.biases[1][0], 10);
+  assert.equal(defaults.inputValues.length, 1);
 });

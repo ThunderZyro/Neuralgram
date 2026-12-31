@@ -13,6 +13,12 @@ function boundedInteger(value, fallback, min, max) {
   return Math.min(max, Math.max(min, Math.round(number)));
 }
 
+function boundedParameter(value, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return round(Math.min(10, Math.max(-10, number)));
+}
+
 export function normalizeArchitecture(architecture = {}) {
   const rawHiddenSizes = Array.isArray(architecture.hiddenSizes)
     ? architecture.hiddenSizes
@@ -43,12 +49,80 @@ export function formatNumber(value, digits = 2) {
   return Number(value).toFixed(digits);
 }
 
-export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE) {
+export function createDefaultParameters(inputArchitecture = DEFAULT_ARCHITECTURE) {
   const architecture = normalizeArchitecture(inputArchitecture);
-  const inputValues = Array.from(
-    { length: architecture.inputCount },
-    (_, index) => DEFAULT_INPUTS[index] ?? 0.5
+  const layerSizes = [
+    architecture.inputCount,
+    ...architecture.hiddenSizes,
+    architecture.outputCount,
+  ];
+
+  const weights = layerSizes.slice(1).map((targetCount, offset) => {
+    const layerIndex = offset + 1;
+    const sourceCount = layerSizes[offset];
+    return Array.from({ length: targetCount }, (_, targetIndex) =>
+      Array.from({ length: sourceCount }, (_, sourceIndex) =>
+        getWeight(layerIndex, sourceIndex, targetIndex)
+      )
+    );
+  });
+
+  const biases = layerSizes.slice(1).map((targetCount, offset) =>
+    Array.from({ length: targetCount }, (_, neuronIndex) =>
+      getBias(offset + 1, neuronIndex)
+    )
   );
+
+  return {
+    inputValues: Array.from(
+      { length: architecture.inputCount },
+      (_, index) => DEFAULT_INPUTS[index] ?? 0.5
+    ),
+    weights,
+    biases,
+  };
+}
+
+export function normalizeParameters(inputArchitecture, inputParameters = {}) {
+  const architecture = normalizeArchitecture(inputArchitecture);
+  const defaults = createDefaultParameters(architecture);
+  const layerSizes = [
+    architecture.inputCount,
+    ...architecture.hiddenSizes,
+    architecture.outputCount,
+  ];
+
+  const inputValues = Array.from({ length: architecture.inputCount }, (_, index) =>
+    boundedParameter(inputParameters.inputValues?.[index], defaults.inputValues[index])
+  );
+
+  const weights = layerSizes.slice(1).map((targetCount, offset) =>
+    Array.from({ length: targetCount }, (_, targetIndex) =>
+      Array.from({ length: layerSizes[offset] }, (_, sourceIndex) =>
+        boundedParameter(
+          inputParameters.weights?.[offset]?.[targetIndex]?.[sourceIndex],
+          defaults.weights[offset][targetIndex][sourceIndex]
+        )
+      )
+    )
+  );
+
+  const biases = layerSizes.slice(1).map((targetCount, offset) =>
+    Array.from({ length: targetCount }, (_, neuronIndex) =>
+      boundedParameter(
+        inputParameters.biases?.[offset]?.[neuronIndex],
+        defaults.biases[offset][neuronIndex]
+      )
+    )
+  );
+
+  return { inputValues, weights, biases };
+}
+
+export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inputParameters) {
+  const architecture = normalizeArchitecture(inputArchitecture);
+  const parameters = normalizeParameters(architecture, inputParameters);
+  const inputValues = [...parameters.inputValues];
   const layerDefinitions = [
     { id: "input", label: "Input", kind: "input", count: architecture.inputCount },
     ...architecture.hiddenSizes.map((count, index) => ({
@@ -66,11 +140,12 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE) {
   for (let layerIndex = 1; layerIndex < layerDefinitions.length; layerIndex += 1) {
     const previousValues = layerValues[layerIndex - 1];
     const nextValues = [];
+    const parameterLayerIndex = layerIndex - 1;
 
     for (let neuronIndex = 0; neuronIndex < layerDefinitions[layerIndex].count; neuronIndex += 1) {
-      const bias = getBias(layerIndex, neuronIndex);
+      const bias = parameters.biases[parameterLayerIndex][neuronIndex];
       const weightedInputs = previousValues.map((inputValue, sourceIndex) => {
-        const weight = getWeight(layerIndex, sourceIndex, neuronIndex);
+        const weight = parameters.weights[parameterLayerIndex][neuronIndex][sourceIndex];
         return {
           sourceIndex,
           inputValue,
@@ -105,6 +180,7 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE) {
 
   return {
     architecture,
+    parameters,
     layers: layerDefinitions,
     inputValues,
     steps,
