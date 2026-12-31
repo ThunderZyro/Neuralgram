@@ -60,7 +60,7 @@ export default function HomePage() {
       </section>
 
       <footer className="footer">
-        <a className="footer-brand" href="#top"><BrainCircuit size={16} /> NEURALGRAM</a>
+        <Link className="footer-brand" to="/"><BrainCircuit size={16} /> NEURALGRAM</Link>
         <span>Built for curiosity, one neuron at a time.</span>
         <a href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer">Open source <ArrowRight size={13} /></a>
       </footer>
