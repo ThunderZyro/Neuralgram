@@ -1,0 +1,170 @@
+NEURALGRAM — AI PROJECT HANDOFF
+================================
+
+PROJECT
+-------
+Name: Neuralgram
+Repository: https://github.com/ThunderZyro/Neuralgram
+Owner / primary user: ThunderZyro
+Current version: 0.2.0
+Hosting target: GitHub Pages
+Expected site URL: https://thunderzyro.github.io/Neuralgram/
+Default branch: main
+
+TOPIC AND PURPOSE
+-----------------
+Neuralgram is an interactive learning website for understanding neural networks.
+It is meant to explain neural networks through animated diagrams, simple plain-English
+explanations, optional equations, and hands-on controls.
+
+The learning approach is visual-first:
+- A neuron is shown as a circle.
+- A connection is shown as a line.
+- A moving dot represents information travelling along a connection.
+- Equations are available as an optional explanation mode, not a requirement.
+
+The intended audience includes beginners who may be uncomfortable with algebra.
+Keep explanations simple, concrete, and visual. Introduce mathematical notation
+gradually and explain each symbol in plain English.
+
+CURRENT STATUS — IMPLEMENTED
+----------------------------
+1. Home page:
+   - Neuralgram branding and introductory hero.
+   - "Explore the neuron" navigates to a separate neuron lesson page.
+   - Feature cards explain the visual-first learning approach.
+2. Neuron lesson page:
+   - Separate route: /learn/neuron (inside the HashRouter URL).
+   - Interactive SVG network diagram.
+   - Input neuron count can be changed from 1 to 5.
+   - Input and output neurons can be selected to read about their roles.
+   - Visual and Math explanation modes.
+   - Connection weights and neuron/layer labels can be hidden through settings.
+3. Themes:
+   - Neural Dark (original theme).
+   - Arctic Light.
+   - Violet Nebula.
+   - Ember Forge.
+4. Settings:
+   - Persistent settings control fixed at the bottom-left.
+   - Theme selection.
+   - Font size: 90% to 120%.
+   - Animation intensity: Reduced, Standard, Full.
+   - Diagram labels toggle.
+   - Default explanation mode: Visual or Math.
+   - Reset preferences.
+   - Settings persist in localStorage and apply across the home and lesson pages.
+5. Future settings are visible as disabled/planned items:
+   - Custom backgrounds.
+   - Sound effects.
+6. Documentation:
+   - README includes setup, Pages URL and project overview.
+   - This AI_CONTEXT.txt file records project state and future direction.
+
+TECH STACK
+-----------
+- React 18
+- Vite 6
+- React Router 6 using HashRouter (reliable on static GitHub Pages hosting)
+- Framer Motion for animations
+- KaTeX and react-katex for equation rendering
+- lucide-react for icons
+- Plain CSS with CSS custom properties for the theme system
+- Space Grotesk and JetBrains Mono from Google Fonts
+
+IMPORTANT ROUTING / DEPLOYMENT DETAILS
+--------------------------------------
+- vite.config.js sets base to "/Neuralgram/".
+- HashRouter is used. The lesson route is reached at:
+  https://thunderzyro.github.io/Neuralgram/#/learn/neuron
+- Do not replace HashRouter with BrowserRouter unless a proper GitHub Pages
+  fallback/404 strategy is also added.
+- GitHub Actions workflow is at .github/workflows/deploy.yml.
+- The workflow builds the app and deploys the dist folder to GitHub Pages.
+- GitHub Pages must be configured to use GitHub Actions as the deployment source.
+- Run locally with:
+    npm install
+    npm run dev
+- Production build:
+    npm run build
+
+IMPORTANT FILES
+---------------
+- src/App.jsx                         Shared shell and routes.
+- src/main.jsx                        React entry, ThemeProvider and HashRouter.
+- src/pages/HomePage.jsx              Home page.
+- src/pages/NeuronPage.jsx            Dedicated neuron lesson.
+- src/components/Header.jsx           Shared navigation header.
+- src/components/NeuronDiagram.jsx    Interactive SVG neural network.
+- src/components/SettingsPanel.jsx    Bottom-left customization panel.
+- src/context/ThemeContext.jsx        Preference state and localStorage persistence.
+- src/themes/themes.js                Four theme names and color swatches.
+- src/styles.css                      Layout, responsive design and theme variables.
+- vite.config.js                      GitHub Pages base path.
+- .github/workflows/deploy.yml         Automated Pages deployment.
+- README.md                           User-facing documentation.
+
+NOT IMPLEMENTED YET
+-------------------
+- Hidden layers and deeper multi-layer network architecture.
+- Forward propagation step-by-step visualizer.
+- Editable numeric input values and adjustable weights/bias.
+- Activation-function explorer (ReLU, sigmoid, tanh, etc.).
+- Loss-function visualizer.
+- Backpropagation animation.
+- Gradient descent playground.
+- Training simulator with charts.
+- Reinforcement learning lessons and agent playground.
+- User-supplied image integration (no custom images have been provided yet).
+- Custom background image controls (currently shown as planned).
+- Sound effects (currently shown as planned).
+- User accounts, cloud sync, or server-side preference storage.
+- A license file (license has not been selected yet).
+
+ROADMAP
+-------
+Suggested order:
+1. v0.3 — Network architecture: input, hidden, and output layers; add/remove
+   neurons and inspect each layer.
+2. v0.4 — Forward propagation: show a signal moving layer by layer and explain
+   what each neuron calculates.
+3. v0.5 — Interactive neuron math: change inputs, weights and bias; display
+   each calculation as it happens.
+4. v0.6 — Activation functions: compare curves and see their effect on output.
+5. v0.7 — Loss and gradient descent: show prediction error and parameter updates.
+6. v0.8 — Backpropagation: visualize how the error signal is used to update weights.
+7. v0.9 — Training playground and simple datasets.
+8. v1.0 — Reinforcement learning introduction and a small agent playground.
+
+DESIGN / DEVELOPMENT RULES FOR FUTURE AI ASSISTANTS
+---------------------------------------------------
+- Do not rewrite or remove working features just to simplify the code.
+- Keep the current dark, polished, modern visual direction while respecting all
+  four themes.
+- Every new visual feature should work with the theme variables.
+- Keep the website responsive on desktop and mobile.
+- Prefer interactive SVG/canvas diagrams over flat screenshots when the visual
+  itself needs to be manipulated.
+- Explain concepts in simple language before introducing equations.
+- Offer a Visual mode and Math mode where it makes sense.
+- Make controls actually work; do not add decorative or fake interactive controls.
+- Preserve settings across routes and refreshes.
+- Respect reduced-motion preferences and the user's animation setting.
+- Do not add user-provided images until the user supplies them and approves their use.
+- The project owner wants to see a clear preview/proposal before new features are
+  added or committed. Do not silently add substantial features.
+- Be honest about what has been implemented, tested, deployed, or merely planned.
+- Update this file whenever project status or architecture changes.
+
+CURRENT WORKING RULE
+--------------------
+Before adding a major feature:
+1. Inspect the existing project.
+2. Explain the proposed change and show the UI/interaction approach.
+3. Wait for the owner's approval.
+4. Implement without breaking existing work.
+5. Verify changed files and, where possible, run or inspect the production build.
+6. Update README.md and this AI_CONTEXT.txt when relevant.
+7. Report exact commits and any checks that could not be completed.
+
+END OF HANDOFF
