@@ -8,7 +8,10 @@ function NumberField({ label, value, onChange }) {
   const [draft, setDraft] = useState(formatNumber(value));
 
   useEffect(() => {
-    setDraft(formatNumber(value));
+    const parsed = Number(draft);
+    if (draft.trim() === "" || !Number.isFinite(parsed) || parsed !== value) {
+      setDraft(formatNumber(value));
+    }
   }, [value]);
 
   const handleChange = (event) => {
