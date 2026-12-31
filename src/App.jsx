@@ -4,6 +4,7 @@ import SettingsPanel from "./components/SettingsPanel.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import NeuronPage from "./pages/NeuronPage.jsx";
 import ArchitecturePage from "./pages/ArchitecturePage.jsx";
+import ForwardPassPage from "./pages/ForwardPassPage.jsx";
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/learn/neuron" element={<NeuronPage />} />
         <Route path="/learn/architecture" element={<ArchitecturePage />} />
+        <Route path="/learn/forward-pass" element={<ForwardPassPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
       <SettingsPanel />
