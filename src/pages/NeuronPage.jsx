@@ -56,7 +56,7 @@ function SelectedNeuronInfo({ selectedNeuron, neuronCount, mode }) {
               </>
             ) : (
               <>
-                <BlockMath math="x_{" + neuronNumber + "} \\cdot w_{" + neuronNumber + "}" />
+                <BlockMath math={"x_{" + neuronNumber + "} \\cdot w_{" + neuronNumber + "}"} />
                 <p>This input contributes to the weighted sum. Here, n = {neuronCount} input {neuronCount === 1 ? "neuron" : "neurons"}.</p>
               </>
             )}
