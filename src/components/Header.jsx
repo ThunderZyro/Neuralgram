@@ -1,23 +1,19 @@
-import { BrainCircuit, GitBranch, House } from "lucide-react";
+import { BrainCircuit, Github, House, Network } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 export default function Header() {
   const location = useLocation();
-  const isLesson = location.pathname.startsWith("/learn");
-
   return (
     <header className="topbar">
       <Link className="brand" to="/" aria-label="Neuralgram home">
-        <span className="brand-mark"><BrainCircuit size={21} strokeWidth={1.9} /></span>
+        <span className="brand-mark"><BrainCircuit size={20} /></span>
         <span>NEURAL<span className="brand-accent">GRAM</span></span>
       </Link>
-      <div className="topbar-right">
-        {isLesson && <Link className="home-link" to="/"><House size={14} /> Home</Link>}
-        <span className="topbar-status"><span className="status-dot" /> LEARNING MODE</span>
-        <a className="github-link" href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer">
-          <GitBranch size={15} /> Source
-        </a>
-      </div>
+      <nav className="top-nav" aria-label="Main navigation">
+        <Link className={location.pathname === "/learn/neuron" ? "nav-link active" : "nav-link"} to="/learn/neuron"><House size={14} /> Neuron</Link>
+        <Link className={location.pathname === "/learn/architecture" ? "nav-link active" : "nav-link"} to="/learn/architecture"><Network size={14} /> Architecture</Link>
+        <a className="nav-link source-link" href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer"><Github size={14} /> Source</a>
+      </nav>
     </header>
   );
 }

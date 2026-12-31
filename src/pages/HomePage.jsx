@@ -1,68 +1,49 @@
-import { ArrowRight, BookOpen, BrainCircuit, Layers3, Sparkles, Workflow } from "lucide-react";
+import { ArrowUpRight, BrainCircuit, Layers3, Network } from "lucide-react";
 import { Link } from "react-router-dom";
+
+function ModuleCard({ number, title, description, icon: Icon, to, status }) {
+  return (
+    <Link className="module-card" to={to}>
+      <div className="module-card-top">
+        <span className="module-number">{number}</span>
+        <span className="module-status">{status}</span>
+      </div>
+      <div className="module-card-icon"><Icon size={23} strokeWidth={1.7} /></div>
+      <div className="module-card-bottom">
+        <div><h2>{title}</h2><p>{description}</p></div>
+        <ArrowUpRight size={19} />
+      </div>
+    </Link>
+  );
+}
 
 export default function HomePage() {
   return (
     <main className="main-content home-page">
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line" /> MODULE 01 <span className="eyebrow-muted">/ FOUNDATIONS</span></div>
-          <h1>Neural networks,<br /><span>made visible.</span></h1>
-          <p className="hero-description">Explore the tiny building blocks behind machine learning. Start with circles and connections, then discover the mathematics when you're ready.</p>
-          <Link className="primary-link" to="/learn/neuron">Explore the neuron <ArrowRight size={16} /></Link>
-        </div>
-        <div className="hero-visual" aria-hidden="true">
-          <div className="hero-orbit orbit-one" />
-          <div className="hero-orbit orbit-two" />
-          <div className="hero-core"><BrainCircuit size={54} strokeWidth={1.25} /></div>
-          <span className="orbit-node node-a" />
-          <span className="orbit-node node-b" />
-          <span className="orbit-node node-c" />
-          <span className="orbit-node node-d" />
-          <span className="hero-coordinate coordinate-a">w₁</span>
-          <span className="hero-coordinate coordinate-b">x₂</span>
-          <span className="hero-coordinate coordinate-c">Σ</span>
+      <section className="home-hero">
+        <div className="eyebrow"><span className="eyebrow-line" /> INTERACTIVE LEARNING LAB</div>
+        <h1>Understand neural networks<span>.</span></h1>
+        <p>Explore the parts. Change the structure. See what happens.</p>
+        <div className="hero-mini-visual" aria-hidden="true">
+          <span /><span /><span /><span /><span /><i /><i /><i /><b />
         </div>
       </section>
 
-      <div className="module-strip">
-        <div className="module-strip-icon"><BookOpen size={17} /></div>
-        <div><strong>Start simple. Go deeper when you're ready.</strong><span>Every concept has a visual explanation and an optional math view.</span></div>
-        <span className="module-counter">01 <i>/</i> 08</span>
-      </div>
-
-      <section className="home-feature-grid" aria-label="Learning approach">
-        <article className="feature-card">
-          <span className="feature-icon"><Workflow size={19} /></span>
-          <h2>See the structure</h2>
-          <p>Explore neurons and connections as diagrams you can change and inspect.</p>
-        </article>
-        <article className="feature-card">
-          <span className="feature-icon"><Sparkles size={19} /></span>
-          <h2>Learn in plain English</h2>
-          <p>Start with circles, labels and simple explanations. Equations are optional.</p>
-        </article>
-        <article className="feature-card">
-          <span className="feature-icon"><Layers3 size={19} /></span>
-          <h2>Build up gradually</h2>
-          <p>Move from a single neuron toward layers, training and learning algorithms.</p>
-        </article>
-      </section>
-
-      <section className="next-module-card">
-        <div className="next-module-copy">
-          <span className="eyebrow"><span className="eyebrow-line" /> YOUR FIRST LESSON</span>
-          <h2>Start with one neuron.</h2>
-          <p>Choose how many input neurons to show, select individual neurons, and switch between visual and mathematical explanations.</p>
-          <Link className="primary-link" to="/learn/neuron">Open neuron explorer <ArrowRight size={16} /></Link>
+      <section className="module-section">
+        <div className="section-heading">
+          <div><span className="section-kicker">LEARNING MODULES</span><h2>Choose where to start</h2></div>
+          <span className="module-count">02 MODULES</span>
         </div>
-        <div className="next-module-art"><BrainCircuit size={64} strokeWidth={1.1} /><span>01</span></div>
+        <div className="module-grid">
+          <ModuleCard number="01" title="Neuron Explorer" description="Inspect neurons, inputs and signals." icon={BrainCircuit} to="/learn/neuron" status="AVAILABLE" />
+          <ModuleCard number="02" title="Network Architecture" description="Build a network with connected layers." icon={Layers3} to="/learn/architecture" status="NEW IN 0.3" />
+        </div>
       </section>
 
       <footer className="footer">
-        <Link className="footer-brand" to="/"><BrainCircuit size={16} /> NEURALGRAM</Link>
-        <span>Built for curiosity, one neuron at a time.</span>
-        <a href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer">Open source <ArrowRight size={13} /></a>
+        <Link className="footer-brand" to="/"><BrainCircuit size={15} /> NEURALGRAM</Link>
+        <span>Explore one connection at a time.</span>
+        <a href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer">Open source <ArrowUpRight size={13} /></a>
       </footer>
     </main>
   );

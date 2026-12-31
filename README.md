@@ -2,93 +2,89 @@
 
 **An interactive visual lab for learning neural networks.**
 
-Neuralgram teaches neural networks through animated diagrams, simple explanations, and optional mathematics. The learning approach is visual-first: circles represent neurons, lines represent connections, and animated dots represent signals.
+Neuralgram is a visual-first learning website. Explore neurons, build network architectures, and inspect how layers connect.
 
-## v0.2 — Learning pages and customization
+## v0.3 — Network Architecture Explorer
 
-- Separate home page and neuron lesson page.
-- Interactive SVG diagram with 1–5 selectable input neurons and one output neuron.
-- Select a neuron to inspect its role.
-- Switch between Visual and Math explanations.
-- Four themes: Neural Dark, Arctic Light, Violet Nebula, and Ember Forge.
-- Bottom-left settings panel shared across pages.
-- Persistent theme, font size, animation, diagram-label, and default-explanation preferences.
-- Responsive desktop and mobile layouts.
-- `AI_CONTEXT.txt` gives future AI assistants the project purpose, current status, architecture, and roadmap.
+- Minimal module-based homepage.
+- Neuron Explorer with selectable input/output neurons, adjustable inputs, and Visual / Math explanations.
+- Network Architecture Explorer with editable input neurons, hidden-layer count, neurons per hidden layer, and output neurons.
+- Dynamic SVG connections between adjacent layers.
+- Animated signal movement, selectable neurons, and a live network summary.
+- Ten themes: Neural Dark, Arctic Light, Violet Nebula, Ember Forge, Graphite, Deep Ocean, Sakura, Solarized, Cyber Lime, and Midnight Gold.
+- Persistent display preferences: theme, font size, animation intensity, diagram labels, and default explanation mode.
+- Responsive layouts for desktop and mobile.
 
 ## Live site
 
 https://thunderzyro.github.io/Neuralgram/
 
-The lesson page is available at:
+Neuron Explorer:
 https://thunderzyro.github.io/Neuralgram/#/learn/neuron
+
+Network Architecture:
+https://thunderzyro.github.io/Neuralgram/#/learn/architecture
 
 ## Run locally
 
-You need Node.js and npm installed.
+Requires Node.js and npm.
 
-```bash
-git clone https://github.com/ThunderZyro/Neuralgram.git
-cd Neuralgram
-npm install
-npm run dev
-```
+    git clone https://github.com/ThunderZyro/Neuralgram.git
+    cd Neuralgram
+    npm install
+    npm run dev
 
 ## Production build
 
-```bash
-npm run build
-npm run preview
-```
+    npm run build
+    npm run preview
 
 ## Project structure
 
-```text
-Neuralgram/
-├── AI_CONTEXT.txt
-├── README.md
-├── package.json
-├── vite.config.js
-├── .github/workflows/deploy.yml
-└── src/
-    ├── App.jsx
-    ├── main.jsx
-    ├── styles.css
-    ├── components/
-    │   ├── Header.jsx
-    │   ├── NeuronDiagram.jsx
-    │   └── SettingsPanel.jsx
-    ├── context/
-    │   └── ThemeContext.jsx
-    ├── pages/
-    │   ├── HomePage.jsx
-    │   └── NeuronPage.jsx
-    └── themes/
-        └── themes.js
-```
+    Neuralgram/
+    ├── AI_CONTEXT.txt
+    ├── README.md
+    ├── package.json
+    ├── vite.config.js
+    ├── .github/workflows/deploy.yml
+    └── src/
+        ├── App.jsx
+        ├── main.jsx
+        ├── styles.css
+        ├── components/
+        │   ├── Header.jsx
+        │   ├── NetworkCanvas.jsx
+        │   ├── NeuronDiagram.jsx
+        │   └── SettingsPanel.jsx
+        ├── context/
+        │   └── ThemeContext.jsx
+        ├── pages/
+        │   ├── HomePage.jsx
+        │   ├── NeuronPage.jsx
+        │   └── ArchitecturePage.jsx
+        └── themes/
+            └── themes.js
 
 ## Technology
 
 - React 18 and Vite 6
-- React Router with HashRouter for static hosting compatibility
-- Framer Motion for interface and diagram animation
-- KaTeX for mathematical notation
+- React Router 6 with HashRouter for GitHub Pages compatibility
+- Framer Motion for interface and signal animations
+- KaTeX for optional mathematical notation
 - lucide-react for icons
-- CSS custom properties for themes
-- Space Grotesk and JetBrains Mono typography
+- CSS custom properties for the ten-theme system
 
-## Planned learning roadmap
+## Roadmap
 
-1. Network architecture: input, hidden, and output layers.
-2. Forward propagation.
-3. Interactive inputs, weights, and bias.
-4. Activation functions.
-5. Loss functions.
-6. Gradient descent and backpropagation.
-7. Training playground.
-8. Reinforcement learning.
+1. v0.4 — Forward propagation simulator.
+2. v0.5 — Editable inputs, weights, and bias with live calculations.
+3. v0.6 — Activation-function explorer.
+4. v0.7 — Loss and gradient descent visualizer.
+5. v0.8 — Backpropagation animation.
+6. v0.9 — Training playground.
+7. v1.0 — Reinforcement learning introduction and agent playground.
 
-These are planned topics, not completed features. See `AI_CONTEXT.txt` for the detailed handoff and development rules.
+These are planned milestones, not completed features. See AI_CONTEXT.txt for project status and development rules.
 
 ## License
 

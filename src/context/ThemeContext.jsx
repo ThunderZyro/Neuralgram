@@ -5,7 +5,7 @@ const STORAGE_KEY = "neuralgram-preferences";
 const defaults = {
   theme: "neural-dark",
   fontSize: 100,
-  animationIntensity: "full",
+  animationIntensity: "standard",
   showDiagramLabels: true,
   defaultExplanation: "visual",
 };
@@ -21,15 +21,9 @@ function readPreferences() {
       ...saved,
       theme: THEMES.some((theme) => theme.id === saved.theme) ? saved.theme : defaults.theme,
       fontSize: Math.min(120, Math.max(90, Number(saved.fontSize) || defaults.fontSize)),
-      animationIntensity: ["reduced", "standard", "full"].includes(saved.animationIntensity)
-        ? saved.animationIntensity
-        : defaults.animationIntensity,
-      showDiagramLabels: typeof saved.showDiagramLabels === "boolean"
-        ? saved.showDiagramLabels
-        : defaults.showDiagramLabels,
-      defaultExplanation: ["visual", "math"].includes(saved.defaultExplanation)
-        ? saved.defaultExplanation
-        : defaults.defaultExplanation,
+      animationIntensity: ["reduced", "standard", "full"].includes(saved.animationIntensity) ? saved.animationIntensity : defaults.animationIntensity,
+      showDiagramLabels: typeof saved.showDiagramLabels === "boolean" ? saved.showDiagramLabels : defaults.showDiagramLabels,
+      defaultExplanation: ["visual", "math"].includes(saved.defaultExplanation) ? saved.defaultExplanation : defaults.defaultExplanation,
     };
   } catch {
     return defaults;
@@ -46,19 +40,13 @@ export function ThemeProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {
-      // Preferences still work for this session when storage is unavailable.
+      // Preferences remain active for the current session.
     }
   }, [settings]);
 
-  const updateSetting = (key, value) => {
-    setSettings((current) => ({ ...current, [key]: value }));
-  };
-
+  const updateSetting = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
   const resetSettings = () => setSettings(defaults);
-  const value = useMemo(
-    () => ({ settings, updateSetting, resetSettings }),
-    [settings]
-  );
+  const value = useMemo(() => ({ settings, updateSetting, resetSettings }), [settings]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
