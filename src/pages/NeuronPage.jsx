@@ -159,7 +159,7 @@ export default function NeuronPage() {
       </section>
 
       <footer className="footer">
-        <a className="footer-brand" href="#top">NEURALGRAM</a>
+        <Link className="footer-brand" to="/">NEURALGRAM</Link>
         <span>Lesson 01 · The neuron</span>
         <a href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer">Open source <ArrowRight size={13} /></a>
       </footer>
