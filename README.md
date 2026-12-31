@@ -26,6 +26,14 @@ You need Node.js and npm installed.
 
 Vite will print a local development URL in the terminal.
 
+## Live site
+
+Once the GitHub Pages workflow completes, visit **https://thunderzyro.github.io/Neuralgram/**.
+
+## Deployment
+
+The repository deploys automatically to GitHub Pages whenever a commit is pushed to `main`. The workflow builds the Vite app and publishes the `dist/` directory. GitHub Pages must be enabled for the repository with **GitHub Actions** as the build and deployment source.
+
 ## Build
 
 Run `npm run build` to create a production build, then `npm run preview` to preview it locally.
