@@ -2,72 +2,93 @@
 
 **An interactive visual lab for learning neural networks.**
 
-Neuralgram makes neural networks easier to understand by pairing animated diagrams and plain-language explanations with optional mathematical views.
+Neuralgram teaches neural networks through animated diagrams, simple explanations, and optional mathematics. The learning approach is visual-first: circles represent neurons, lines represent connections, and animated dots represent signals.
 
-## v0.1 — The Neuron Explorer
+## v0.2 — Learning pages and customization
 
-The first release includes:
+- Separate home page and neuron lesson page.
+- Interactive SVG diagram with 1–5 selectable input neurons and one output neuron.
+- Select a neuron to inspect its role.
+- Switch between Visual and Math explanations.
+- Four themes: Neural Dark, Arctic Light, Violet Nebula, and Ember Forge.
+- Bottom-left settings panel shared across pages.
+- Persistent theme, font size, animation, diagram-label, and default-explanation preferences.
+- Responsive desktop and mobile layouts.
+- `AI_CONTEXT.txt` gives future AI assistants the project purpose, current status, architecture, and roadmap.
 
-- An animated SVG diagram showing input neurons, connections, and an output neuron.
-- A slider that changes the number of input neurons (1–3).
-- **Visual mode:** simple explanations using circles, lines, and signals.
-- **Math mode:** the weighted-sum equation and the neuron's output.
-- A dark interface with Space Grotesk and JetBrains Mono typography.
-- Responsive layouts for desktop and mobile.
+## Live site
+
+https://thunderzyro.github.io/Neuralgram/
+
+The lesson page is available at:
+https://thunderzyro.github.io/Neuralgram/#/learn/neuron
 
 ## Run locally
 
 You need Node.js and npm installed.
 
-1. Clone the repository: `git clone https://github.com/ThunderZyro/Neuralgram.git`
-2. Enter the folder: `cd Neuralgram`
-3. Install dependencies: `npm install`
-4. Start the dev server: `npm run dev`
+```bash
+git clone https://github.com/ThunderZyro/Neuralgram.git
+cd Neuralgram
+npm install
+npm run dev
+```
 
-Vite will print a local development URL in the terminal.
+## Production build
 
-## Live site
-
-Once the GitHub Pages workflow completes, visit **https://thunderzyro.github.io/Neuralgram/**.
-
-## Deployment
-
-The repository deploys automatically to GitHub Pages whenever a commit is pushed to `main`. The workflow builds the Vite app and publishes the `dist/` directory. GitHub Pages must be enabled for the repository with **GitHub Actions** as the build and deployment source.
-
-## Build
-
-Run `npm run build` to create a production build, then `npm run preview` to preview it locally.
+```bash
+npm run build
+npm run preview
+```
 
 ## Project structure
 
-- `index.html` — HTML entry point
-- `package.json` — dependencies and scripts
-- `src/App.jsx` — main interface and explanation modes
-- `src/main.jsx` — React entry point
-- `src/styles.css` — visual design and responsive styling
-- `src/components/NeuronDiagram.jsx` — animated, interactive SVG diagram
-- `.gitignore` — generated and local files to ignore
+```text
+Neuralgram/
+├── AI_CONTEXT.txt
+├── README.md
+├── package.json
+├── vite.config.js
+├── .github/workflows/deploy.yml
+└── src/
+    ├── App.jsx
+    ├── main.jsx
+    ├── styles.css
+    ├── components/
+    │   ├── Header.jsx
+    │   ├── NeuronDiagram.jsx
+    │   └── SettingsPanel.jsx
+    ├── context/
+    │   └── ThemeContext.jsx
+    ├── pages/
+    │   ├── HomePage.jsx
+    │   └── NeuronPage.jsx
+    └── themes/
+        └── themes.js
+```
 
-## Design direction
+## Technology
 
-- Dark navy interface with cyan and teal highlights.
-- Space Grotesk for interface text.
-- JetBrains Mono for technical labels.
-- SVG diagrams are drawn in code so they can be interactive.
-- New lessons, visuals, equations, and supplied images will be proposed for review before they are added.
+- React 18 and Vite 6
+- React Router with HashRouter for static hosting compatibility
+- Framer Motion for interface and diagram animation
+- KaTeX for mathematical notation
+- lucide-react for icons
+- CSS custom properties for themes
+- Space Grotesk and JetBrains Mono typography
 
-## Roadmap
+## Planned learning roadmap
 
-The following topics are planned, not yet implemented:
-
-1. Neurons, inputs, weights, bias, and activation.
-2. Input, hidden, and output layers.
-3. Forward propagation.
+1. Network architecture: input, hidden, and output layers.
+2. Forward propagation.
+3. Interactive inputs, weights, and bias.
 4. Activation functions.
 5. Loss functions.
-6. Backpropagation.
-7. Gradient descent.
-8. Reinforcement learning connections.
+6. Gradient descent and backpropagation.
+7. Training playground.
+8. Reinforcement learning.
+
+These are planned topics, not completed features. See `AI_CONTEXT.txt` for the detailed handoff and development rules.
 
 ## License
 
