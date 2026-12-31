@@ -87,6 +87,7 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE) {
         layerIndex,
         layerLabel: layerDefinitions[layerIndex].label,
         layerKind: layerDefinitions[layerIndex].kind,
+        sourceLayerLabel: layerDefinitions[layerIndex - 1].label,
         neuronIndex,
         neuronLabel: layerDefinitions[layerIndex].label + " neuron " + (neuronIndex + 1),
         weightedInputs,

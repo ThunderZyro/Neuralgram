@@ -50,7 +50,7 @@ export default function CalculationPanel({ model, activeStep, completedSteps }) 
           <div className="weighted-list">
             {activeStep.weightedInputs.map((term) => (
               <div className="weighted-row" key={term.sourceIndex}>
-                <span>Input {term.sourceIndex + 1}</span>
+                <span>{activeStep.sourceLayerLabel} {term.sourceIndex + 1}</span>
                 <strong>{formatNumber(term.inputValue)} × {formatNumber(term.weight)}</strong>
                 <b>{formatNumber(term.contribution)}</b>
               </div>
