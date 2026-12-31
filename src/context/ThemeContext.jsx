@@ -42,7 +42,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.animation = settings.animationIntensity;
-    document.documentElement.style.setProperty("--font-scale", String(settings.fontSize / 100));
+    document.documentElement.style.setProperty("--root-font-size", (settings.fontSize * 0.16) + "px");
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {
