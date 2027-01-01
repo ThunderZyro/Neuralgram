@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Activity, CircleDot, Zap } from "lucide-react";
 import { BlockMath } from "react-katex";
 import NeuronDiagram from "../components/NeuronDiagram.jsx";
+import NerdModePanel from "../components/NerdModePanel.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 import { ACTIVATION_FUNCTIONS } from "../utils/forwardPass.js";
 import { calculateNeuron } from "../utils/neuron.js";
@@ -179,6 +180,36 @@ export default function NeuronPage() {
               </p>
             )}
           </div>
+          {settings.nerdMode && (
+            <NerdModePanel
+              title="Affine aggregation and nonlinear transfer"
+              description="A neuron is a scalar-valued composition of an affine functional and a nonlinear activation operator. Its parameters determine both the orientation and offset of the induced decision geometry."
+            >
+              <div className="nerd-equation-grid">
+                <div className="nerd-equation-block">
+                  <span>Pre-activation · affine map</span>
+                  <code>z = wᵀx + b = Σᵢ₌₁ⁿ wᵢxᵢ + b</code>
+                  <p>Current evaluation: {format(calculation.weightedSum)} + {format(bias)} = {format(calculation.z)}.</p>
+                </div>
+                <div className="nerd-equation-block">
+                  <span>Nonlinear transfer</span>
+                  <code>a = φ(z) = {ACTIVATION_FUNCTIONS[activation].formula}</code>
+                  <p>Selected operator: {ACTIVATION_FUNCTIONS[activation].label}; evaluated output: {format(calculation.output)}.</p>
+                </div>
+                <div className="nerd-equation-block">
+                  <span>Local differential sensitivity</span>
+                  <code>da = φ′(z) dz</code>
+                  <p>The derivative is the local gain of the activation map and determines how perturbations in the pre-activation propagate to the output.</p>
+                </div>
+                <div className="nerd-equation-block">
+                  <span>Parameter dimensionality</span>
+                  <code>θ = [w₁, …, wₙ, b]ᵀ ∈ ℝⁿ⁺¹</code>
+                  <p>The weight vector defines the input-space direction; the scalar bias translates the affine hyperplane without altering its normal vector.</p>
+                </div>
+              </div>
+              <p className="nerd-panel-footnote">For this scalar neuron, the input Jacobian is ∂a/∂x = φ′(z)wᵀ, while the parameter gradient is ∇θa = φ′(z)[xᵀ, 1]ᵀ.</p>
+            </NerdModePanel>
+          )}
         </aside>
       </section>
     </main>
