@@ -13,6 +13,7 @@ export default function NetworkCanvas({
   onSelectNode,
   showLabels = true,
   animationIntensity = "standard",
+  animationSpeed = "normal",
 }) {
   const width = Math.max(760, (layers.length - 1) * 190 + 120);
   const maxCount = Math.max(...layers.map((layer) => layer.count));
@@ -21,6 +22,7 @@ export default function NetworkCanvas({
   const right = width - 70;
   const columnGap = (right - left) / Math.max(1, layers.length - 1);
   const radius = maxCount > 32 ? 14 : maxCount > 16 ? 18 : 22;
+  const speed = animationSpeed === "fast" ? 0.65 : animationSpeed === "slow" ? 1.55 : 1;
 
   const positions = layers.map((layer, layerIndex) => {
     const x = left + columnGap * layerIndex;
@@ -64,9 +66,7 @@ export default function NetworkCanvas({
           </filter>
         </defs>
         <path d={basePaths.join(" ")} fill="none" stroke="var(--connection)" strokeWidth="1.1" opacity=".36" />
-        {selectedPaths.length > 0 && (
-          <path d={selectedPaths.join(" ")} fill="none" stroke="var(--accent)" strokeWidth="2.1" opacity=".95" />
-        )}
+        {selectedPaths.length > 0 && <path d={selectedPaths.join(" ")} fill="none" stroke="var(--accent)" strokeWidth="2.1" opacity=".95" />}
 
         {animated && signals.map((signal) => signal.source && signal.target && (
           <motion.circle
@@ -76,7 +76,7 @@ export default function NetworkCanvas({
             filter="url(#network-glow)"
             initial={{ cx: signal.source.x, cy: signal.source.y, opacity: 0 }}
             animate={{ cx: [signal.source.x, signal.target.x], cy: [signal.source.y, signal.target.y], opacity: [0, 1, 0] }}
-            transition={{ duration: animationIntensity === "full" ? 2.4 : 4, repeat: Infinity, ease: "linear", delay: signal.index * 0.35 }}
+            transition={{ duration: (animationIntensity === "full" ? 2.4 : 4) * speed, repeat: Infinity, ease: "linear", delay: signal.index * 0.35 }}
           />
         ))}
 
@@ -84,9 +84,7 @@ export default function NetworkCanvas({
           const x = left + columnGap * layerIndex;
           return (
             <g key={layer.id}>
-              <text x={x} y="26" textAnchor="middle" className="network-layer-title">
-                {showLabels ? layer.label.toUpperCase() : layerIndex + 1}
-              </text>
+              <text x={x} y="26" textAnchor="middle" className="network-layer-title">{showLabels ? layer.label.toUpperCase() : layerIndex + 1}</text>
               {positions[layerIndex].map((node) => {
                 const selected = selectedNode === node.id;
                 const color = layer.kind === "input" ? "var(--accent)" : layer.kind === "output" ? "var(--accent-2)" : "var(--hidden-accent)";

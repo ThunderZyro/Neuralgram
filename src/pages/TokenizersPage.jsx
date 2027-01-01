@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Binary, Braces, CaseSensitive, Copy, FileText, Hash, RotateCcw } from "lucide-react";
 import { tokenizeText, DEFAULT_TOKENIZER_TEXT, DEFAULT_TOKEN_VOCABULARY } from "../utils/tokenizer.js";
+import { useThemeSettings } from "../context/ThemeContext.jsx";
 
 const MODE_OPTIONS = [
-  { id: "word", label: "Word", icon: FileText, description: "Words and punctuation become separate tokens." },
-  { id: "character", label: "Character", icon: CaseSensitive, description: "Every Unicode character becomes its own token." },
-  { id: "subword", label: "Custom subword", icon: Binary, description: "Greedy longest-match using your editable vocabulary." },
+  { id: "word", label: "Word", icon: FileText, description: "Words, spaces and punctuation." },
+  { id: "character", label: "Character", icon: CaseSensitive, description: "One Unicode character per token." },
+  { id: "subword", label: "Custom subword", icon: Binary, description: "Longest match from your vocabulary." },
 ];
 
 function TokenChip({ piece, index }) {
@@ -28,6 +29,7 @@ function SettingField({ label, value, onChange, placeholder }) {
 }
 
 export default function TokenizersPage() {
+  const { settings } = useThemeSettings();
   const [text, setText] = useState(DEFAULT_TOKENIZER_TEXT);
   const [mode, setMode] = useState("subword");
   const [vocabularyText, setVocabularyText] = useState(DEFAULT_TOKEN_VOCABULARY.join("\n"));
@@ -41,15 +43,7 @@ export default function TokenizersPage() {
 
   const vocabulary = useMemo(() => vocabularyText.split(/\r?\n/).filter((entry) => entry.length > 0), [vocabularyText]);
   const result = useMemo(() => tokenizeText(text, {
-    mode,
-    vocabulary,
-    addBos,
-    addEos,
-    bosToken,
-    eosToken,
-    unknownToken,
-    unknownFallback,
-    startId,
+    mode, vocabulary, addBos, addEos, bosToken, eosToken, unknownToken, unknownFallback, startId,
   }), [text, mode, vocabulary, addBos, addEos, bosToken, eosToken, unknownToken, unknownFallback, startId]);
 
   const reset = () => {
@@ -70,7 +64,7 @@ export default function TokenizersPage() {
     try {
       await navigator.clipboard.writeText(ids);
     } catch {
-      // Clipboard access may be unavailable on an insecure origin; the IDs remain visible.
+      // IDs remain visible if clipboard access is unavailable.
     }
   };
 
@@ -80,35 +74,20 @@ export default function TokenizersPage() {
     <main className="main-content workspace-page tokenizer-page">
       <div className="page-heading">
         <div>
-          <span className="eyebrow"><span className="eyebrow-line" /> MODULE 04 · LANGUAGE MODELS</span>
-          <h1>Token<span>izers.</span></h1>
-          <p>See how text becomes tokens, then turns into numbers a model can read.</p>
+          <h1>Tokenizers<span>.</span></h1>
+          {settings.showExplanations && <p>Text becomes tokens; token IDs turn those pieces into numbers models can process.</p>}
         </div>
-        <span className="version-chip">V0.6</span>
       </div>
-
-      <section className="tokenizer-intro-grid">
-        <article className="tokenizer-explain-card">
-          <span className="panel-label">01 / SPLIT TEXT</span>
-          <h2>A model doesn't read a sentence like you do.</h2>
-          <p>A tokenizer breaks text into smaller pieces called <strong>tokens</strong>. A token can be a word, part of a word, a character, or punctuation.</p>
-        </article>
-        <article className="tokenizer-explain-card">
-          <span className="panel-label">02 / GIVE TOKENS IDS</span>
-          <h2>Every token gets a number.</h2>
-          <p>The tokenizer maps each token to a <strong>token ID</strong>. A language model works with these numbers rather than raw text.</p>
-        </article>
-      </section>
 
       <section className="tokenizer-workbench">
         <div className="tokenizer-section-heading">
-          <div><span className="panel-label">TOKENIZER PLAYGROUND</span><h2>Try it yourself</h2></div>
-          <button type="button" className="reset-button tokenizer-reset" onClick={reset}><RotateCcw size={14} /> Reset playground</button>
+          <h2>Input</h2>
+          <button type="button" className="reset-button tokenizer-reset" onClick={reset}><RotateCcw size={14} /> Reset</button>
         </div>
 
         <label className="tokenizer-text-label">
-          <span>Your text</span>
-          <textarea value={text} maxLength={1200} onChange={(event) => setText(event.currentTarget.value)} placeholder="Write something to tokenize..." />
+          <span>Text</span>
+          <textarea value={text} maxLength={1200} onChange={(event) => setText(event.currentTarget.value)} placeholder="Type text..." />
         </label>
 
         <div className="tokenizer-mode-grid" role="group" aria-label="Tokenizer strategy">
@@ -124,55 +103,22 @@ export default function TokenizersPage() {
               >
                 <Icon size={17} />
                 <strong>{option.label}</strong>
-                <span>{option.description}</span>
+                {settings.showExplanations && <span>{option.description}</span>}
               </button>
             );
           })}
         </div>
 
-        {mode === "subword" && (
-          <section className="tokenizer-settings-panel">
-            <div className="tokenizer-settings-heading"><div><span className="panel-label">CUSTOM VOCABULARY</span><h3>Choose what the tokenizer knows</h3></div><span>{vocabulary.length} entries</span></div>
-            <p>One token per line. Longer matches are chosen first. Spaces at the beginning or end of an entry are part of that token.</p>
-            <textarea className="tokenizer-vocabulary-input" value={vocabularyText} onChange={(event) => setVocabularyText(event.currentTarget.value)} spellCheck="false" aria-label="Custom vocabulary, one token per line" />
-            <label className="tokenizer-select-field">
-              <span>What happens when no vocabulary token matches?</span>
-              <select value={unknownFallback} onChange={(event) => setUnknownFallback(event.currentTarget.value)}>
-                <option value="character">Fall back to individual characters</option>
-                <option value="unknown">Replace unmatched text with the unknown token</option>
-              </select>
-            </label>
-          </section>
-        )}
-
-        <section className="tokenizer-settings-panel">
-          <div className="tokenizer-settings-heading"><div><span className="panel-label">TOKEN CONFIGURATION</span><h3>Customize token IDs and markers</h3></div><Braces size={17} /></div>
-          <div className="tokenizer-config-grid">
-            <label className="tokenizer-field">
-              <span>Starting token ID</span>
-              <input type="number" min="0" max="999999" value={startId} onChange={(event) => setStartId(event.currentTarget.value)} />
-            </label>
-            <SettingField label="Beginning marker" value={bosToken} onChange={setBosToken} placeholder="[BOS]" />
-            <SettingField label="Ending marker" value={eosToken} onChange={setEosToken} placeholder="[EOS]" />
-            {mode === "subword" && <SettingField label="Unknown marker" value={unknownToken} onChange={setUnknownToken} placeholder="[UNK]" />}
-          </div>
-          <div className="tokenizer-toggle-row">
-            <label><input type="checkbox" checked={addBos} onChange={(event) => setAddBos(event.currentTarget.checked)} /><span>Add beginning token (BOS)</span></label>
-            <label><input type="checkbox" checked={addEos} onChange={(event) => setAddEos(event.currentTarget.checked)} /><span>Add ending token (EOS)</span></label>
-          </div>
-        </section>
-
         <section className="tokenizer-output-panel">
           <div className="tokenizer-settings-heading">
-            <div><span className="panel-label">TOKEN OUTPUT</span><h3>{selectedMode?.label} tokenization</h3></div>
+            <h3>{selectedMode?.label} tokens</h3>
             <span className="tokenizer-live-label"><i /> LIVE</span>
           </div>
-          <p className="tokenizer-mode-description">{selectedMode?.description}</p>
           <div className="tokenizer-stats">
             <div><strong>{result.characterCount}</strong><span>Characters</span></div>
             <div><strong>{result.tokenCount}</strong><span>Tokens</span></div>
-            <div><strong>{result.uniqueTokenCount}</strong><span>Unique tokens</span></div>
-            <div><strong>{result.vocabularySize}</strong><span>Vocabulary entries</span></div>
+            <div><strong>{result.uniqueTokenCount}</strong><span>Unique</span></div>
+            <div><strong>{result.vocabularySize}</strong><span>Vocabulary</span></div>
           </div>
 
           {result.tokens.length > 0 ? (
@@ -180,40 +126,68 @@ export default function TokenizersPage() {
               {result.tokens.map((piece, index) => <TokenChip key={index} piece={piece} index={index} />)}
             </div>
           ) : (
-            <div className="tokenizer-empty-state">Type text above to see its tokens.</div>
+            <div className="tokenizer-empty-state">Type text to see tokens.</div>
           )}
 
           <div className="tokenizer-id-output">
-            <div><Hash size={14} /><span>Token ID sequence</span></div>
+            <div><Hash size={14} /><span>Token IDs</span></div>
             <code>{result.tokens.map((piece) => piece.id).join(", ") || "—"}</code>
-            <button type="button" className="copy-ids-button" onClick={copyIds} disabled={result.tokens.length === 0}><Copy size={13} /> Copy IDs</button>
+            <button type="button" className="copy-ids-button" onClick={copyIds} disabled={result.tokens.length === 0}><Copy size={13} /> Copy</button>
           </div>
           {result.tokens.some((piece) => piece.kind === "unknown") && (
-            <p className="tokenizer-warning">Unknown-token replacement changes the visible token sequence. The original unmatched text is retained in this teaching demo's decode preview.</p>
+            <p className="tokenizer-warning">Some text was replaced by the unknown token. The original text is preserved in the decode preview.</p>
           )}
         </section>
+
+        <details className="tokenizer-settings-panel tokenizer-advanced">
+          <summary><span>Customize tokenizer</span><span>{mode === "subword" ? vocabulary.length + " vocabulary entries" : "Token IDs and markers"}</span></summary>
+          {mode === "subword" && (
+            <div className="tokenizer-advanced-group">
+              <label className="tokenizer-text-label">
+                <span>Vocabulary · one token per line</span>
+                <textarea className="tokenizer-vocabulary-input" value={vocabularyText} onChange={(event) => setVocabularyText(event.currentTarget.value)} spellCheck="false" />
+              </label>
+              <label className="tokenizer-select-field">
+                <span>Unmatched text</span>
+                <select value={unknownFallback} onChange={(event) => setUnknownFallback(event.currentTarget.value)}>
+                  <option value="character">Split into characters</option>
+                  <option value="unknown">Use unknown token</option>
+                </select>
+              </label>
+              {settings.showExplanations && <p>Longest vocabulary entries are matched first. This demo uses greedy matching, not exact BPE or Unigram tokenization.</p>}
+            </div>
+          )}
+
+          <div className="tokenizer-config-grid">
+            <label className="tokenizer-field">
+              <span>Starting ID</span>
+              <input type="number" min="0" max="999999" value={startId} onChange={(event) => setStartId(event.currentTarget.value)} />
+            </label>
+            <SettingField label="BOS marker" value={bosToken} onChange={setBosToken} placeholder="[BOS]" />
+            <SettingField label="EOS marker" value={eosToken} onChange={setEosToken} placeholder="[EOS]" />
+            {mode === "subword" && <SettingField label="Unknown marker" value={unknownToken} onChange={setUnknownToken} placeholder="[UNK]" />}
+          </div>
+          <div className="tokenizer-toggle-row">
+            <label><input type="checkbox" checked={addBos} onChange={(event) => setAddBos(event.currentTarget.checked)} /><span>Add BOS</span></label>
+            <label><input type="checkbox" checked={addEos} onChange={(event) => setAddEos(event.currentTarget.checked)} /><span>Add EOS</span></label>
+          </div>
+        </details>
       </section>
 
-      <section className="tokenizer-learning-grid">
-        <article className="tokenizer-explain-card">
-          <span className="panel-label">WHY SUBWORDS?</span>
-          <h2>One word can become multiple tokens.</h2>
-          <p>A model's vocabulary cannot contain every possible word. Subword tokenizers can reuse smaller pieces to handle unfamiliar words and spelling variations.</p>
-        </article>
-        <article className="tokenizer-explain-card">
-          <span className="panel-label">IMPORTANT DISTINCTION</span>
-          <h2>Token IDs are not meanings.</h2>
-          <p>An ID is just a label for a vocabulary entry. The model learns useful patterns from token sequences during training.</p>
-        </article>
-      </section>
+      {settings.showExplanations && (
+        <section className="tokenizer-learning-grid">
+          <article className="tokenizer-explain-card">
+            <h2>Why subwords?</h2>
+            <p>A vocabulary can reuse smaller pieces to represent unfamiliar words.</p>
+          </article>
+          <article className="tokenizer-explain-card">
+            <h2>IDs are labels</h2>
+            <p>A token ID identifies a vocabulary entry. It does not contain the token's meaning.</p>
+          </article>
+        </section>
+      )}
 
-      <p className="tokenizer-disclaimer">This is an educational tokenizer simulator. Its custom subword mode uses greedy longest-match, not the exact BPE or Unigram algorithm used by production language models.</p>
-
-      <footer className="footer">
-        <span className="footer-brand">NEURALGRAM / TOKENIZERS</span>
-        <span>Text → Tokens → Token IDs</span>
-        <span>{result.tokenCount} tokens generated</span>
-      </footer>
+      <p className="tokenizer-disclaimer">Educational greedy-matching demo · not production BPE or Unigram.</p>
     </main>
   );
 }
