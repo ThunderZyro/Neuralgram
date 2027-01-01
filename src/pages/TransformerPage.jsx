@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BrainCircuit, ChevronDown, Sparkles, Workflow } from "lucide-react";
+import { BrainCircuit, ChevronDown, Workflow } from "lucide-react";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 import NerdModePanel from "../components/NerdModePanel.jsx";
 import { analyzeTransformer } from "../utils/transformer.js";
