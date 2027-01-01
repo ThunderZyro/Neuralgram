@@ -40,19 +40,19 @@ export default function ForwardPassPage() {
     setIsPlaying(false);
   }, [model]);
 
+  const playbackDelay = settings.animationSpeed === "fast" ? 700 : settings.animationSpeed === "slow" ? 1500 : 1050;
+
   useEffect(() => {
     if (!isPlaying) return undefined;
     if (stepIndex >= model.steps.length - 1) {
       setIsPlaying(false);
       return undefined;
     }
-
     const timer = window.setTimeout(() => {
       setStepIndex((current) => Math.min(current + 1, model.steps.length - 1));
-    }, 1050);
-
+    }, playbackDelay);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, stepIndex, model.steps.length]);
+  }, [isPlaying, stepIndex, model.steps.length, playbackDelay]);
 
   const completedSteps = Math.max(0, Math.min(model.steps.length, stepIndex + 1));
   const activeStep = model.steps[stepIndex] ?? null;
@@ -117,18 +117,16 @@ export default function ForwardPassPage() {
     <main className="main-content workspace-page">
       <div className="page-heading">
         <div>
-          <span className="eyebrow"><span className="eyebrow-line" /> MODULE 03</span>
           <h1>Forward <span>Pass.</span></h1>
-          <p>Watch every incoming value add to the neuron before it activates.</p>
+          {settings.showExplanations && <p>Follow the weighted inputs, running sum, bias, and activation.</p>}
         </div>
-        <span className="version-chip">V0.5.1</span>
+        <span className="forward-shape-chip"><Network size={13} /> {networkShape}</span>
       </div>
 
-      <section className="forward-summary-bar">
-        <div><Network size={15} /><span>NETWORK</span><strong>{networkShape}</strong></div>
-        <div><span>NEURONS</span><strong>{model.totalNeurons}</strong></div>
-        <div><span>CONNECTIONS</span><strong>{model.connectionCount.toLocaleString()}</strong></div>
-      </section>
+      <div className="forward-meta-row">
+        <span>{model.totalNeurons} neurons</span>
+        <span>{model.connectionCount.toLocaleString()} connections</span>
+      </div>
 
       <ParameterEditor
         model={model}
@@ -138,13 +136,14 @@ export default function ForwardPassPage() {
         onBiasChange={updateBias}
         onReset={resetParameters}
         onRandomize={randomizeParameters}
+        showExplanations={settings.showExplanations}
       />
 
       <section className="forward-layout">
         <div className="canvas-card forward-canvas-card">
-          <div className="card-heading">
-            <div><span className="panel-label">LIVE SIMULATION</span><h2>Signal propagation</h2></div>
-            <span className="live-mark"><i /> {complete ? "COMPLETE" : isPlaying ? "RUNNING" : "READY"}</span>
+          <div className="card-heading forward-canvas-heading">
+            <h2>Network</h2>
+            <span className="forward-status">{complete ? "Complete" : isPlaying ? "Playing" : "Paused"}</span>
           </div>
           <ForwardPassCanvas
             model={model}
@@ -152,10 +151,11 @@ export default function ForwardPassPage() {
             activeStep={activeStep}
             showLabels={settings.showDiagramLabels}
             animationIntensity={settings.animationIntensity}
+            animationSpeed={settings.animationSpeed}
           />
           <div className="forward-canvas-legend">
-            <span><i className="forward-dot input" /> Input value</span>
-            <span><i className="forward-dot computed" /> Calculated activation</span>
+            <span><i className="forward-dot input" /> Input</span>
+            <span><i className="forward-dot computed" /> Calculated</span>
             <span><i className="forward-dot pending" /> Waiting</span>
           </div>
           <PlaybackControls
@@ -167,20 +167,21 @@ export default function ForwardPassPage() {
             onNext={next}
             onTogglePlay={togglePlay}
             onReset={reset}
+            showExplanations={settings.showExplanations}
           />
         </div>
 
         <aside className="forward-side">
-          <CalculationPanel model={model} activeStep={activeStep} completedSteps={completedSteps} />
-          <Link className="back-link" to="/learn/architecture"><ArrowLeft size={14} /> Back to architecture</Link>
+          <CalculationPanel
+            model={model}
+            activeStep={activeStep}
+            completedSteps={completedSteps}
+            defaultMode={settings.defaultExplanation}
+            showExplanations={settings.showExplanations}
+          />
+          <Link className="back-link" to="/learn/architecture"><ArrowLeft size={14} /> Architecture</Link>
         </aside>
       </section>
-
-      <footer className="footer">
-        <span className="footer-brand">NEURALGRAM / FORWARD PASS</span>
-        <span>{completedSteps} of {model.steps.length} neurons calculated</span>
-        <span>{complete ? "Forward pass complete" : "ReLU activation"}</span>
-      </footer>
     </main>
   );
 }

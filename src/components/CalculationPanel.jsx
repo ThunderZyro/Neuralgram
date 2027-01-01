@@ -1,21 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BlockMath } from "react-katex";
 import { formatNumber } from "../utils/forwardPass.js";
 
-export default function CalculationPanel({ model, activeStep, completedSteps }) {
-  const [mode, setMode] = useState("visual");
+export default function CalculationPanel({
+  model,
+  activeStep,
+  completedSteps,
+  defaultMode = "visual",
+  showExplanations = false,
+}) {
+  const [mode, setMode] = useState(defaultMode);
   const complete = completedSteps === model.steps.length;
+
+  useEffect(() => setMode(defaultMode), [defaultMode]);
 
   if (!activeStep) {
     return (
       <section className="calculation-card">
         <div className="calculation-heading">
-          <div><span className="panel-label">READY TO RUN</span><h2>Start with the inputs</h2></div>
+          <div><span className="panel-label">READY</span><h2>Start the pass</h2></div>
           <span className="calculation-index">01</span>
         </div>
-        <p className="calculation-copy">
-          Each neuron receives values from the previous layer. Its incoming contributions are added together before the bias and activation are applied.
-        </p>
+        {showExplanations && <p className="calculation-copy">Each neuron adds its weighted inputs, then adds its bias before applying the activation.</p>}
         <div className="input-value-list">
           {model.inputValues.map((value, index) => (
             <div className="input-value-chip" key={index}>
@@ -23,7 +29,6 @@ export default function CalculationPanel({ model, activeStep, completedSteps }) 
             </div>
           ))}
         </div>
-        <div className="calculation-note">Press Next or Play to watch the incoming values, running total, bias, and activation.</div>
       </section>
     );
   }
@@ -36,7 +41,7 @@ export default function CalculationPanel({ model, activeStep, completedSteps }) 
   return (
     <section className="calculation-card">
       <div className="calculation-heading">
-        <div><span className="panel-label">{complete ? "FORWARD PASS COMPLETE" : "CURRENT CALCULATION"}</span><h2>{activeStep.neuronLabel}</h2></div>
+        <div><span className="panel-label">{complete ? "COMPLETE" : "CALCULATION"}</span><h2>{activeStep.neuronLabel}</h2></div>
         <span className="calculation-index">{String(activeStep.index + 1).padStart(2, "0")}</span>
       </div>
 
@@ -50,21 +55,18 @@ export default function CalculationPanel({ model, activeStep, completedSteps }) 
           <div className="weighted-list" aria-label="Incoming contributions and running sum">
             {activeStep.weightedInputs.map((term) => (
               <div className="weighted-row" key={term.sourceIndex}>
-                <span>{activeStep.sourceLayerLabel} {term.sourceIndex + 1}</span>
-                <strong>
-                  {formatNumber(term.inputValue)} × {formatNumber(term.weight)} = {formatNumber(term.contribution)}
-                </strong>
+                <span>{term.sourceLayerLabel} {term.sourceIndex + 1}</span>
+                <strong>{formatNumber(term.inputValue)} × {formatNumber(term.weight)} = {formatNumber(term.contribution)}</strong>
                 <b>Σ {formatNumber(term.runningTotal)}</b>
               </div>
             ))}
           </div>
           <div className="calculation-equation">
-            <span>Final running total + bias</span>
+            <span>Sum + bias</span>
             <strong>{formatNumber(activeStep.weightedSum)} + {formatNumber(activeStep.bias)} = {formatNumber(activeStep.z)}</strong>
           </div>
           <div className="activation-result">
-            <div><span>AFTER {activeStep.activationName.toUpperCase()}</span><strong>{formatNumber(activeStep.activation)}</strong></div>
-            <span className="layer-tag hidden">{activeStep.activationName}</span>
+            <div><span>{activeStep.activationName.toUpperCase()}</span><strong>{formatNumber(activeStep.activation)}</strong></div>
           </div>
         </>
       ) : (
@@ -74,15 +76,13 @@ export default function CalculationPanel({ model, activeStep, completedSteps }) 
         </div>
       )}
 
-      <p className="calculation-copy">
-        {complete
-          ? "Every neuron has been calculated. The values at the output layer are the network's final predictions."
-          : "Each incoming value is multiplied by its connection weight. The running total grows as each contribution is added; then the bias is added and ReLU is applied."}
-      </p>
+      {showExplanations && <p className="calculation-copy">{complete
+        ? "The output layer now contains the network's final values."
+        : "Each input is multiplied by its weight. Add the contributions, add the bias, then apply ReLU."}</p>}
 
       {complete && (
         <div className="output-value-list">
-          <span>FINAL OUTPUT</span>
+          <span>OUTPUT</span>
           {model.outputs.map((value, index) => (
             <div className="output-value-chip" key={index}><span>y{index + 1}</span><strong>{formatNumber(value)}</strong></div>
           ))}
