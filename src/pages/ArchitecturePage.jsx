@@ -160,7 +160,7 @@ export default function ArchitecturePage() {
             </div>
             <div className="nerd-equation-block">
               <span>Weight tensor dimensions</span>
-              <code>W⁽ˡ⁾ ∈ ℝⁿˡ⁺¹ × ⁿˡ</code>
+              <code>W⁽ˡ⁾ ∈ ℝⁿˡ × ⁿˡ⁻¹</code>
               <p>For each transition, the matrix has one row per destination neuron and one column per source neuron.</p>
             </div>
             <div className="nerd-equation-block">
