@@ -28,9 +28,9 @@ test("matrix operations preserve dimensions and calculate expected values", () =
 
 test("LayerNorm supports explicit trainable scale and shift", () => {
   const result = layerNormalize([1, 2, 3], [2, 2, 2], [1, 0, -1]);
-  assert.ok(Math.abs(result[0] - (1 - Math.sqrt(3)) ) < 0.001);
+  assert.ok(Math.abs(result[0] - (1 - Math.sqrt(6))) < 0.001);
   assert.ok(Math.abs(result[1]) < 0.001);
-  assert.ok(Math.abs(result[2] - (-1 + Math.sqrt(3))) < 0.001);
+  assert.ok(Math.abs(result[2] - (-1 + Math.sqrt(6))) < 0.001);
   assert.throws(() => layerNormalize([1, 2], [1]), RangeError);
 });
 
