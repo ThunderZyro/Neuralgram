@@ -4,6 +4,18 @@
 
 Explore neurons, build networks, follow calculations, and experiment with text tokenization.
 
+## v0.8.0 — Loss functions and gradient descent
+
+### Training lab
+
+- Train a simple linear model `ŷ = wx + b` against an editable dataset.
+- Switch between Mean Squared Error (MSE) and Mean Absolute Error (MAE).
+- Inspect predictions, residuals, loss history, gradients, and parameter updates.
+- Apply one full-batch gradient step or run 10 / 50 steps at a time.
+- Change the learning rate, starting weight and bias, and dataset points; reset at any time.
+- Includes linear and noisy presets plus a custom dataset editor.
+- This milestone trains a single linear model. Backpropagation through multi-layer networks remains planned for v0.9.
+
 ## v0.7.0 — Activation functions
 
 ### Activation lab
@@ -31,6 +43,7 @@ Explore neurons, build networks, follow calculations, and experiment with text t
 2. **Architecture** — set every layer's size independently, up to 50 neurons per layer.
 3. **Forward Pass** — watch weighted contributions accumulate and edit inputs, weights, and biases.
 4. **Tokenizers** — compare word, character, and custom subword tokenization.
+5. **Training** — compare loss functions and optimize a simple model with gradient descent.
 
 ## Site-wide preferences
 
@@ -69,6 +82,7 @@ Requires Node.js and npm.
     │   └── ci.yml
     ├── tests/
     │   ├── forwardPass.test.js
+    │   ├── training.test.js
     │   └── tokenizer.test.js
     └── src/
         ├── App.jsx
@@ -90,12 +104,14 @@ Requires Node.js and npm.
         │   ├── ForwardPassPage.jsx
         │   ├── HomePage.jsx
         │   ├── NeuronPage.jsx
-        │   └── TokenizersPage.jsx
+        │   ├── TokenizersPage.jsx
+        │   └── TrainingPage.jsx
         ├── themes/
         │   └── themes.js
         └── utils/
             ├── forwardPass.js
-            └── tokenizer.js
+            ├── tokenizer.js
+            └── training.js
 
 ## Technology
 
@@ -109,9 +125,8 @@ Requires Node.js and npm.
 
 ## Roadmap
 
-- v0.8 — Loss functions and gradient descent.
 - v0.9 — Backpropagation visualization.
-- v1.0 — Training playground with simple datasets.
+- v1.0 — Multi-layer training playground with simple datasets.
 - v1.1 — Reinforcement learning introduction and agent playground.
 
 ## License

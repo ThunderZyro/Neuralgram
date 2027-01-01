@@ -6,7 +6,7 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Owner / primary user: ThunderZyro
-Current version: 0.7.0
+Current version: 0.8.0
 Hosting: GitHub Pages
 Site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
@@ -23,7 +23,7 @@ CURRENT IMPLEMENTATION
 ----------------------
 
 1. Home
-   - Four compact module cards: Neuron, Architecture, Forward Pass, Tokenizers.
+   - Five compact module cards: Neuron, Architecture, Forward Pass, Tokenizers, Training.
    - Extra module descriptions are hidden unless the user enables Extra explanations.
 
 2. Neuron Explorer
@@ -61,7 +61,19 @@ CURRENT IMPLEMENTATION
    - Sigmoid uses a numerically stable implementation for large positive and
      negative inputs.
 
-5. Tokenizers
+5. Loss and Gradient Descent
+   - Route: /learn/training.
+   - Fits a single linear model y_hat = w*x + b to an editable set of 2–12 points.
+   - Supports Mean Squared Error (MSE) and Mean Absolute Error (MAE).
+   - Computes full-batch analytical gradients for weight and bias.
+   - Step, Train 10, and Train 50 actions apply gradient descent updates.
+   - Shows target points, predicted line, residuals, current losses, loss history,
+     gradients, and parameter changes from the previous update.
+   - Includes linear and noisy presets, custom editable points, learning-rate
+     control, starting weight/bias, and reset.
+   - This is a single linear model learning lab, not multi-layer backpropagation.
+
+6. Tokenizers
    - Route: /learn/tokenizers.
    - Word, character, and custom subword modes.
    - Editable vocabulary, longest-match behavior, unknown-token fallback, BOS/EOS markers,
@@ -71,7 +83,7 @@ CURRENT IMPLEMENTATION
    - This is a teaching demo using greedy longest-match, not exact production BPE,
      WordPiece, or Unigram tokenization.
 
-6. Shared site preferences
+7. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -97,6 +109,7 @@ ROUTES
 - /learn/architecture — Network Architecture
 - /learn/forward-pass — Forward Pass
 - /learn/tokenizers — Tokenizers
+- /learn/training — Loss and Gradient Descent
 
 IMPORTANT FILES
 ---------------
@@ -109,6 +122,7 @@ IMPORTANT FILES
 - src/pages/ArchitecturePage.jsx
 - src/pages/ForwardPassPage.jsx
 - src/pages/TokenizersPage.jsx
+- src/pages/TrainingPage.jsx
 - src/components/NeuronDiagram.jsx
 - src/components/NetworkCanvas.jsx
 - src/components/ForwardPassCanvas.jsx
@@ -118,26 +132,27 @@ IMPORTANT FILES
 - src/components/PlaybackControls.jsx
 - src/utils/forwardPass.js
 - src/utils/tokenizer.js
+- src/utils/training.js
 - src/styles.css
 - tests/forwardPass.test.js
 - tests/activation.test.js
 - tests/tokenizer.test.js
+- tests/training.test.js
 - README.md
 
 NOT IMPLEMENTED YET
 -------------------
 - Exact BPE, WordPiece, or Unigram tokenizer implementations.
-- Loss functions, gradient descent, backpropagation, and training datasets.
+- Backpropagation through multi-layer networks and multi-layer training datasets.
 - Reinforcement learning lessons and agent playground.
 - Parameter persistence, saved presets, user accounts, or cloud sync.
 - License file (none selected yet).
 
 ROADMAP
 -------
-1. v0.8 — Loss functions and gradient descent.
-2. v0.9 — Backpropagation visualization.
-3. v1.0 — Training playground with simple datasets.
-4. v1.1 — Reinforcement learning introduction and agent playground.
+1. v0.9 — Backpropagation visualization.
+2. v1.0 — Multi-layer training playground with simple datasets.
+3. v1.1 — Reinforcement learning introduction and agent playground.
 
 DEVELOPMENT RULES
 -----------------
@@ -149,6 +164,7 @@ DEVELOPMENT RULES
 - Use selected-neuron editing rather than rendering huge weight matrices.
 - Batch large SVG edge drawings.
 - Keep activation math numerically stable and show the formula that matches the selected function.
+- Keep loss and gradient calculations mathematically correct; distinguish the single-model gradient descent lab from multi-layer backpropagation.
 - Clearly distinguish the teaching tokenizer from production tokenizer algorithms.
 - The owner expects completed changes to be merged into main and deployed when supported; use preview branches only while implementing, validating, or resolving a blocker.
 - Update this file when the implementation status changes.
