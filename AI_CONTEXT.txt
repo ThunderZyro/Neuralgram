@@ -68,7 +68,8 @@ CURRENT IMPLEMENTATION
 1. Home
    - Route: /.
    - Eight compact module cards, in this order: Neuron, Architecture,
-     Forward Pass, Tokenizers, Training, Backpropagation, Reinforcement Learning.
+     Forward Pass, Tokenizers, Training, Backpropagation, Reinforcement Learning,
+     and Transformers & Attention.
    - Extra module descriptions are hidden unless Extra explanations is enabled.
 
 2. Neuron Explorer
@@ -230,6 +231,8 @@ CURRENT IMPLEMENTATION
    - Backpropagation: reverse-mode autodiff, adjoint recurrence, Jacobians, outer products.
    - Reinforcement Learning: finite Markov decision process, ε-greedy behavior policy,
      Bellman optimality target, and tabular action-value updates.
+   - Transformer: scaled dot-product attention, sinusoidal positional encoding,
+     residual composition, and feed-forward sublayer equations.
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
