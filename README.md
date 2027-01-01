@@ -118,7 +118,7 @@ Use the upper-right **Nerd Mode** toggle to reveal an advanced technical appendi
     npm run build
     npm run preview
 
-The test suite uses Node.js's built-in test runner. The v0.9.0 baseline passed **53 tests** with zero failures and the Vite production build succeeded. The v0.9.1 Nerd Mode update is verified by the current branch CI.
+The test suite uses Node.js's built-in test runner. The v0.9.1 release passed **53 tests** with zero failures, and the Vite production build and GitHub Pages deployment succeeded. [View PR #9](https://github.com/ThunderZyro/Neuralgram/pull/9), [main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624334), or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624353).
 
 ## Project structure
 
