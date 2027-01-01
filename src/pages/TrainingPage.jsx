@@ -209,7 +209,7 @@ export default function TrainingPage() {
   const latestEpoch = history[history.length - 1]?.epoch ?? 0;
 
   return (
-    <main id="main-content" className="main-content workspace-page training-page">
+    <main id="main-content" tabIndex={-1} className="main-content workspace-page training-page">
       <div className="page-heading">
         <div>
           <h1 className="selectable-text">{settings.nerdMode ? <>Empirical Risk <span>Optimization.</span></> : <>Loss & <span>Training.</span></>}</h1>
