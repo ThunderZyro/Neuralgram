@@ -81,7 +81,7 @@ export default function ArchitecturePage() {
     <main className="main-content workspace-page">
       <div className="page-heading">
         <div>
-          <h1>Network <span>Architecture.</span></h1>
+          <h1 className="selectable-text">{settings.nerdMode ? <>Feedforward <span>Topology.</span></> : <>Network <span>Architecture.</span></>}</h1>
           {settings.showExplanations && <p>Set each layer independently, inspect individual neurons, and review the network's size.</p>}
         </div>
         <button type="button" className="run-forward-button" onClick={runForwardPass}><Play size={14} fill="currentColor" /> Run pass <ArrowRight size={15} /></button>
@@ -124,7 +124,7 @@ export default function ArchitecturePage() {
 
           <div className="controls-card">
             <div className="card-heading compact-heading">
-              <h2>Layers</h2>
+              <h2>{settings.nerdMode ? "Layer Tensor Dimensions" : "Layers"}</h2>
               <button type="button" className="reset-button" onClick={reset} title="Reset architecture" aria-label="Reset architecture"><RotateCcw size={15} /></button>
             </div>
             <CountControl label="Input" value={inputCount} onChange={setInputCount} />

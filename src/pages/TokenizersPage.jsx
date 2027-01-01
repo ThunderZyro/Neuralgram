@@ -86,19 +86,19 @@ export default function TokenizersPage() {
     <main className="main-content workspace-page tokenizer-page">
       <div className="page-heading">
         <div>
-          <h1>Tokenizers<span>.</span></h1>
+          <h1 className="selectable-text">{settings.nerdMode ? <>Lexical <span>Segmentation.</span></> : <>Tokenizers<span>.</span></>}</h1>
           {settings.showExplanations && <p>Text becomes tokens; token IDs turn those pieces into numbers models can process.</p>}
         </div>
       </div>
 
       <section className="tokenizer-workbench">
         <div className="tokenizer-section-heading">
-          <h2>Input</h2>
+          <h2>{settings.nerdMode ? "Source Sequence" : "Input"}</h2>
           <button type="button" className="reset-button tokenizer-reset" onClick={reset}><RotateCcw size={14} /> Reset</button>
         </div>
 
         <label className="tokenizer-text-label">
-          <span>Text</span>
+          <span>{settings.nerdMode ? "Input string s" : "Text"}</span>
           <textarea value={text} maxLength={1200} onChange={(event) => setText(event.currentTarget.value)} placeholder="Type text..." />
         </label>
 

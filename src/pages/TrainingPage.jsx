@@ -212,7 +212,7 @@ export default function TrainingPage() {
     <main className="main-content workspace-page training-page">
       <div className="page-heading">
         <div>
-          <h1>Loss & <span>Training.</span></h1>
+          <h1 className="selectable-text">{settings.nerdMode ? <>Empirical Risk <span>Optimization.</span></> : <>Loss & <span>Training.</span></>}</h1>
           {settings.showExplanations && <p>Fit a simple model, measure its errors, and improve it with gradient descent.</p>}
         </div>
         <span className="forward-shape-chip"><TrendingDown size={13} /> {points.length} data points</span>
@@ -220,14 +220,14 @@ export default function TrainingPage() {
 
       <section className="training-toolbar">
         <label className="training-field">
-          <span>Loss function</span>
+          <span>{settings.nerdMode ? "Objective functional" : "Loss function"}</span>
           <select value={lossType} onChange={(event) => changeLoss(event.currentTarget.value)}>
             <option value="mse">Mean Squared Error (MSE)</option>
             <option value="mae">Mean Absolute Error (MAE)</option>
           </select>
         </label>
         <label className="training-field">
-          <span>Dataset</span>
+          <span>{settings.nerdMode ? "Empirical sample set" : "Dataset"}</span>
           <select value={datasetMode} onChange={(event) => chooseDataset(event.currentTarget.value)}>
             <option value="linear">Linear target</option>
             <option value="noisy">Noisy target</option>
@@ -235,7 +235,7 @@ export default function TrainingPage() {
           </select>
         </label>
         <label className="training-field">
-          <span>Learning rate</span>
+          <span>{settings.nerdMode ? "Step-size coefficient (η)" : "Learning rate"}</span>
           <input type="number" min="0.001" max="0.2" step="0.001" value={learningRate} onChange={(event) => setLearningRate(Math.min(0.2, Math.max(0.001, Number(event.currentTarget.value) || 0.001)))} />
         </label>
       </section>
@@ -269,7 +269,7 @@ export default function TrainingPage() {
         <aside className="training-side">
           <article className="training-card">
             <div className="training-card-heading">
-              <div><span className="panel-label">MODEL CONTROLS</span><h2>Gradient descent</h2></div>
+              <div><span className="panel-label">MODEL CONTROLS</span><h2>{settings.nerdMode ? "Parameter-space optimization" : "Gradient descent"}</h2></div>
             </div>
             <div className="training-start-grid">
               <label className="training-field">

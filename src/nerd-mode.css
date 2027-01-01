@@ -1,4 +1,19 @@
-/* v0.9.1 — Nerd Mode */
+/* v0.9.2 — Dual-interface Nerd Mode */
+
+/* Deliberate text selection: only marked output and mathematical content can be highlighted. */
+body, body * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, select, [contenteditable="true"],
+.selectable-text, .selectable-text *,
+.nerd-equation-block code, .nerd-panel-footnote,
+.katex, .katex *, .token-chip, .token-id,
+.neuron-math, .math-output, output {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .topbar-right {
   display: flex;
   min-width: 0;
@@ -40,18 +55,18 @@
   background: var(--surface-soft);
   font: 600 .46rem "JetBrains Mono", monospace;
 }
-.nerd-mode-toggle.active small {
-  color: var(--accent-2);
-}
+.nerd-mode-toggle.active small { color: var(--accent-2); }
+
 .nerd-panel {
   display: grid;
+  flex: 0 0 auto;
   gap: 10px;
   margin: 12px 0;
-  padding: 15px;
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  padding: 17px;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--border));
   border-radius: 11px;
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 62%),
     var(--surface);
 }
 .nerd-panel-header {
@@ -61,7 +76,7 @@
   justify-content: space-between;
   gap: 7px;
   color: var(--accent);
-  font: 600 .52rem "JetBrains Mono", monospace;
+  font: 600 .55rem "JetBrains Mono", monospace;
   letter-spacing: .09em;
 }
 .nerd-panel-header span:last-child {
@@ -74,15 +89,15 @@
 .nerd-panel h2 {
   margin: 0;
   color: var(--text);
-  font-size: .88rem;
-  letter-spacing: -.015em;
+  font: 600 .95rem "JetBrains Mono", monospace;
+  letter-spacing: -.025em;
 }
 .nerd-panel-description,
 .nerd-panel-content p {
   margin: 0;
   color: var(--muted);
-  font-size: .65rem;
-  line-height: 1.65;
+  font-size: .67rem;
+  line-height: 1.7;
 }
 .nerd-equation-grid {
   display: grid;
@@ -93,34 +108,108 @@
   display: grid;
   min-width: 0;
   gap: 6px;
-  padding: 10px;
+  padding: 11px;
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--surface-soft);
 }
 .nerd-equation-block > span {
   color: var(--faint);
-  font: 600 .49rem "JetBrains Mono", monospace;
+  font: 600 .52rem "JetBrains Mono", monospace;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
 .nerd-equation-block code {
   overflow-wrap: anywhere;
   color: var(--accent);
-  font: .65rem "JetBrains Mono", monospace;
-  line-height: 1.6;
+  font: .7rem "JetBrains Mono", monospace;
+  line-height: 1.65;
   white-space: normal;
 }
-.nerd-equation-block p {
-  font-size: .59rem;
-}
+.nerd-equation-block p { font-size: .62rem; }
 .nerd-panel-footnote {
   padding-top: 9px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: .59rem;
-  line-height: 1.6;
+  font: .62rem/1.7 "JetBrains Mono", monospace;
 }
+
+/* Nerd Mode is a replacement presentation, not an appendix below the lesson. */
+:root[data-nerd-mode="on"] .workspace-page {
+  display: flex;
+  flex-direction: column;
+}
+:root[data-nerd-mode="on"] .workspace-page > * { order: 2; }
+:root[data-nerd-mode="on"] .workspace-page > .page-heading { order: 0; }
+:root[data-nerd-mode="on"] .workspace-page > .nerd-panel { order: 1; }
+:root[data-nerd-mode="on"] .workspace-page .page-heading {
+  align-items: flex-start;
+  padding-bottom: 12px;
+}
+:root[data-nerd-mode="on"] .workspace-page .page-heading h1 {
+  font: 600 clamp(1.3rem, 3.2vw, 2rem)/1.2 "JetBrains Mono", monospace;
+  letter-spacing: -.055em;
+}
+:root[data-nerd-mode="on"] .workspace-page h2,
+:root[data-nerd-mode="on"] .workspace-page .panel-label,
+:root[data-nerd-mode="on"] .workspace-page .training-field > span,
+:root[data-nerd-mode="on"] .workspace-page .neuron-count-control label,
+:root[data-nerd-mode="on"] .workspace-page .tokenizer-text-label > span {
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: -.015em;
+}
+:root[data-nerd-mode="on"] .workspace-page .page-heading p,
+:root[data-nerd-mode="on"] .workspace-page .inspector-card > p,
+:root[data-nerd-mode="on"] .workspace-page .neuron-calculator-note,
+:root[data-nerd-mode="on"] .workspace-page .architecture-limit-note,
+:root[data-nerd-mode="on"] .workspace-page .training-note,
+:root[data-nerd-mode="on"] .workspace-page .bp-inspector-note,
+:root[data-nerd-mode="on"] .workspace-page .tokenizer-disclaimer,
+:root[data-nerd-mode="on"] .workspace-page .neuron-side .mode-switch {
+  display: none !important;
+}
+:root[data-nerd-mode="on"] .workspace-page .nerd-panel {
+  margin-top: 0;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}
+:root[data-nerd-mode="on"] .workspace-page .nerd-equation-block code {
+  font-size: .74rem;
+}
+:root[data-nerd-mode="on"] .workspace-page .forward-meta-row,
+:root[data-nerd-mode="on"] .workspace-page .architecture-summary,
+:root[data-nerd-mode="on"] .workspace-page .bp-shape-chip,
+:root[data-nerd-mode="on"] .workspace-page .forward-shape-chip {
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: -.02em;
+}
+:root[data-nerd-mode="on"] .workspace-page .selected-title h2,
+:root[data-nerd-mode="on"] .workspace-page .training-card-heading h2 {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* The landing page also changes vocabulary and type treatment with the mode. */
+:root[data-nerd-mode="on"] .nerd-home .home-hero h1 {
+  max-width: 850px;
+  font: 600 clamp(2rem, 5.5vw, 4.2rem)/1.05 "JetBrains Mono", monospace;
+  letter-spacing: -.075em;
+}
+:root[data-nerd-mode="on"] .nerd-home .eyebrow,
+:root[data-nerd-mode="on"] .nerd-home .section-heading h2,
+:root[data-nerd-mode="on"] .nerd-home .module-card h2,
+:root[data-nerd-mode="on"] .nerd-home .module-number {
+  font-family: "JetBrains Mono", monospace;
+}
+.nerd-home-notation {
+  margin: 13px 0 0;
+  color: var(--accent);
+  font: .77rem "JetBrains Mono", monospace;
+  letter-spacing: .01em;
+}
+:root[data-nerd-mode="on"] .nerd-home .module-card h2 {
+  font-size: .78rem;
+  letter-spacing: -.035em;
+}
+
 @media (max-width: 900px) {
   .topbar { gap: 8px; }
   .topbar-right { flex: 1; gap: 6px; }
@@ -140,6 +229,8 @@
   .nerd-mode-toggle small { font-size: .4rem; }
   .nerd-equation-grid { grid-template-columns: 1fr; }
   .nerd-panel { padding: 12px; }
+  :root[data-nerd-mode="on"] .workspace-page .page-heading h1 { font-size: 1.3rem; }
+  .nerd-home-notation { font-size: .65rem; }
 }
 @media (max-width: 380px) {
   .nerd-mode-toggle span { display: none; }

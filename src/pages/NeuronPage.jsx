@@ -63,7 +63,7 @@ export default function NeuronPage() {
     <main className="main-content workspace-page">
       <div className="page-heading">
         <div>
-          <h1>Neuron <span>Explorer.</span></h1>
+          <h1 className="selectable-text">{settings.nerdMode ? <>Affine <span>Functional.</span></> : <>Neuron <span>Explorer.</span></>}</h1>
           {settings.showExplanations && <p>Select a node, then experiment with the values that determine its output.</p>}
         </div>
       </div>
@@ -79,7 +79,7 @@ export default function NeuronPage() {
             animationSpeed={settings.animationSpeed}
           />
           <div className="neuron-count-control">
-            <div><label htmlFor="neuron-count">Input neurons</label><output>{neuronCount}</output></div>
+            <div><label htmlFor="neuron-count">{settings.nerdMode ? "Input dimensionality (n)" : "Input neurons"}</label><output>{neuronCount}</output></div>
             <input id="neuron-count" type="range" min="1" max="5" value={neuronCount} onChange={(event) => changeNeuronCount(event.currentTarget.value)} />
             <div className="range-hints"><span>1</span><span>5</span></div>
           </div>
@@ -126,7 +126,7 @@ export default function NeuronPage() {
 
           <div className="controls-card neuron-calculator-card">
             <div className="neuron-calculator-heading">
-              <h2>Single-neuron calculator</h2>
+              <h2>{settings.nerdMode ? "Affine Operator Parameterization" : "Single-neuron calculator"}</h2>
               <label>
                 <span className="sr-only">Activation function</span>
                 <select value={activation} onChange={(event) => setActivation(event.currentTarget.value)} aria-label="Activation function">
