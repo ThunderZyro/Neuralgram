@@ -1,0 +1,93 @@
+/* v1.0 — compact multi-layer training workspace */
+.network-training-page { min-width: 0; }
+.network-train-toolbar {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(150px, 1fr);
+  gap: 9px;
+  margin: 0 0 14px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.network-train-toolbar .training-field { min-width: 0; }
+.network-train-layout { align-items: start; }
+.network-train-side { align-content: start; }
+.network-train-chart-wrap { width: 100%; min-width: 0; }
+.network-train-chart-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.network-train-chart-wrap svg text {
+  fill: var(--muted);
+  font: 10px "JetBrains Mono", monospace;
+}
+.network-train-dot { stroke-width: 2; }
+.network-train-dot.predicted-1 { fill: var(--accent); stroke: var(--accent); }
+.network-train-dot.predicted-0 { fill: var(--surface-soft); stroke: var(--accent-2); }
+.network-train-dot.incorrect { stroke: var(--hidden-accent); stroke-width: 3; }
+.network-train-fit-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.network-train-legend {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.network-train-legend.negative { background: var(--surface-soft); border: 1px solid var(--accent-2); }
+.network-train-legend.error { background: var(--hidden-accent); }
+.network-train-layer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.network-train-layer-row > span { color: var(--muted); font-size: .63rem; }
+.network-train-layer-row > strong {
+  text-align: right;
+  color: var(--text);
+  font: 600 .72rem "JetBrains Mono", monospace;
+}
+.network-train-layer-row .training-field { min-width: 0; }
+.network-train-layer-row .training-field input { height: 31px; }
+.network-train-layer-row .training-icon-button { min-width: 30px; width: 30px; height: 30px; }
+.network-train-layer-row.output-row { margin-bottom: 9px; border-bottom: 0; }
+.network-train-update {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.network-train-update span,
+.network-train-update small {
+  color: var(--muted);
+  font: .56rem "JetBrains Mono", monospace;
+}
+.network-train-update strong {
+  color: var(--text);
+  font: 600 .8rem "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.network-train-update small { font-size: .55rem; }
+@media (max-width: 900px) {
+  .network-train-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .network-train-toolbar .training-field:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 680px) {
+  .network-train-toolbar { grid-template-columns: 1fr 1fr; padding: 9px; gap: 7px; }
+  .network-train-toolbar .training-field:last-child { grid-column: 1 / -1; }
+}
