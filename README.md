@@ -2,7 +2,7 @@
 
 **A compact, interactive learning lab for neural networks and language-model foundations.**
 
-Neuralgram lets you inspect a neuron, design a network, follow forward calculations, experiment with tokenization, train a simple model, and trace gradients through a multi-layer network. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
+Neuralgram lets you inspect a neuron, design a network, follow forward calculations, experiment with tokenization, train multi-layer networks, and trace gradients through a sample network. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
 
 - **Current release:** 1.0.0
 - **Live site:** https://thunderzyro.github.io/Neuralgram/
@@ -69,7 +69,7 @@ The custom subword mode is an educational greedy longest-match demonstration. It
 - Select any neuron to inspect its chain-rule error signal (δ), bias gradient, and every incoming weight gradient.
 - Apply one gradient-descent update with an adjustable learning rate and compare the loss before and after.
 
-The calculations are numerical and are tested against central finite differences. This lesson visualizes one sample through a fixed network; it is not yet a multi-layer dataset-training playground.
+The calculations are tested against central finite differences. This is a step-by-step gradient lesson; the Training module handles dataset optimization.
 
 ## Shared settings
 
@@ -125,54 +125,18 @@ The test suite uses Node.js's built-in test runner. The v1.0 release verificatio
     ├── AI_CONTEXT.txt
     ├── README.md
     ├── package.json
-    ├── vite.config.js
-    ├── .github/
-    │   └── workflows/
-    │       ├── ci.yml
-    │       └── deploy.yml
-    ├── tests/
-    │   ├── activation.test.js
-    │   ├── backpropagation.test.js
-    │   ├── forwardPass.test.js
-    │   ├── neuron.test.js
-    │   ├── tokenizer.test.js
-    │   └── training.test.js
-    └── src/
-        ├── App.jsx
-        ├── main.jsx
-        ├── styles.css
-        ├── polish.css
-        ├── backprop.css
-        ├── nerd-mode.css
-        ├── components/
-        │   ├── ActivationLab.jsx
-        │   ├── CalculationPanel.jsx
-        │   ├── ForwardPassCanvas.jsx
-        │   ├── Header.jsx
-        │   ├── NerdModePanel.jsx
-        │   ├── NetworkCanvas.jsx
-        │   ├── NeuronDiagram.jsx
-        │   ├── ParameterEditor.jsx
-        │   ├── PlaybackControls.jsx
-        │   └── SettingsPanel.jsx
-        ├── context/
-        │   └── ThemeContext.jsx
-        ├── network-training.css\n        ├── pages/
-        │   ├── ArchitecturePage.jsx
-        │   ├── BackpropagationPage.jsx
-        │   ├── ForwardPassPage.jsx
-        │   ├── HomePage.jsx
-        │   ├── NeuronPage.jsx
-        │   ├── TokenizersPage.jsx
-        │   └── TrainingPage.jsx
-        ├── themes/
-        │   └── themes.js
-        └── utils/
-            ├── backpropagation.js
-            ├── forwardPass.js
-            ├── neuron.js
-            ├── tokenizer.js
-            └── training.js
+    ├── src/
+    │   ├── App.jsx
+    │   ├── styles.css
+    │   ├── polish.css
+    │   ├── network-training.css
+    │   ├── backprop.css
+    │   ├── components/
+    │   ├── context/
+    │   ├── pages/
+    │   ├── themes/
+    │   └── utils/
+    └── tests/
 
 ## Roadmap
 
