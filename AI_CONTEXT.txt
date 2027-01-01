@@ -144,6 +144,8 @@ CURRENT IMPLEMENTATION
    - Gradients are checked against central finite differences; training tests
      verify that updates reduce loss.
    - Educational fixed datasets only; this is not a general ML framework.
+- The retired single-linear-model implementation and its dedicated tests were removed:
+  src/utils/training.js and tests/training.test.js are no longer present.
 
 7. Backpropagation Explorer
    - Route: /learn/backpropagation.
@@ -250,6 +252,7 @@ Learning components:
 - src/components/CalculationPanel.jsx
 - src/components/ActivationLab.jsx
 - src/backprop.css
+- src/network-training.css
 
 Pages:
 - src/pages/HomePage.jsx
@@ -269,7 +272,6 @@ Utilities:
 
 Tests:
 - tests/activation.test.js
-- tests/networkTraining.test.js
 - tests/forwardPass.test.js
 - tests/neuron.test.js
 - tests/tokenizer.test.js
@@ -358,6 +360,9 @@ LATEST RELEASE VERIFICATION
 - Release: v1.0.0
 - PR #10: https://github.com/ThunderZyro/Neuralgram/pull/10
 - Merge commit: d2425b2bd4b1804a041f8841a59318fcebd0ece1
-- Status: merged; main CI and GitHub Pages verification pending.
+- Main CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53130761645
+- Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53130761665
+- Result: 50 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
+  deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 
 END OF HANDOFF
