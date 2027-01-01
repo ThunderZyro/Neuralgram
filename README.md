@@ -121,7 +121,6 @@ The test suite uses Node.js's built-in test runner. It covers forward propagatio
     Neuralgram/
     ├── AI_CONTEXT.txt
     ├── README.md
-    ├── src/backprop.css
     ├── package.json
     ├── vite.config.js
     ├── .github/
@@ -130,6 +129,7 @@ The test suite uses Node.js's built-in test runner. It covers forward propagatio
     │       └── deploy.yml
     ├── tests/
     │   ├── activation.test.js
+    │   ├── backpropagation.test.js
     │   ├── forwardPass.test.js
     │   ├── neuron.test.js
     │   ├── tokenizer.test.js
@@ -139,6 +139,7 @@ The test suite uses Node.js's built-in test runner. It covers forward propagatio
         ├── main.jsx
         ├── styles.css
         ├── polish.css
+        ├── backprop.css
         ├── components/
         │   ├── ActivationLab.jsx
         │   ├── CalculationPanel.jsx
@@ -153,6 +154,7 @@ The test suite uses Node.js's built-in test runner. It covers forward propagatio
         │   └── ThemeContext.jsx
         ├── pages/
         │   ├── ArchitecturePage.jsx
+        │   ├── BackpropagationPage.jsx
         │   ├── ForwardPassPage.jsx
         │   ├── HomePage.jsx
         │   ├── NeuronPage.jsx
@@ -161,6 +163,7 @@ The test suite uses Node.js's built-in test runner. It covers forward propagatio
         ├── themes/
         │   └── themes.js
         └── utils/
+            ├── backpropagation.js
             ├── forwardPass.js
             ├── neuron.js
             ├── tokenizer.js
