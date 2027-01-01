@@ -38,10 +38,10 @@ export default function FeedbackPage() {
         <MessageCircle size={17} />
         <div>
           <strong>Community feedback</strong>
-          <p>Comments are public and stored with the project on GitHub. Sign in to GitHub to post.</p>
+          <p>Comments are public and saved on GitHub issue #14. Sign in to post; do not share private information.</p>
         </div>
-        <a href="https://github.com/ThunderZyro/Neuralgram/issues/new?title=Neuralgram%20feedback" target="_blank" rel="noreferrer" aria-label="Open feedback on GitHub">
-          <ArrowUpRight size={15} />
+        <a className="feedback-open-thread" href="https://github.com/ThunderZyro/Neuralgram/issues/14" target="_blank" rel="noreferrer">
+          Open thread <ArrowUpRight size={14} />
         </a>
       </section>
 
@@ -51,7 +51,7 @@ export default function FeedbackPage() {
             <span className="panel-label">DISCUSSION</span>
             <h2>Comments & improvements</h2>
           </div>
-          <span className="feedback-storage-label">GITHUB-BACKED</span>
+          <span className="feedback-storage-label">GITHUB ISSUE #14</span>
         </div>
         <div className="utterances-container" ref={commentsRef} />
       </section>
