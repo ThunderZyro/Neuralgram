@@ -4,7 +4,6 @@ const DEFAULT_ARCHITECTURE = {
   outputCount: 2,
 };
 
-const DEFAULT_INPUTS = [0.8, 0.4, 0.6, 0.7, 0.3, 0.9];
 const round = (value) => Math.round((value + Number.EPSILON) * 10000) / 10000;
 
 function boundedInteger(value, fallback, min, max) {
@@ -19,29 +18,26 @@ function boundedParameter(value, fallback) {
   return round(Math.min(10, Math.max(-10, number)));
 }
 
+function randomUnit(random) {
+  const value = Number(random());
+  if (!Number.isFinite(value)) return 0.5;
+  return Math.min(1, Math.max(0, value));
+}
+
 export function normalizeArchitecture(architecture = {}) {
   const rawHiddenSizes = Array.isArray(architecture.hiddenSizes)
     ? architecture.hiddenSizes
     : DEFAULT_ARCHITECTURE.hiddenSizes;
 
   const hiddenSizes = rawHiddenSizes.slice(0, 4).map((count, index) =>
-    boundedInteger(count, DEFAULT_ARCHITECTURE.hiddenSizes[index] ?? 3, 1, 6)
+    boundedInteger(count, DEFAULT_ARCHITECTURE.hiddenSizes[index] ?? 3, 1, 50)
   );
 
   return {
-    inputCount: boundedInteger(architecture.inputCount, DEFAULT_ARCHITECTURE.inputCount, 1, 6),
+    inputCount: boundedInteger(architecture.inputCount, DEFAULT_ARCHITECTURE.inputCount, 1, 50),
     hiddenSizes: hiddenSizes.length ? hiddenSizes : [...DEFAULT_ARCHITECTURE.hiddenSizes],
-    outputCount: boundedInteger(architecture.outputCount, DEFAULT_ARCHITECTURE.outputCount, 1, 4),
+    outputCount: boundedInteger(architecture.outputCount, DEFAULT_ARCHITECTURE.outputCount, 1, 50),
   };
-}
-
-function getWeight(layerIndex, sourceIndex, targetIndex) {
-  const pattern = (sourceIndex * 3 + targetIndex * 5 + layerIndex * 2) % 7;
-  return round(0.2 + pattern * 0.1);
-}
-
-function getBias(layerIndex, neuronIndex) {
-  return round(0.1 + ((layerIndex + neuronIndex) % 4) * 0.05);
 }
 
 export function formatNumber(value, digits = 2) {
@@ -49,7 +45,7 @@ export function formatNumber(value, digits = 2) {
   return Number(value).toFixed(digits);
 }
 
-export function createDefaultParameters(inputArchitecture = DEFAULT_ARCHITECTURE) {
+export function createDefaultParameters(inputArchitecture = DEFAULT_ARCHITECTURE, random = Math.random) {
   const architecture = normalizeArchitecture(inputArchitecture);
   const layerSizes = [
     architecture.inputCount,
@@ -57,30 +53,29 @@ export function createDefaultParameters(inputArchitecture = DEFAULT_ARCHITECTURE
     architecture.outputCount,
   ];
 
+  const inputValues = Array.from(
+    { length: architecture.inputCount },
+    () => round(randomUnit(random))
+  );
+
+  // Xavier-style random weights keep values better scaled as layers grow.
   const weights = layerSizes.slice(1).map((targetCount, offset) => {
-    const layerIndex = offset + 1;
     const sourceCount = layerSizes[offset];
-    return Array.from({ length: targetCount }, (_, targetIndex) =>
-      Array.from({ length: sourceCount }, (_, sourceIndex) =>
-        getWeight(layerIndex, sourceIndex, targetIndex)
+    const limit = Math.sqrt(6 / (sourceCount + targetCount));
+    return Array.from({ length: targetCount }, () =>
+      Array.from({ length: sourceCount }, () =>
+        round((randomUnit(random) * 2 - 1) * limit)
       )
     );
   });
 
-  const biases = layerSizes.slice(1).map((targetCount, offset) =>
-    Array.from({ length: targetCount }, (_, neuronIndex) =>
-      getBias(offset + 1, neuronIndex)
+  const biases = layerSizes.slice(1).map((targetCount) =>
+    Array.from({ length: targetCount }, () =>
+      round((randomUnit(random) * 2 - 1) * 0.1)
     )
   );
 
-  return {
-    inputValues: Array.from(
-      { length: architecture.inputCount },
-      (_, index) => DEFAULT_INPUTS[index] ?? 0.5
-    ),
-    weights,
-    biases,
-  };
+  return { inputValues, weights, biases };
 }
 
 export function normalizeParameters(inputArchitecture, inputParameters = {}) {
@@ -144,16 +139,25 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inpu
 
     for (let neuronIndex = 0; neuronIndex < layerDefinitions[layerIndex].count; neuronIndex += 1) {
       const bias = parameters.biases[parameterLayerIndex][neuronIndex];
+      let runningTotal = 0;
+
       const weightedInputs = previousValues.map((inputValue, sourceIndex) => {
         const weight = parameters.weights[parameterLayerIndex][neuronIndex][sourceIndex];
+        const contribution = round(inputValue * weight);
+        const previousTotal = runningTotal;
+        runningTotal = round(runningTotal + contribution);
+
         return {
           sourceIndex,
           inputValue,
           weight,
-          contribution: round(inputValue * weight),
+          contribution,
+          previousTotal,
+          runningTotal,
         };
       });
-      const weightedSum = round(weightedInputs.reduce((total, item) => total + item.contribution, 0));
+
+      const weightedSum = runningTotal;
       const z = round(weightedSum + bias);
       const activation = round(Math.max(0, z));
 

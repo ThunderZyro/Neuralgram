@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Shuffle } from "lucide-react";
 import { formatNumber } from "../utils/forwardPass.js";
 
 const clampParameter = (value) => Math.min(10, Math.max(-10, value));
@@ -55,14 +55,30 @@ export default function ParameterEditor({
   onWeightChange,
   onBiasChange,
   onReset,
+  onRandomize,
 }) {
+  const [selectedLayerIndex, setSelectedLayerIndex] = useState(0);
+  const [selectedNeuronIndex, setSelectedNeuronIndex] = useState(0);
+  const editableLayers = model.layers.slice(1);
+  const layer = editableLayers[Math.min(selectedLayerIndex, editableLayers.length - 1)];
+  const sourceLayer = model.layers[Math.min(selectedLayerIndex, model.layers.length - 2)];
+  const safeNeuronIndex = Math.min(selectedNeuronIndex, Math.max(0, (layer?.count ?? 1) - 1));
+
+  useEffect(() => {
+    setSelectedLayerIndex((current) => Math.min(current, Math.max(0, editableLayers.length - 1)));
+  }, [editableLayers.length]);
+
+  useEffect(() => {
+    setSelectedNeuronIndex((current) => Math.min(current, Math.max(0, (layer?.count ?? 1) - 1)));
+  }, [selectedLayerIndex, layer?.count]);
+
   return (
     <details className="parameter-editor-card">
       <summary className="parameter-editor-summary">
         <div>
           <span className="panel-label">LIVE PARAMETERS</span>
           <strong>Edit inputs, weights &amp; biases</strong>
-          <span>Changes recalculate the network immediately.</span>
+          <span>Choose a neuron to edit its incoming connections.</span>
         </div>
         <span className="parameter-summary-action">EDIT <span>＋</span></span>
       </summary>
@@ -85,67 +101,65 @@ export default function ParameterEditor({
           </div>
         </section>
 
-        {model.layers.slice(1).map((layer, offset) => {
-          const layerIndex = offset + 1;
-          const previousLayer = model.layers[layerIndex - 1];
-          const weights = parameters.weights[offset];
-          const biases = parameters.biases[offset];
+        <section className="parameter-group">
+          <div className="parameter-group-heading">
+            <div><span className="panel-label">02 / CONNECTIONS</span><h3>Selected neuron parameters</h3></div>
+            <span>{layer?.label ?? "Layer"} · {sourceLayer?.count ?? 0} incoming weights</span>
+          </div>
+          <div className="parameter-selector-row">
+            <label className="parameter-select-field">
+              <span>Target layer</span>
+              <select value={selectedLayerIndex} onChange={(event) => { setSelectedLayerIndex(Number(event.currentTarget.value)); setSelectedNeuronIndex(0); }}>
+                {editableLayers.map((item, index) => (
+                  <option value={index} key={item.id}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="parameter-select-field">
+              <span>Target neuron</span>
+              <select value={safeNeuronIndex} onChange={(event) => setSelectedNeuronIndex(Number(event.currentTarget.value))}>
+                {Array.from({ length: layer?.count ?? 1 }, (_, index) => (
+                  <option value={index} key={index}>Neuron {index + 1}</option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-          return (
-            <section className="parameter-group" key={layer.id}>
-              <div className="parameter-group-heading">
-                <div>
-                  <span className="panel-label">{String(layerIndex + 1).padStart(2, "0")} / {layer.kind.toUpperCase()} LAYER</span>
-                  <h3>{layer.label} parameters</h3>
-                </div>
-                <span>{weights.length * previousLayer.count} weights · {biases.length} biases</span>
+          {layer && sourceLayer && (
+            <>
+              <div className="parameter-subheading">
+                <strong>{sourceLayer.label} → {layer.label} neuron {safeNeuronIndex + 1}</strong>
+                <span>{parameters.weights[selectedLayerIndex][safeNeuronIndex].length} editable weights</span>
               </div>
-
-              <div className="parameter-table-scroll">
-                <table className="parameter-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Neuron</th>
-                      {Array.from({ length: previousLayer.count }, (_, sourceIndex) => (
-                        <th scope="col" key={sourceIndex}>W{sourceIndex + 1}</th>
-                      ))}
-                      <th scope="col">Bias</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {weights.map((neuronWeights, neuronIndex) => (
-                      <tr key={neuronIndex}>
-                        <th scope="row">N{neuronIndex + 1}</th>
-                        {neuronWeights.map((weight, sourceIndex) => (
-                          <td key={sourceIndex}>
-                            <NumberField
-                              label={"Weight from " + previousLayer.label + " neuron " + (sourceIndex + 1) + " to " + layer.label + " neuron " + (neuronIndex + 1)}
-                              value={weight}
-                              onChange={(nextValue) => onWeightChange(offset, neuronIndex, sourceIndex, nextValue)}
-                            />
-                          </td>
-                        ))}
-                        <td>
-                          <NumberField
-                            label={"Bias for " + layer.label + " neuron " + (neuronIndex + 1)}
-                            value={biases[neuronIndex]}
-                            onChange={(nextValue) => onBiasChange(offset, neuronIndex, nextValue)}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="parameter-input-grid">
+                {parameters.weights[selectedLayerIndex][safeNeuronIndex].map((weight, sourceIndex) => (
+                  <NumberField
+                    key={sourceIndex}
+                    label={"From " + sourceLayer.label + " N" + (sourceIndex + 1)}
+                    value={weight}
+                    onChange={(nextValue) => onWeightChange(selectedLayerIndex, safeNeuronIndex, sourceIndex, nextValue)}
+                  />
+                ))}
+                <NumberField
+                  label={"Bias · " + layer.label + " N" + (safeNeuronIndex + 1)}
+                  value={parameters.biases[selectedLayerIndex][safeNeuronIndex]}
+                  onChange={(nextValue) => onBiasChange(selectedLayerIndex, safeNeuronIndex, nextValue)}
+                />
               </div>
-            </section>
-          );
-        })}
+            </>
+          )}
+        </section>
 
         <div className="parameter-editor-footer">
-          <span>Values are limited to −10 through 10.</span>
-          <button type="button" className="reset-button" onClick={onReset}>
-            <RotateCcw size={14} /> Reset parameters
-          </button>
+          <span>Values are limited to −10 through 10. Changes recalculate the network.</span>
+          <div className="parameter-action-group">
+            <button type="button" className="randomize-button" onClick={onRandomize}>
+              <Shuffle size={14} /> Randomize values
+            </button>
+            <button type="button" className="reset-button" onClick={onReset}>
+              <RotateCcw size={14} /> Reset
+            </button>
+          </div>
         </div>
       </div>
     </details>

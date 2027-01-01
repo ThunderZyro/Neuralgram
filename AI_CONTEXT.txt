@@ -6,93 +6,94 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Owner / primary user: ThunderZyro
-Current version: 0.5.0 (implementation preview branch)
+Current version: 0.6.0
 Hosting: GitHub Pages
 Site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
-Current implementation branch: feature/v0.4-forward-propagation
-Review: Draft pull request #1 contains v0.4 and v0.5 work.
-Production main is unchanged until the PR is merged.
+Current implementation branch: fix/simulator-accumulation-architecture-scale
+Current work combines the v0.5.1 simulator fixes and the v0.6 Tokenizers section.
+Do not call the update deployed until main is merged and Pages deployment succeeds.
 
 PURPOSE
 -------
-Neuralgram is an interactive visual lab for learning neural networks. It teaches
-through editable diagrams, signal animations, short explanations, and optional
-equations. The intended audience includes beginners. Keep explanations concrete
-and avoid assuming advanced algebra knowledge.
+Neuralgram is an interactive visual lab for learning neural networks and
+language-model foundations. It teaches through editable diagrams, interactive
+playgrounds, short explanations, and optional equations. The intended audience
+includes beginners. Keep explanations concrete and avoid assuming advanced
+algebra knowledge.
 
-CURRENT STATUS — V0.5 IMPLEMENTATION
------------------------------------
-1. Minimal home page
-   - Compact introduction and three module cards.
-   - Links to Neuron Explorer, Network Architecture, and Forward Pass.
+CURRENT IMPLEMENTATION
+----------------------
 
-2. Neuron Explorer
-   - Route: /learn/neuron, within the HashRouter URL.
-   - Interactive SVG diagram with 1–5 input neurons and one output neuron.
-   - Select input and output neurons to inspect their role.
+1. Neuron Explorer
+   - Route: /learn/neuron.
+   - Interactive SVG diagram with 1–5 inputs and one output neuron.
    - Visual and Math explanation modes.
-   - Adjustable input count.
-   - Animated signals and editable diagram labels through settings.
+   - Adjustable input count, animated signals, and editable diagram labels.
 
-3. Network Architecture Explorer
-   - Route: /learn/architecture, within the HashRouter URL.
-   - Editable input layer: 1–6 neurons.
-   - Editable hidden-layer count: 1–4 layers.
-   - Editable neuron count per hidden layer: 1–6 neurons.
-   - Editable output layer: 1–4 neurons.
-   - SVG network diagram redraws nodes and fully connected links between
-     each adjacent pair when architecture controls change.
-   - Signal animations respect the animation preference.
-   - Click or keyboard-select neurons to inspect their layer and role.
-   - Live summary of layer sizes, total neuron count, and connection count.
-   - "Run forward pass" carries the current layer sizes into the simulator.
+2. Network Architecture Explorer
+   - Route: /learn/architecture.
+   - Input layer: 1–50 neurons.
+   - Hidden layers: 1–4 layers, with 1–50 neurons per layer.
+   - Output layer: 1–50 neurons.
+   - Diagram scales vertically and uses scrollable canvas for large networks.
+   - SVG connections are batched into path elements.
+   - Select a neuron to inspect its layer and role.
+   - Live layer, neuron, and connection summary.
+   - Run Forward Pass carries the architecture into the simulator.
 
-4. Forward Pass Simulator
-   - Route: /learn/forward-pass, within the HashRouter URL.
-   - Can be opened directly with a default example network or launched from
-     Architecture Explorer with the current architecture.
-   - Calculates one neuron at a time, from the first hidden layer to output.
-   - SVG network displays input values, computed activations, and pending nodes.
-   - Signal animation highlights the active incoming connections.
-   - Visual and Math calculation modes show products, weighted sum, bias,
-     pre-activation value, and final activation.
-   - Playback supports Play, Pause, Next, Previous, Replay, and Reset.
-   - Respects diagram-label and animation preferences.
+3. Forward Pass Simulator
+   - Route: /learn/forward-pass.
+   - Calculates one neuron at a time through hidden and output layers.
+   - Input values and completed activations remain visible.
+   - Incoming weighted contributions animate toward the active neuron.
+   - Each contribution records its product and running sum after addition.
+   - Calculation panel shows every input × weight contribution and cumulative
+     total, then bias, pre-activation, and ReLU activation.
+   - Playback: Play, Pause, Next, Previous, Replay, and Reset.
+   - Visual and Math calculation modes.
+   - Large networks use scrollable canvases and batched edge drawings.
 
-5. Editable parameters (v0.5)
-   - Input values can be edited in the parameter editor.
-   - Every connection weight between adjacent layers can be edited.
-   - Every non-input neuron bias can be edited.
-   - Weights are stored by destination layer, destination neuron, and source
-     neuron. Biases are stored by destination layer and neuron.
-   - Values are bounded to -10 through 10.
-   - All changes recalculate the complete network immediately.
-   - The playback position resets after a parameter edit so the next pass uses
-     the new values consistently.
-   - Reset parameters restores deterministic example inputs, weights, and biases.
-   - Edited values are session-only and are not persisted after refresh or route
-     changes.
-   - ReLU is currently used for all non-input layers.
+4. Random and editable parameters
+   - Random inputs, scaled random weights, and small biases are generated for
+     each new example.
+   - Randomize Values creates a new example.
+   - Reset restores the initially generated values for the current page session.
+   - Parameter editor selects a target layer and target neuron, then edits only
+     that neuron's incoming weights and bias.
+   - Values remain bounded to -10 through 10.
+   - Edits recalculate the network and reset playback.
+   - Edits are session-only.
+
+5. Tokenizers learning section (v0.6.0)
+   - Route: /learn/tokenizers.
+   - Explains tokens and token IDs in simple language.
+   - Live text input with three selectable modes:
+       a. Word: words, whitespace, and punctuation are separate pieces.
+       b. Character: Unicode characters become individual pieces.
+       c. Custom subword: a user-defined vocabulary is matched greedily,
+          choosing the longest matching entry at each position.
+   - Users can edit the custom vocabulary, one entry per line.
+   - Unmatched custom subword text can fall back to characters or a configurable
+     unknown token.
+   - Users can customize beginning and ending marker spellings, toggle whether
+     those markers are added, and choose the starting token ID.
+   - Output shows token pieces, token IDs, counts, and a copyable ID sequence.
+   - The playground is an educational model. Its greedy longest-match behavior
+     is not exact BPE or Unigram tokenization and should not be described as
+     production GPT tokenizer compatibility.
+   - Token IDs in word/character examples are generated from the current
+     example vocabulary; custom subword IDs follow the user's vocabulary order.
 
 6. Ten themes
-   - Neural Dark
-   - Arctic Light
-   - Violet Nebula
-   - Ember Forge
-   - Graphite
-   - Deep Ocean
-   - Sakura
-   - Solarized
-   - Cyber Lime
-   - Midnight Gold
+   - Neural Dark, Arctic Light, Violet Nebula, Ember Forge, Graphite,
+     Deep Ocean, Sakura, Solarized, Cyber Lime, Midnight Gold.
 
 7. Shared settings
-   - Bottom-left settings dock on every route.
    - Theme selection across all ten themes.
    - Font size: 90% to 120%.
    - Animation intensity: Reduced, Standard, Full.
-   - Diagram labels toggle.
+   - Diagram-label toggle.
    - Default explanation: Visual or Math.
    - Display preferences saved to localStorage and applied across routes.
 
@@ -101,10 +102,10 @@ TECH STACK
 - React 18
 - Vite 6
 - React Router 6 with HashRouter for GitHub Pages
-- Framer Motion for animation
-- KaTeX and react-katex for math typesetting
+- Framer Motion
+- KaTeX and react-katex
 - lucide-react
-- CSS custom properties and data-theme selectors for themes
+- CSS custom properties and data-theme selectors
 - Node.js built-in test runner
 
 ROUTES
@@ -113,75 +114,73 @@ ROUTES
 - /learn/neuron — Neuron Explorer
 - /learn/architecture — Network Architecture Explorer
 - /learn/forward-pass — Forward Pass Simulator
+- /learn/tokenizers — Tokenizers
 
 Production URLs use the HashRouter fragment:
 - https://thunderzyro.github.io/Neuralgram/#/learn/neuron
 - https://thunderzyro.github.io/Neuralgram/#/learn/architecture
 - https://thunderzyro.github.io/Neuralgram/#/learn/forward-pass
+- https://thunderzyro.github.io/Neuralgram/#/learn/tokenizers
 
 IMPORTANT FILES
 ---------------
 - src/App.jsx                           App shell and routes.
-- src/main.jsx                          React entry, ThemeProvider and HashRouter.
-- src/pages/HomePage.jsx                Minimal module launcher.
-- src/pages/NeuronPage.jsx              Neuron lesson.
-- src/pages/ArchitecturePage.jsx        Architecture controls and run action.
-- src/pages/ForwardPassPage.jsx         Forward pass playback and parameter state.
 - src/components/Header.jsx             Main navigation.
-- src/components/NeuronDiagram.jsx      Single-neuron SVG diagram.
-- src/components/NetworkCanvas.jsx     Architecture SVG.
+- src/pages/HomePage.jsx                Learning module launcher.
+- src/pages/NeuronPage.jsx              Single-neuron lesson.
+- src/pages/ArchitecturePage.jsx        Architecture controls and diagram.
+- src/pages/ForwardPassPage.jsx         Forward propagation and parameter editor.
+- src/pages/TokenizersPage.jsx          Tokenizer lesson and customizable lab.
+- src/components/NetworkCanvas.jsx      Scalable architecture SVG.
 - src/components/ForwardPassCanvas.jsx Animated forward-pass SVG.
-- src/components/CalculationPanel.jsx   Per-neuron calculation display.
-- src/components/ParameterEditor.jsx  Editable inputs, weights, and biases.
-- src/components/PlaybackControls.jsx  Simulation playback.
-- src/components/SettingsPanel.jsx     Shared preferences panel.
-- src/context/ThemeContext.jsx          Preference state and localStorage.
-- src/themes/themes.js                  Ten theme definitions.
-- src/utils/forwardPass.js              Parameter normalization and calculations.
-- src/styles.css                        Design system and responsive styles.
-- tests/forwardPass.test.js             Calculation and parameter tests.
+- src/components/CalculationPanel.jsx   Per-neuron calculation and running totals.
+- src/components/ParameterEditor.jsx    Input and selected-neuron parameters.
+- src/utils/forwardPass.js              Random initialization and calculations.
+- src/utils/tokenizer.js                Word, character, and custom subword logic.
+- src/styles.css                        Design system, modules, and themes.
+- tests/forwardPass.test.js              Simulator and architecture tests.
+- tests/tokenizer.test.js                Tokenizer behavior tests.
 - README.md                              User-facing project documentation.
 
 NOT IMPLEMENTED YET
 -------------------
-- Activation selector and sigmoid / tanh options; all layers currently use ReLU.
-- Parameter persistence or reusable saved network presets.
+- Exact BPE, WordPiece, or Unigram tokenizer algorithm implementations.
+- Activation-function selector and sigmoid / tanh options; all network layers
+  currently use ReLU.
 - Loss-function visualizer.
 - Gradient descent playground.
 - Backpropagation animation.
 - Training simulator with datasets and charts.
 - Reinforcement learning lessons and agent playground.
-- User-provided image integration (no user images have been supplied).
-- Custom backgrounds and sound effects.
-- User accounts, cloud sync, or server-side preference storage.
+- Parameter persistence, reusable saved presets, or cloud sync.
+- User accounts or server-side preference storage.
 - License file (a license has not been selected yet).
 
 ROADMAP
 -------
-1. v0.6 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
-2. v0.7 — Loss functions and gradient descent.
-3. v0.8 — Backpropagation visualization.
-4. v0.9 — Training playground with simple datasets.
-5. v1.0 — Reinforcement learning introduction and a small agent playground.
+1. v0.7 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
+2. v0.8 — Loss functions and gradient descent.
+3. v0.9 — Backpropagation visualization.
+4. v1.0 — Training playground with simple datasets.
+5. v1.1 — Reinforcement learning introduction and agent playground.
 
 DEVELOPMENT RULES
 -----------------
 - Preserve working features when simplifying or extending the project.
-- Keep the interface visually minimal; avoid repetitive explanations and
-  redundant feature cards.
+- Keep the interface visually minimal; avoid repetitive explanations.
 - Every new visual feature must work with all themes and fit mobile screens.
-- Keep diagrams interactive when their structure needs to be manipulated.
-- Explain ideas in simple language before introducing equations.
-- Offer Visual and Math modes where useful.
+- Keep diagrams interactive when structure needs to be manipulated.
+- Explain ideas simply before introducing equations.
 - Do not add controls that do not work.
 - Preserve display settings across routes and refreshes.
-- Respect the animation preference and the operating system's reduced-motion
-  preference.
-- Do not add user-supplied images until the owner supplies and approves them.
-- The project owner expects a preview before substantial features are added
-  or committed. Approval of a specific preview authorizes that implementation.
-- Be accurate about what was implemented, tested, committed, and deployed.
+- Respect animation preferences and reduced-motion preferences.
+- Use one selected-neuron editor instead of rendering giant weight matrices.
+- Batch large edge drawings; avoid unnecessary per-edge DOM nodes.
+- Do not claim that the educational greedy tokenizer is BPE or Unigram.
+- The project owner expects previews before substantial features are added;
+  approval of the specific preview authorizes implementation.
 - Update this handoff file whenever project status or architecture changes.
+- Be accurate about what was implemented, tested, committed, and deployed.
 
 BUILD / VERIFICATION
 --------------------
@@ -190,11 +189,9 @@ Run locally:
     npm test
     npm run build
 
-The build-only CI workflow runs on main and feature branches. The Pages
-deployment workflow only deploys pushes to main. Do not deploy a preview branch
-to the production Pages site.
+CI runs tests and production build on main, feature/**, and fix/** branches.
+GitHub Pages deploys pushes to main only. Do not claim a preview branch is live.
 
-Before reporting completion, verify both the automated tests and production
-build, and report any unverified items honestly.
+Before reporting completion, verify the automated tests and production build.
 
 END OF HANDOFF

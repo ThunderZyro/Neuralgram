@@ -68,10 +68,10 @@ export default function ArchitecturePage() {
   return (
     <main className="main-content workspace-page">
       <div className="page-heading">
-        <div><span className="eyebrow"><span className="eyebrow-line" /> MODULE 02</span><h1>Network <span>Architecture.</span></h1><p>Change the layers and inspect any neuron.</p></div>
+        <div><span className="eyebrow"><span className="eyebrow-line" /> MODULE 02</span><h1>Network <span>Architecture.</span></h1><p>Build larger networks and inspect any neuron.</p></div>
         <div className="architecture-heading-actions">
           <button type="button" className="run-forward-button" onClick={runForwardPass}><Play size={14} fill="currentColor" /> Run forward pass <ArrowRight size={15} /></button>
-          <span className="version-chip">V0.3</span>
+          <span className="version-chip">V0.5.1</span>
         </div>
       </div>
 
@@ -88,7 +88,7 @@ export default function ArchitecturePage() {
           <div className="architecture-summary">
             <span>{layers.map((layer) => layer.count).join(" → ")}</span>
             <span>{totalNeurons} neurons</span>
-            <span>{connections} connections</span>
+            <span>{connections.toLocaleString()} connections</span>
           </div>
         </div>
 
@@ -102,14 +102,15 @@ export default function ArchitecturePage() {
 
           <div className="controls-card">
             <div className="card-heading compact-heading"><div><span className="panel-label">CUSTOMIZE</span><h2>Network controls</h2></div><button className="reset-button" onClick={reset} title="Reset architecture" aria-label="Reset architecture"><RotateCcw size={15} /></button></div>
-            <CountControl label="Input neurons" value={inputCount} min={1} max={6} onChange={setInputCount} />
+            <CountControl label="Input neurons" value={inputCount} min={1} max={50} onChange={setInputCount} />
             <CountControl label="Hidden layers" value={hiddenLayerCount} min={1} max={4} onChange={setHiddenLayerCount} />
-            <CountControl label="Neurons per hidden layer" value={hiddenNeuronCount} min={1} max={6} onChange={setHiddenNeuronCount} />
-            <CountControl label="Output neurons" value={outputCount} min={1} max={4} onChange={setOutputCount} />
+            <CountControl label="Neurons per hidden layer" value={hiddenNeuronCount} min={1} max={50} onChange={setHiddenNeuronCount} />
+            <CountControl label="Output neurons" value={outputCount} min={1} max={50} onChange={setOutputCount} />
+            <p className="architecture-limit-note">Up to 50 neurons per layer · 4 hidden layers maximum.</p>
           </div>
         </aside>
       </section>
-      <footer className="footer"><span className="footer-brand">NEURALGRAM / ARCHITECTURE</span><span>Next: Forward propagation</span><span>{totalNeurons} nodes · {connections} links</span></footer>
+      <footer className="footer"><span className="footer-brand">NEURALGRAM / ARCHITECTURE</span><span>Next: Forward propagation</span><span>{totalNeurons} nodes · {connections.toLocaleString()} links</span></footer>
     </main>
   );
 }
