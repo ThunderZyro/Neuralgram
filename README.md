@@ -18,7 +18,11 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 | **Backpropagation** | Trace gradients through a fixed network, one sample at a time |
 | **Reinforcement Learning** | Teach an agent to navigate a grid with Q-learning |
 
-## About and feedback\n\nThe About page summarizes the project and links to all seven modules. The Feedback page hosts a shared GitHub-backed comment thread for bug reports and improvement ideas. Comments are public and posting requires a GitHub account.\n\n## Reinforcement Learning
+## About and feedback
+
+The About page summarizes the project and links to all seven modules. The Feedback page hosts a shared GitHub-backed comment thread for bug reports and improvement ideas. Comments are public and posting requires a GitHub account.
+
+## Reinforcement Learning
 
 Explore the agent/environment loop in a 5×5 grid world. Move the agent manually, train it for 10, 100, or 500 episodes, inspect its action values, and see its best learned route. The playground uses tabular Q-learning with an ε-greedy exploration policy.
 
