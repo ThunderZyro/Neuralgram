@@ -47,7 +47,8 @@ and language-model foundations.
   4. Tokenizers
   5. Training
   6. Backpropagation
-  7. Reinforcement Learning\n  8. Transformers & Attention
+  7. Reinforcement Learning
+  8. Transformers & Attention
 - Keep this module order consistent in the home page and documentation.
 - Avoid repeated module/version labels and unnecessary explanatory copy.
 - Optional teaching copy belongs behind the shared Extra explanations setting.
@@ -194,6 +195,23 @@ CURRENT IMPLEMENTATION
    - This is a compact tabular Q-learning demonstration, not a general-purpose
      reinforcement-learning framework.
 
+9. Transformer & Attention Explorer
+   - Route: /learn/transformer.
+   - Accepts a short editable whitespace-separated text sequence, capped at six tokens.
+   - Uses a fixed 12-token teaching vocabulary plus a shared unknown-token embedding.
+   - Displays four-dimensional token embeddings and sinusoidal positional encodings.
+   - Positional encodings can be toggled to compare the input representations.
+   - Uses fixed query, key, and value projection matrices for one attention head.
+   - Computes scaled dot-product attention with a numerically stable softmax.
+   - Select any token to inspect its Query and its attention distribution across all tokens.
+   - Displays the weighted sum of Value vectors.
+   - Applies a simplified transformer block: residual add, layer normalization,
+     4 → 6 → 4 ReLU feed-forward network, residual add, and final normalization.
+   - Calculation engine: src/utils/transformer.js; tests: tests/transformer.test.js.
+   - This is a deterministic, bidirectional single-head teaching model, not a
+     trained LLM. It does not implement multi-head attention, causal masking,
+     dropout, learned LayerNorm scale/shift, or model training.
+
 10. Global Nerd Mode
    - Upper-right header toggle labelled Nerd Mode, with active ON/OFF state.
    - Disabled by default; persisted in the existing localStorage preferences.
@@ -268,7 +286,8 @@ ROUTES
 - /learn/tokenizers — Tokenizers
 - /learn/training — Training
 - /learn/backpropagation — Backpropagation Explorer
-- /learn/reinforcement-learning — Reinforcement Learning Playground\n- /learn/transformer — Transformer & Attention Explorer
+- /learn/reinforcement-learning — Reinforcement Learning Playground
+- /learn/transformer — Transformer & Attention Explorer
 - /about — Project context and About
 - /feedback — Public comments and improvements
 
@@ -307,7 +326,8 @@ Pages:
 - src/pages/TokenizersPage.jsx
 - src/pages/TrainingPage.jsx
 - src/pages/BackpropagationPage.jsx
-- src/pages/ReinforcementLearningPage.jsx\n- src/pages/TransformerPage.jsx
+- src/pages/ReinforcementLearningPage.jsx
+- src/pages/TransformerPage.jsx
 - src/pages/AboutPage.jsx
 - src/pages/FeedbackPage.jsx
 
@@ -317,7 +337,8 @@ Utilities:
 - src/utils/tokenizer.js
 - src/utils/networkTraining.js
 - src/utils/backpropagation.js
-- src/utils/reinforcementLearning.js\n- src/utils/transformer.js
+- src/utils/reinforcementLearning.js
+- src/utils/transformer.js
 
 Tests:
 - tests/activation.test.js
@@ -326,14 +347,16 @@ Tests:
 - tests/tokenizer.test.js
 - tests/networkTraining.test.js
 - tests/backpropagation.test.js
-- tests/reinforcementLearning.test.js\n- tests/transformer.test.js
+- tests/reinforcementLearning.test.js
+- tests/transformer.test.js
 
 NOT IMPLEMENTED / KNOWN LIMITATIONS
 -----------------------------------
 - Exact production BPE, WordPiece, or Unigram tokenization.
 - Network Training is limited to the built-in XOR, circle, and linear datasets with full-batch gradient descent; it is not a general-purpose ML framework.
 - The Backpropagation Explorer still evaluates one sample at a time and is separate from the dataset trainer.
-- Function approximation, continuous-state environments, and policy-gradient algorithms.\n- Production transformer features including trained embeddings/weights, multi-head attention, causal masking, dropout, and model training.
+- Function approximation, continuous-state environments, and policy-gradient algorithms.
+- Production transformer features including trained embeddings/weights, multi-head attention, causal masking, dropout, and model training.
 - Server-side parameter storage, saved user presets, accounts, or cloud sync.
 - A project license (none selected yet).
 
