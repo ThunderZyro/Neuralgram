@@ -85,3 +85,37 @@ test("empty input creates no content tokens unless special markers are enabled",
   const withMarkers = tokenizeText("", { mode: "subword", addBos: true, addEos: true });
   assert.deepEqual(withMarkers.tokens.map((piece) => piece.kind), ["special", "special"]);
 });
+
+test("character mode keeps joined emoji and combining marks in one grapheme token", () => {
+  const source = "A👩🏽‍💻e\u0301";
+  const result = tokenizeText(source, { mode: "character" });
+
+  assert.deepEqual(result.tokens.map((piece) => piece.token), ["A", "👩🏽‍💻", "e\u0301"]);
+  assert.equal(result.characterCount, 3);
+  assert.equal(result.decodedText, source);
+});
+
+test("character fallback preserves complete grapheme clusters", () => {
+  const source = "👩🏽‍💻!";
+  const result = tokenizeText(source, {
+    mode: "subword",
+    vocabulary: ["!"],
+    unknownFallback: "character",
+  });
+
+  assert.deepEqual(result.tokens.map((piece) => piece.token), ["👩🏽‍💻", "!"]);
+  assert.equal(result.decodedText, source);
+});
+
+test("unknown-token fallback preserves a complete unmatched grapheme sequence", () => {
+  const source = "👩🏽‍💻?";
+  const result = tokenizeText(source, {
+    mode: "subword",
+    vocabulary: [],
+    unknownFallback: "unknown",
+  });
+
+  assert.equal(result.tokens.length, 1);
+  assert.equal(result.tokens[0].kind, "unknown");
+  assert.equal(result.decodedText, source);
+});

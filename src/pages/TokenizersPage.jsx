@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
-import { Binary, Braces, CaseSensitive, Copy, FileText, Hash, RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Binary, CaseSensitive, Copy, FileText, Hash, RotateCcw } from "lucide-react";
 import { tokenizeText, DEFAULT_TOKENIZER_TEXT, DEFAULT_TOKEN_VOCABULARY } from "../utils/tokenizer.js";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
 const MODE_OPTIONS = [
   { id: "word", label: "Word", icon: FileText, description: "Words, spaces and punctuation." },
-  { id: "character", label: "Character", icon: CaseSensitive, description: "One Unicode character per token." },
+  { id: "character", label: "Character", icon: CaseSensitive, description: "One Unicode grapheme per token." },
   { id: "subword", label: "Custom subword", icon: Binary, description: "Longest match from your vocabulary." },
 ];
 
@@ -40,11 +40,16 @@ export default function TokenizersPage() {
   const [unknownToken, setUnknownToken] = useState("[UNK]");
   const [unknownFallback, setUnknownFallback] = useState("character");
   const [startId, setStartId] = useState("0");
+  const [copyStatus, setCopyStatus] = useState("");
 
   const vocabulary = useMemo(() => vocabularyText.split(/\r?\n/).filter((entry) => entry.length > 0), [vocabularyText]);
   const result = useMemo(() => tokenizeText(text, {
     mode, vocabulary, addBos, addEos, bosToken, eosToken, unknownToken, unknownFallback, startId,
   }), [text, mode, vocabulary, addBos, addEos, bosToken, eosToken, unknownToken, unknownFallback, startId]);
+
+  useEffect(() => {
+    setCopyStatus("");
+  }, [result]);
 
   const reset = () => {
     setText(DEFAULT_TOKENIZER_TEXT);
@@ -57,14 +62,20 @@ export default function TokenizersPage() {
     setUnknownToken("[UNK]");
     setUnknownFallback("character");
     setStartId("0");
+    setCopyStatus("");
   };
 
   const copyIds = async () => {
+    if (!result.tokens.length) return;
     const ids = result.tokens.map((piece) => piece.id).join(", ");
     try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        throw new Error("Clipboard access is unavailable.");
+      }
       await navigator.clipboard.writeText(ids);
+      setCopyStatus("Copied");
     } catch {
-      // IDs remain visible if clipboard access is unavailable.
+      setCopyStatus("Clipboard unavailable");
     }
   };
 
@@ -123,7 +134,7 @@ export default function TokenizersPage() {
 
           {result.tokens.length > 0 ? (
             <div className="tokenizer-token-grid">
-              {result.tokens.map((piece, index) => <TokenChip key={index} piece={piece} index={index} />)}
+              {result.tokens.map((piece, index) => <TokenChip key={index + "-" + piece.id} piece={piece} index={index} />)}
             </div>
           ) : (
             <div className="tokenizer-empty-state">Type text to see tokens.</div>
@@ -133,14 +144,21 @@ export default function TokenizersPage() {
             <div><Hash size={14} /><span>Token IDs</span></div>
             <code>{result.tokens.map((piece) => piece.id).join(", ") || "—"}</code>
             <button type="button" className="copy-ids-button" onClick={copyIds} disabled={result.tokens.length === 0}><Copy size={13} /> Copy</button>
+            <span className={"tokenizer-copy-status" + (copyStatus === "Clipboard unavailable" ? " error" : "")} role="status" aria-live="polite">{copyStatus}</span>
           </div>
+
+          <div className="tokenizer-decode-preview">
+            <span>Decoded text</span>
+            <code>{result.decodedText || "Empty input"}</code>
+          </div>
+
           {result.tokens.some((piece) => piece.kind === "unknown") && (
-            <p className="tokenizer-warning">Some text was replaced by the unknown token. The original text is preserved in the decode preview.</p>
+            <p className="tokenizer-warning">Some text was represented by the unknown token. The original text is preserved in the decoded output.</p>
           )}
         </section>
 
         <details className="tokenizer-settings-panel tokenizer-advanced">
-          <summary><span>Customize tokenizer</span><span>{mode === "subword" ? vocabulary.length + " vocabulary entries" : "Token IDs and markers"}</span></summary>
+          <summary><span>Customize tokenizer</span><span>{mode === "subword" ? result.vocabulary.length + " vocabulary entries" : "Token IDs and markers"}</span></summary>
           {mode === "subword" && (
             <div className="tokenizer-advanced-group">
               <label className="tokenizer-text-label">
@@ -154,7 +172,7 @@ export default function TokenizersPage() {
                   <option value="unknown">Use unknown token</option>
                 </select>
               </label>
-              {settings.showExplanations && <p>Longest vocabulary entries are matched first. This demo uses greedy matching, not exact BPE or Unigram tokenization.</p>}
+              {settings.showExplanations && <p>Longest vocabulary entries are matched first. This is greedy matching, not exact BPE or Unigram tokenization.</p>}
             </div>
           )}
 

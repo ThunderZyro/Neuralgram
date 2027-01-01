@@ -17,6 +17,25 @@ export const DEFAULT_TOKEN_VOCABULARY = [
   "AI",
 ];
 
+const graphemeSegmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
+  ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+  : null;
+
+function splitCharacters(text) {
+  if (graphemeSegmenter) {
+    return Array.from(graphemeSegmenter.segment(text), (item) => item.segment);
+  }
+  return Array.from(text);
+}
+
+function firstCharacterAt(text, cursor) {
+  if (graphemeSegmenter) {
+    const iterator = graphemeSegmenter.segment(text.slice(cursor))[Symbol.iterator]();
+    return iterator.next().value?.segment ?? "";
+  }
+  return Array.from(text.slice(cursor))[0] ?? "";
+}
+
 function unique(values) {
   return [...new Set(values)];
 }
@@ -44,11 +63,11 @@ function splitSubwords(text, vocabulary, fallback, unknownToken) {
       continue;
     }
 
-    const currentCharacter = Array.from(text.slice(cursor))[0] ?? "";
+    const currentCharacter = firstCharacterAt(text, cursor);
     if (fallback === "unknown") {
       let end = cursor + currentCharacter.length;
       while (end < text.length && !vocabulary.some((entry) => text.startsWith(entry, end))) {
-        const nextCharacter = Array.from(text.slice(end))[0] ?? "";
+        const nextCharacter = firstCharacterAt(text, end);
         end += nextCharacter.length || 1;
       }
       pieces.push({
@@ -68,6 +87,7 @@ function splitSubwords(text, vocabulary, fallback, unknownToken) {
 
 export function tokenizeText(text, options = {}) {
   const source = String(text ?? "");
+  const characters = splitCharacters(source);
   const mode = ["word", "character", "subword"].includes(options.mode)
     ? options.mode
     : "word";
@@ -82,9 +102,12 @@ export function tokenizeText(text, options = {}) {
 
   let pieces;
   if (mode === "character") {
-    pieces = Array.from(source).map((token) => ({ token, kind: "character" }));
+    // Segment grapheme clusters so joined emoji and combining marks stay intact.
+    pieces = characters.map((token) => ({ token, kind: "character" }));
   } else if (mode === "subword") {
-    const matchingVocabulary = [...vocabulary].sort((a, b) => b.length - a.length);
+    const matchingVocabulary = [...vocabulary].sort(
+      (a, b) => splitCharacters(b).length - splitCharacters(a).length || b.length - a.length
+    );
     pieces = splitSubwords(source, matchingVocabulary, options.unknownFallback, unknownToken);
   } else {
     pieces = splitWords(source).map((token) => ({ token, kind: "word" }));
@@ -140,7 +163,7 @@ export function tokenizeText(text, options = {}) {
     mode,
     tokens: output,
     vocabulary: activeVocabulary,
-    characterCount: Array.from(source).length,
+    characterCount: characters.length,
     tokenCount: output.length,
     uniqueTokenCount: new Set(output.map((piece) => piece.token)).size,
     vocabularySize: ids.size + 3,
