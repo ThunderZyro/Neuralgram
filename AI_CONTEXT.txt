@@ -25,7 +25,11 @@ and removed the duplicate Google Fonts request.
 
 The v1.1.1 update replaces the learning-module links in the top bar with compact About and Feedback links, adds a project context page, and adds a public GitHub-backed feedback discussion.
 
-The v1.2.0 update adds the Transformer & Attention Explorer: editable token input, fixed demonstration embeddings, sinusoidal positional encoding, single-head scaled dot-product self-attention, and a simplified residual transformer block.
+The v1.2.0 release adds the Transformer & Attention Explorer: editable token input,
+fixed four-dimensional demonstration embeddings, sinusoidal positional encoding,
+single-head scaled dot-product self-attention, and a simplified residual transformer
+block. The release is merged to main and deployed. Its final verification is recorded
+at the end of this file.
 
 The v1.0.0 release replaces the single-linear-model Training page with a
 multi-layer, full-batch trainer for XOR classification, circle classification,
@@ -238,7 +242,7 @@ CURRENT IMPLEMENTATION
 
 11. About and project context
    - Route: /about.
-   - Concise project purpose, educational scope, and direct links to all seven modules.
+   - Concise project purpose, educational scope, and direct links to all eight modules.
    - Source repository link is available on the About page.
 
 12. Feedback and comments
@@ -365,7 +369,164 @@ NOT IMPLEMENTED / KNOWN LIMITATIONS
 
 ROADMAP
 -------
-1. v1.3 — Future milestone to be defined.
+8.0.0 MAJOR RELEASE — Neuralgram Model Studio
+---------------------------------------------
+Release intent
+- Version: 8.0.0 (the next planned major release; this is an intentional version
+  jump requested by the project owner, not a claim that versions 1.3–7.x shipped).
+- Product goal: evolve Neuralgram from a set of separate demonstrations into one
+  connected, local-first educational studio for building, inspecting, training,
+  and testing small neural-network and transformer models.
+- Keep all existing eight learning modules available. Existing lesson routes and
+  the beginner/Nerd Mode presentation switch must remain functional.
+- No paid API, remote inference service, account, or server is required for the
+  core 8.0.0 experience. User data and model files remain in the browser unless
+  the user explicitly exports them.
+- Do not describe toy or randomly initialized models as trained language models.
+  Every demo must label fixed, random, trained, and imported parameters accurately.
+
+8.0.0 feature specification
+
+A. Unified Model Studio
+- Add a dedicated /studio route and a compact entry point on the Home page.
+- Provide a single workspace with four explicit stages: Configure, Train, Inspect,
+  and Evaluate.
+- Support dense feed-forward and decoder-style transformer configurations.
+- Configuration controls must show valid ranges, defaults, parameter counts, and
+  an estimate of memory use before model initialization.
+- Provide a live architecture summary and a readable layer-by-layer model graph.
+- Invalid configurations must be rejected with an inline reason; never silently
+  clamp user input.
+
+B. Transformer Architecture Lab
+- Extend the existing Transformer lesson with configurable embedding width,
+  number of transformer blocks, attention-head count, feed-forward width, and
+  maximum sequence length.
+- Implement multi-head scaled dot-product attention with explicit head splitting
+  and concatenation.
+- Implement causal and bidirectional attention masks, with a visible mask matrix.
+- Implement residual connections, LayerNorm with explicit scale/shift parameters,
+  and a configurable feed-forward sublayer.
+- Support sinusoidal positional encoding as the guaranteed baseline. Learned
+  positional embeddings may be included only if initialization and training
+  behavior are implemented and tested.
+- Show tensor shapes at each operation and allow inspection of Q, K, V, attention
+  scores, normalized weights, head outputs, and final block output.
+- The default small configuration must run entirely in-browser and remain usable
+  on mobile devices.
+
+C. Tokenizer Workbench
+- Retain existing word, character, and custom greedy longest-match modes.
+- Add real, separately implemented educational BPE and WordPiece tokenizers.
+- For each algorithm, show pre-tokenization, vocabulary lookup, merge/split steps,
+  unknown-token behavior, token IDs, and decoded output.
+- Make the training corpus and resulting vocabulary visible and editable.
+- Clearly distinguish algorithm demonstrations from compatibility with any
+  external model tokenizer. Do not claim Hugging Face or OpenAI tokenizer
+  compatibility without verified matching vocabularies and rules.
+- Add deterministic unit tests for merges, greedy matching, unknown tokens,
+  Unicode grapheme handling, and encode/decode behavior.
+
+D. Dataset and Training Workbench
+- Preserve the current XOR, circle-classification, and linear-regression datasets.
+- Add local CSV import with a preview, delimiter/header selection, feature-column
+  selection, target-column selection, and validation for missing/non-numeric data.
+- Keep parsing in the browser. Do not upload user datasets.
+- Add train/validation split with a deterministic seed and visible split sizes.
+- Support mini-batch gradient descent in addition to the current full-batch mode.
+- Expose learning rate, batch size, epochs/steps, activation, and supported loss
+  choices with explicit validation.
+- Display loss curves for training and validation, plus task-appropriate metrics.
+- Provide Reset, Step, Train, and Stop controls. Stop must halt at a safe
+  optimization-step boundary.
+- Explain that the built-in trainer supports small educational models and is not
+  a production-scale training framework.
+
+E. Model Inspection and Interpretability
+- Add a shared inspector for layer outputs, tensor shapes, parameter values,
+  activation distributions, and gradient magnitudes.
+- Add attention heatmaps for every head and layer in transformer configurations.
+- Allow selection of a token position and inspection of its attention connections.
+- Add parameter and activation export in a documented JSON format.
+- Visualizations must be derived from the actual model state, not illustrative
+  hard-coded values presented as live results.
+
+F. Local Model Files
+- Add versioned JSON model configuration and checkpoint formats with schema
+  validation and a format-version field.
+- Support export and import of model configuration and supported parameter arrays.
+- Include clear errors for incompatible versions, malformed arrays, wrong tensor
+  dimensions, and unsupported model types.
+- Save browser-local named experiments only after explicit user action.
+- Provide delete and export controls for locally saved experiments.
+- Do not imply cloud synchronization or cross-device persistence.
+
+G. Evaluation and Reproducibility
+- Add a deterministic seed control for initialization, dataset splitting, and
+  supported training operations.
+- Provide an evaluation view separate from training controls.
+- Show sample count, predictions, targets, and task-appropriate metrics.
+- Include a reset-to-seed action that reproduces the same initial state.
+- Keep test fixtures small and deterministic; verify core numerical operations
+  against hand-calculated cases or finite differences where applicable.
+
+H. Navigation, UX, and accessibility
+- Keep the top navigation minimal: Home, About, Feedback, and the global settings
+  and Nerd Mode controls; learning content remains discoverable from Home and
+  the studio workspace.
+- Add a consistent breadcrumb/page-context treatment for deep lesson and studio
+  routes without restoring a crowded module navigation bar.
+- Keep the existing ten themes, typography scaling, density, animation settings,
+  Visual/Math lesson preference, and Nerd Mode preference.
+- Nerd Mode must expose tensor notation, equations, dimensions, and numerical
+  diagnostics; switching it off must restore the standard concise interface.
+- All studio controls must support keyboard use, visible focus, semantic labels,
+  reduced motion, and narrow mobile viewports.
+- Provide useful empty, loading, invalid-input, stopped, and error states.
+
+8.0.0 acceptance criteria
+- All eight existing modules continue to work and remain linked from Home/About.
+- /studio supports configuration, training, inspection, and evaluation for the
+  documented supported model types.
+- Multi-head attention and causal masking are verified by deterministic tests.
+- BPE and WordPiece encode/decode behavior is verified by deterministic tests.
+- CSV import remains local and rejects invalid input without crashing.
+- Exported model files can be imported back with equivalent configuration and
+  parameter values.
+- Seeded initialization and dataset splitting are reproducible.
+- No core workflow requires a paid API, account, or network request.
+- All existing tests pass; new math and file-format behavior has dedicated tests.
+- Production build succeeds and the GitHub Pages deployment for the exact final
+  main commit succeeds before release status is marked deployed.
+- README.md, AI_CONTEXT.txt, and release notes describe only implemented behavior.
+
+8.0.0 implementation order
+1. Foundation: shared tensor utilities, deterministic random source, shape checks,
+   numerical tests, and versioned model configuration schema.
+2. Transformer core: multi-head attention, causal masks, LayerNorm parameters,
+   configurable blocks, and tensor-shape inspection.
+3. Tokenizer workbench: BPE and WordPiece algorithms, training vocabulary UI,
+   and tokenizer test coverage.
+4. Studio shell: Configure/Train/Inspect/Evaluate workflow and architecture view.
+5. Training expansion: CSV validation/import, seeded split, mini-batch training,
+   and training/validation metrics.
+6. Interpretability: per-layer/head attention heatmaps, activation and gradient
+   inspectors, and numerical exports.
+7. Local model files: validated import/export and browser-local experiment saves.
+8. Integration: responsive/accessibility pass, Nerd Mode coverage, documentation,
+   full tests, production build, merge, and verified deployment.
+
+8.0.0 explicit non-goals
+- Training a competitive or general-purpose LLM in the browser.
+- Claiming compatibility with external pretrained model weights or tokenizers
+  without a verified implementation and matching artifacts.
+- Cloud accounts, hosted model storage, collaboration, or synchronization.
+- Paid inference APIs or API-key-dependent core functionality.
+- GPU/WebGPU acceleration as a requirement for the first 8.0.0 release.
+- Arbitrary Python execution, arbitrary user-supplied code execution, or
+  unrestricted file-system access.
+- Production-scale datasets, distributed training, or production deployment
+  tooling for trained models.
 
 DEVELOPMENT RULES
 -----------------
