@@ -82,6 +82,7 @@ Requires Node.js and npm.
     │   └── ci.yml
     ├── tests/
     │   ├── forwardPass.test.js
+    │   ├── training.test.js
     │   └── tokenizer.test.js
     └── src/
         ├── App.jsx
@@ -103,12 +104,14 @@ Requires Node.js and npm.
         │   ├── ForwardPassPage.jsx
         │   ├── HomePage.jsx
         │   ├── NeuronPage.jsx
-        │   └── TokenizersPage.jsx
+        │   ├── TokenizersPage.jsx
+        │   └── TrainingPage.jsx
         ├── themes/
         │   └── themes.js
         └── utils/
             ├── forwardPass.js
-            └── tokenizer.js
+            ├── tokenizer.js
+            └── training.js
 
 ## Technology
 
