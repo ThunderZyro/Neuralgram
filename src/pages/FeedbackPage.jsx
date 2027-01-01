@@ -17,6 +17,7 @@ export default function FeedbackPage() {
     script.crossOrigin = "anonymous";
     script.setAttribute("repo", "ThunderZyro/Neuralgram");
     script.setAttribute("issue-term", "Neuralgram feedback");
+    script.setAttribute("label", "enhancement");
     script.setAttribute("theme", commentTheme);
 
     container.replaceChildren(script);
