@@ -315,3 +315,19 @@
   .top-nav .nav-link { gap: 4px; padding: 6px; font-size: .56rem; }
   .topbar-right { gap: 4px; }
 }
+
+.feedback-context > a.feedback-open-thread {
+  display: inline-flex;
+  width: auto;
+  min-height: 30px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-size: .57rem;
+}
+@media (max-width: 420px) {
+  .feedback-context { gap: 8px; padding: 11px; }
+  .feedback-context p { font-size: .58rem; }
+  .feedback-context > a.feedback-open-thread { padding: 0 6px; font-size: .52rem; }
+}
