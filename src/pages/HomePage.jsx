@@ -4,33 +4,39 @@ import { Link } from "react-router-dom";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
 const modules = [
-  { number: "01", title: "Neuron", description: "Inspect a single neuron.", icon: BrainCircuit, to: "/learn/neuron" },
-  { number: "02", title: "Architecture", description: "Build a connected network.", icon: Layers3, to: "/learn/architecture" },
-  { number: "03", title: "Forward Pass", description: "Follow values through layers.", icon: Play, to: "/learn/forward-pass" },
-  { number: "04", title: "Tokenizers", description: "Turn text into tokens and IDs.", icon: Binary, to: "/learn/tokenizers" },
-  { number: "05", title: "Training", description: "Minimize loss with gradient descent.", icon: TrendingUp, to: "/learn/training" },
-  { number: "06", title: "Backpropagation", description: "Trace gradients through a network.", icon: GitBranch, to: "/learn/backpropagation" },
+  { number: "01", title: "Neuron", technicalTitle: "Affine Operator", description: "Inspect a single neuron.", icon: BrainCircuit, to: "/learn/neuron" },
+  { number: "02", title: "Architecture", technicalTitle: "Topology Tensor", description: "Build a connected network.", icon: Layers3, to: "/learn/architecture" },
+  { number: "03", title: "Forward Pass", technicalTitle: "Forward Propagation", description: "Follow values through layers.", icon: Play, to: "/learn/forward-pass" },
+  { number: "04", title: "Tokenizers", technicalTitle: "Lexical Encoding", description: "Turn text into tokens and IDs.", icon: Binary, to: "/learn/tokenizers" },
+  { number: "05", title: "Training", technicalTitle: "Risk Optimization", description: "Minimize loss with gradient descent.", icon: TrendingUp, to: "/learn/training" },
+  { number: "06", title: "Backpropagation", technicalTitle: "Reverse Differentiation", description: "Trace gradients through a network.", icon: GitBranch, to: "/learn/backpropagation" },
 ];
 
 export default function HomePage() {
   const { settings } = useThemeSettings();
   const visibleModules = useMemo(
-    () => modules.map((module) => ({ ...module, description: settings.showExplanations ? module.description : "" })),
-    [settings.showExplanations]
+    () => modules.map((module) => ({
+      ...module,
+      title: settings.nerdMode ? module.technicalTitle : module.title,
+      description: settings.showExplanations && !settings.nerdMode ? module.description : "",
+    })),
+    [settings.showExplanations, settings.nerdMode]
   );
 
   return (
-    <main className="main-content home-page">
+    <main className={"main-content home-page" + (settings.nerdMode ? " nerd-home" : "")}>
       <section className="home-hero home-hero-minimal">
-        <div className="eyebrow"><span className="eyebrow-line" /> NEURALGRAM</div>
-        <h1>Learn how models <span>work.</span></h1>
-        {settings.showExplanations && <p>Explore neural networks and the language-model tools built around them.</p>}
+        <div className="eyebrow"><span className="eyebrow-line" /> {settings.nerdMode ? "NEURALGRAM / COMPUTATIONAL SYSTEMS" : "NEURALGRAM"}</div>
+        <h1 className="selectable-text">{settings.nerdMode ? <>Mathematical <span>substrates.</span></> : <>Learn how models <span>work.</span></>}</h1>
+        {settings.nerdMode
+          ? <p className="nerd-home-notation selectable-text">fθ : ℝⁿ → ℝᵐ&nbsp; · &nbsp; θ ∈ ℝᴾ&nbsp; · &nbsp; ∇θL(θ)</p>
+          : settings.showExplanations && <p>Explore neural networks and the language-model tools built around them.</p>}
       </section>
 
       <section className="module-section">
         <div className="section-heading">
-          <h2>Explore</h2>
-          <span className="module-count">06 MODULES</span>
+          <h2>{settings.nerdMode ? "Computational domains" : "Explore"}</h2>
+          <span className="module-count">{settings.nerdMode ? "06 DOMAINS" : "06 MODULES"}</span>
         </div>
         <div className="module-grid">
           {visibleModules.map((module) => {
@@ -45,7 +51,7 @@ export default function HomePage() {
                   <div>
                     <span className="module-card-icon"><Icon size={20} strokeWidth={1.7} /></span>
                     <h2>{module.title}</h2>
-                    {settings.showExplanations && <p>{module.description}</p>}
+                    {module.description && <p>{module.description}</p>}
                   </div>
                 </div>
               </Link>
