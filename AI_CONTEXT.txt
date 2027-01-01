@@ -6,7 +6,7 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Owner / primary user: ThunderZyro
-Current version: 0.6.1
+Current version: 0.7.0
 Hosting: GitHub Pages
 Site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
@@ -54,6 +54,12 @@ CURRENT IMPLEMENTATION
    - Randomize and reset parameter actions.
    - Playback speed follows the shared animation-speed setting.
    - Visual / Math view follows the shared default lesson-view setting.
+   - Select ReLU, sigmoid, or tanh for all non-input layers; ReLU is the default.
+   - The activation lab compares all three curves using correctly scaled plots and
+     a shared adjustable probe value.
+   - The calculation panel displays the selected activation formula and result.
+   - Sigmoid uses a numerically stable implementation for large positive and
+     negative inputs.
 
 5. Tokenizers
    - Route: /learn/tokenizers.
@@ -119,7 +125,6 @@ IMPORTANT FILES
 NOT IMPLEMENTED YET
 -------------------
 - Exact BPE, WordPiece, or Unigram tokenizer implementations.
-- Activation-function selector and sigmoid / tanh options; network layers currently use ReLU.
 - Loss functions, gradient descent, backpropagation, and training datasets.
 - Reinforcement learning lessons and agent playground.
 - Parameter persistence, saved presets, user accounts, or cloud sync.
@@ -127,11 +132,10 @@ NOT IMPLEMENTED YET
 
 ROADMAP
 -------
-1. v0.7 — Activation functions and ReLU / sigmoid / tanh comparisons.
-2. v0.8 — Loss functions and gradient descent.
-3. v0.9 — Backpropagation visualization.
-4. v1.0 — Training playground with simple datasets.
-5. v1.1 — Reinforcement learning introduction and agent playground.
+1. v0.8 — Loss functions and gradient descent.
+2. v0.9 — Backpropagation visualization.
+3. v1.0 — Training playground with simple datasets.
+4. v1.1 — Reinforcement learning introduction and agent playground.
 
 DEVELOPMENT RULES
 -----------------
@@ -142,6 +146,7 @@ DEVELOPMENT RULES
 - Respect reduced-motion preferences.
 - Use selected-neuron editing rather than rendering huge weight matrices.
 - Batch large SVG edge drawings.
+- Keep activation math numerically stable and show the formula that matches the selected function.
 - Clearly distinguish the teaching tokenizer from production tokenizer algorithms.
 - The owner expects completed changes to be merged into main and deployed when supported; use preview branches only while implementing, validating, or resolving a blocker.
 - Update this file when the implementation status changes.

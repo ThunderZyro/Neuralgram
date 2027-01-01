@@ -37,6 +37,13 @@ export default function CalculationPanel({
     .map((term) => formatNumber(term.inputValue) + " \\times " + formatNumber(term.weight))
     .join(" + ");
   const formula = expression + " + " + formatNumber(activeStep.bias);
+  const zValue = formatNumber(activeStep.z);
+  const activationValue = formatNumber(activeStep.activation);
+  const activationMath = activeStep.activationId === "sigmoid"
+    ? "\\sigma(" + zValue + ") = \\frac{1}{1 + e^{-" + "(" + zValue + ")" + "}} = " + activationValue
+    : activeStep.activationId === "tanh"
+      ? "\\tanh(" + zValue + ") = " + activationValue
+      : "\\operatorname{ReLU}(" + zValue + ") = \\max(0, " + zValue + ") = " + activationValue;
 
   return (
     <section className="calculation-card">
@@ -72,13 +79,13 @@ export default function CalculationPanel({
       ) : (
         <div className="calculation-math">
           <BlockMath math={"z = " + formula} />
-          <BlockMath math={"a = \\max(0, " + formatNumber(activeStep.z) + ") = " + formatNumber(activeStep.activation)} />
+          <BlockMath math={activationMath} />
         </div>
       )}
 
       {showExplanations && <p className="calculation-copy">{complete
         ? "The output layer now contains the network's final values."
-        : "Each input is multiplied by its weight. Add the contributions, add the bias, then apply ReLU."}</p>}
+        : "Each input is multiplied by its weight. Add the contributions, add the bias, then apply " + activeStep.activationName + "."}</p>}
 
       {complete && (
         <div className="output-value-list">
