@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ArrowUpRight, Binary, BrainCircuit, GitBranch, Layers3, Play, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Binary, BrainCircuit, Bot, GitBranch, Layers3, Play, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
@@ -10,6 +10,7 @@ const modules = [
   { number: "04", title: "Tokenizers", technicalTitle: "Lexical Encoding", description: "Turn text into tokens and IDs.", icon: Binary, to: "/learn/tokenizers" },
   { number: "05", title: "Training", technicalTitle: "Risk Optimization", description: "Train a multi-layer network.", icon: TrendingUp, to: "/learn/training" },
   { number: "06", title: "Backpropagation", technicalTitle: "Reverse Differentiation", description: "Trace gradients through a network.", icon: GitBranch, to: "/learn/backpropagation" },
+  { number: "07", title: "Reinforcement Learning", technicalTitle: "Policy Optimization", description: "Teach an agent through rewards.", icon: Bot, to: "/learn/reinforcement-learning" },
 ];
 
 export default function HomePage() {
@@ -36,7 +37,7 @@ export default function HomePage() {
       <section className="module-section">
         <div className="section-heading">
           <h2>{settings.nerdMode ? "Computational domains" : "Explore"}</h2>
-          <span className="module-count">{settings.nerdMode ? "06 DOMAINS" : "06 MODULES"}</span>
+          <span className="module-count">{settings.nerdMode ? "07 DOMAINS" : "07 MODULES"}</span>
         </div>
         <div className="module-grid">
           {visibleModules.map((module) => {
