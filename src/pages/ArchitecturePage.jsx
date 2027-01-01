@@ -42,7 +42,13 @@ export default function ArchitecturePage() {
   const selectedLayer = layers[selectedLayerIndex] || layers[0];
   const selectedTitle = selectedLayer.label + " / N" + (selectedNeuronIndex + 1);
   const totalNeurons = layers.reduce((total, layer) => total + layer.count, 0);
-  const connections = layers.slice(0, -1).reduce((total, layer, index) => total + layer.count * layers[index + 1].count, 0);
+  const connections = layers.slice(0, -1).reduce(
+    (total, layer, index) => total + layer.count * layers[index + 1].count,
+    0
+  );
+  const trainableParameters = connections + layers.slice(1).reduce((total, layer) => total + layer.count, 0);
+  const incomingConnections = selectedLayerIndex > 0 ? layers[selectedLayerIndex - 1].count : 0;
+  const outgoingConnections = selectedLayerIndex < layers.length - 1 ? layers[selectedLayerIndex + 1].count : 0;
 
   const updateHiddenSize = (index, value) => {
     setHiddenSizes((current) => current.map((size, itemIndex) => itemIndex === index ? value : size));
@@ -74,7 +80,7 @@ export default function ArchitecturePage() {
       <div className="page-heading">
         <div>
           <h1>Network <span>Architecture.</span></h1>
-          {settings.showExplanations && <p>Set each layer independently, then inspect any neuron.</p>}
+          {settings.showExplanations && <p>Set each layer independently, inspect individual neurons, and review the network's size.</p>}
         </div>
         <button type="button" className="run-forward-button" onClick={runForwardPass}><Play size={14} fill="currentColor" /> Run pass <ArrowRight size={15} /></button>
       </div>
@@ -92,7 +98,8 @@ export default function ArchitecturePage() {
           <div className="architecture-summary">
             <span>{layers.map((layer) => layer.count).join(" → ")}</span>
             <span>{totalNeurons} neurons</span>
-            <span>{connections.toLocaleString()} links</span>
+            <span>{connections.toLocaleString()} connections</span>
+            <span>{trainableParameters.toLocaleString()} parameters</span>
           </div>
         </div>
 
@@ -102,11 +109,15 @@ export default function ArchitecturePage() {
             <h2>{selectedTitle}</h2>
             {settings.showExplanations && (
               <p>{selectedLayer.kind === "input"
-                ? "Receives one input value."
+                ? "Receives one input value and sends it to every neuron in the next layer."
                 : selectedLayer.kind === "output"
-                  ? "Produces a final network value."
-                  : "Combines the previous layer's signals and passes a value onward."}</p>
+                  ? "Receives signals from the previous layer and produces a final network value."
+                  : "Receives the previous layer's signals, combines them, and passes a value onward."}</p>
             )}
+            <div className="architecture-node-flow" aria-label="Selected neuron's connections">
+              <div><span>Incoming connections</span><strong>{incomingConnections || "—"}</strong></div>
+              <div><span>Outgoing connections</span><strong>{outgoingConnections || "—"}</strong></div>
+            </div>
           </div>
 
           <div className="controls-card">
@@ -130,7 +141,7 @@ export default function ArchitecturePage() {
               <button type="button" className="layer-action-button" onClick={removeHiddenLayer} disabled={hiddenSizes.length <= 1}><Minus size={13} /> Remove last</button>
             </div>
             <CountControl label="Output" value={outputCount} onChange={setOutputCount} />
-            {settings.showExplanations && <p className="architecture-limit-note">Up to 50 neurons per layer and 4 hidden layers.</p>}
+            {settings.showExplanations && <p className="architecture-limit-note">Up to 50 neurons per layer and 4 hidden layers. Each non-input neuron has one bias parameter.</p>}
           </div>
         </aside>
       </section>
