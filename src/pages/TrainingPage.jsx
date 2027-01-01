@@ -228,7 +228,7 @@ export default function TrainingPage() {
     <main id="main-content" tabIndex={-1} className="main-content workspace-page network-training-page">
       <div className="page-heading">
         <div>
-          <h1 className="selectable-text">{settings.nerdMode ? <>Batch <span>Optimization.</span></> : <>Network <span>Training.</span>}</h1>
+          <h1 className="selectable-text">{settings.nerdMode ? <>Batch <span>Optimization.</span></> : <>Network <span>Training.</span></>}</h1>
           {settings.showExplanations && <p>Train a neural network on a dataset.</p>}
         </div>
         <span className="forward-shape-chip"><TrendingDown size={13} /> {dataset.samples.length} samples</span>
