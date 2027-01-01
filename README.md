@@ -4,7 +4,7 @@
 
 Neuralgram lets you inspect a neuron, design a network, follow forward calculations, experiment with tokenization, train a simple model, and trace gradients through a multi-layer network. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
 
-- **Current release:** 0.9.1
+- **Current release:** 0.9.2
 - **Live site:** https://thunderzyro.github.io/Neuralgram/
 - **Repository:** https://github.com/ThunderZyro/Neuralgram
 - **Stack:** React 18, Vite 6, React Router 6
@@ -84,11 +84,11 @@ The Settings panel provides:
 - Diagram-label and extra-explanation toggles.
 - Visual or Math as the default lesson view.
 
-Preferences are saved in the browser's local storage. The upper-right **Nerd Mode** toggle reveals advanced mathematical notation, derivations, and technical terminology across all six learning modules; it is off by default.
+Preferences are saved in the browser's local storage. The upper-right **Nerd Mode** toggle switches between the beginner interface and a technical presentation; it is off by default.
 
 ## Nerd Mode
 
-Use the upper-right **Nerd Mode** toggle to reveal an advanced technical appendix on each learning module. It adds matrix and tensor dimensions, affine transformations, Jacobian notation, tokenizer algorithm semantics, empirical-risk equations, and reverse-mode differentiation terminology. The setting persists with the other browser preferences and does not change the underlying calculations.
+Nerd Mode replaces beginner-facing page titles, labels, and helper copy with technical terminology. It moves the live mathematical analysis to the top of each lesson, changes selected typography to JetBrains Mono, and exposes advanced notation, derivations, and model dimensions. Only designated text outputs, formulas, and editable fields can be selected. Turning it off restores the standard learning interface. The preference persists and does not alter model calculations.
 
 ## Limitations and scope
 
@@ -118,7 +118,7 @@ Use the upper-right **Nerd Mode** toggle to reveal an advanced technical appendi
     npm run build
     npm run preview
 
-The test suite uses Node.js's built-in test runner. The v0.9.1 release passed **53 tests** with zero failures, and the Vite production build and GitHub Pages deployment succeeded. [View PR #9](https://github.com/ThunderZyro/Neuralgram/pull/9), [main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624334), or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624353).
+The test suite uses Node.js's built-in test runner. The v0.9.1 baseline passed **53 tests** with zero failures, and its Vite production build and GitHub Pages deployment succeeded. The v0.9.2 verification is tracked in the release pull request and Actions checks. [View PR #9](https://github.com/ThunderZyro/Neuralgram/pull/9), [main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624334), or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624353).
 
 ## Project structure
 
