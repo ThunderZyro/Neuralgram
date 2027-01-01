@@ -6,15 +6,16 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Primary maintainer: ThunderZyro
-Current release: 0.9.0
-Package version: 0.9.0
+Current release: 0.9.1
+Package version: 0.9.1
 Hosting: GitHub Pages
 Production site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
 Production branch: main
 
-The v0.9.0 implementation adds the Backpropagation Explorer. Confirm CI and the
-GitHub Pages deployment after merging before reporting the release as deployed.
+The v0.9.0 implementation added the Backpropagation Explorer. The v0.9.1
+implementation adds a persistent global Nerd Mode toggle; confirm CI and Pages
+deployment after merging before reporting v0.9.1 as deployed.
 
 PURPOSE AND PRODUCT RULES
 -------------------------
@@ -34,6 +35,8 @@ and language-model foundations.
 - Optional teaching copy belongs behind the shared Extra explanations setting.
 - Keep each interactive control functional and update dependent calculations.
 - Every module must support all themes, mobile layouts, and reduced motion.
+- Nerd Mode is a global, optional advanced-notation layer; it must not alter
+  the underlying mathematical calculations.
 - Report accurately whether work is committed, tested, merged, or deployed.
 
 CURRENT IMPLEMENTATION
@@ -142,7 +145,20 @@ CURRENT IMPLEMENTATION
    - Calculation engine: src/utils/backpropagation.js.
    - This is a numerical backpropagation lesson, not a dataset-training system.
 
-8. Shared site preferences
+8. Global Nerd Mode
+   - Upper-right header toggle labelled Nerd Mode, with active ON/OFF state.
+   - Disabled by default; persisted in the existing localStorage preferences.
+   - Adds an advanced technical appendix to all six learning modules.
+   - Neuron: affine functional, activation transfer, input Jacobian, parameter gradient.
+   - Architecture: layer-shape signature, matrix dimensions, edge and parameter cardinality.
+   - Forward Pass: vectorized affine recurrence and computational graph formulation.
+   - Tokenizers: sequence decomposition, vocabulary indexing, greedy prefix algorithm,
+     special-token namespace, and limitations versus canonical tokenizers.
+   - Training: empirical risk minimization, objective derivatives, gradient-flow update.
+   - Backpropagation: reverse-mode autodiff, adjoint recurrence, Jacobians, outer products.
+   - Nerd Mode reveals mathematical exposition only; it does not change calculations.
+
+9. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -151,7 +167,7 @@ CURRENT IMPLEMENTATION
    - Diagram labels toggle.
    - Extra explanations toggle.
    - Default lesson view: Visual or Math.
-   - Preferences are persisted in localStorage.
+   - Preferences are persisted in localStorage, including the Nerd Mode boolean.
 
 TECH STACK
 -----------
@@ -278,14 +294,11 @@ CI:
 
 LATEST RELEASE VERIFICATION
 ---------------------------
-- Release: v0.9.0
+- v0.9.0: merged and deployed; 53 tests passed, production build succeeded.
 - PR #8: https://github.com/ThunderZyro/Neuralgram/pull/8
-- Merge commit: bdaff4204a5a86f88ca51c82bc02c9a781123da2
-- Branch-head CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124445208
-- PR CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124451214
-- Main CI after merge: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548196
-- Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548110
-- Result: 53 tests passed, 0 failed; Vite production build succeeded; Pages
-  deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
+- v0.9.0 Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548110
+- v0.9.1 Nerd Mode implementation is on feature/v0.9.1-nerd-mode.
+- Verify the current PR CI and post-merge Pages deployment before marking v0.9.1
+  as released. Record its PR, merge commit, test count, and workflow links here.
 
 END OF HANDOFF
