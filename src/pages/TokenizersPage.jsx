@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Binary, CaseSensitive, Copy, FileText, Hash, RotateCcw } from "lucide-react";
 import { tokenizeText, DEFAULT_TOKENIZER_TEXT, DEFAULT_TOKEN_VOCABULARY } from "../utils/tokenizer.js";
+import NerdModePanel from "../components/NerdModePanel.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
 const MODE_OPTIONS = [
@@ -203,6 +204,37 @@ export default function TokenizersPage() {
             <p>A token ID identifies a vocabulary entry. It does not contain the token's meaning.</p>
           </article>
         </section>
+      )}
+
+      {settings.nerdMode && (
+        <NerdModePanel
+          title="Lexical segmentation, vocabulary projection, and identifierization"
+          description="Tokenization is a discrete sequence transformation that maps a character string into an ordered token sequence, after which a vocabulary-indexing function assigns each token a model-facing integer identifier."
+        >
+          <div className="nerd-equation-grid">
+            <div className="nerd-equation-block">
+              <span>Sequence decomposition</span>
+              <code>T(s) = (t₁, t₂, …, tₘ)</code>
+              <p>The present input yields m = {result.tokenCount} emitted tokens across {result.characterCount} grapheme-level character units.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Vocabulary indexing</span>
+              <code>ι : V → ℕ₀; &nbsp; tᵢ ↦ idᵢ</code>
+              <p>The integer identifier is an index into the vocabulary namespace; it is not a numerical encoding of semantic content.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Subword prefix selection</span>
+              <code>tₖ = first longest v ∈ V matching s[k:]</code>
+              <p>Custom subword mode orders vocabulary entries by descending grapheme length and greedily consumes the first matching prefix at the current cursor position.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Special-token namespace</span>
+              <code>ID(BOS) = {result.specialIds.bos}; ID(EOS) = {result.specialIds.eos}; ID(UNK) = {result.specialIds.unknown}</code>
+              <p>Optional boundary markers and the unknown-token fallback occupy reserved identifiers after the active vocabulary's base ID range.</p>
+            </div>
+          </div>
+          <p className="nerd-panel-footnote">This implementation is an educational greedy longest-prefix matcher. It does not learn ranked pair-merges or implement canonical BPE, WordPiece, or Unigram objectives. Character mode uses Unicode grapheme segmentation when Intl.Segmenter is available.</p>
+        </NerdModePanel>
       )}
 
       <p className="tokenizer-disclaimer">Educational greedy-matching demo · not production BPE or Unigram.</p>
