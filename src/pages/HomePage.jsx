@@ -8,7 +8,7 @@ const modules = [
   { number: "02", title: "Architecture", description: "Build a connected network.", icon: Layers3, to: "/learn/architecture" },
   { number: "03", title: "Forward Pass", description: "Follow values through layers.", icon: Play, to: "/learn/forward-pass" },
   { number: "04", title: "Tokenizers", description: "Turn text into tokens and IDs.", icon: Binary, to: "/learn/tokenizers" },
-  { number: "05", title: "Training", description: "Minimize loss with gradient descent.", icon: TrendingUp, to: "/learn/training" },
+  { number: "05", title: "Training", description: "Train a multi-layer network.", icon: TrendingUp, to: "/learn/training" },
   { number: "06", title: "Backpropagation", description: "Trace gradients through a network.", icon: GitBranch, to: "/learn/backpropagation" },
 ];
 
