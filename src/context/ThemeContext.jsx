@@ -10,6 +10,7 @@ const defaults = {
   animationSpeed: "normal",
   showDiagramLabels: true,
   showExplanations: false,
+  nerdMode: false,
   defaultExplanation: "visual",
 };
 
@@ -29,6 +30,7 @@ function readPreferences() {
       animationSpeed: ["slow", "normal", "fast"].includes(saved.animationSpeed) ? saved.animationSpeed : defaults.animationSpeed,
       showDiagramLabels: typeof saved.showDiagramLabels === "boolean" ? saved.showDiagramLabels : defaults.showDiagramLabels,
       showExplanations: typeof saved.showExplanations === "boolean" ? saved.showExplanations : defaults.showExplanations,
+      nerdMode: typeof saved.nerdMode === "boolean" ? saved.nerdMode : defaults.nerdMode,
       defaultExplanation: ["visual", "math"].includes(saved.defaultExplanation) ? saved.defaultExplanation : defaults.defaultExplanation,
     };
   } catch {
@@ -43,6 +45,7 @@ export function ThemeProvider({ children }) {
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.animation = settings.animationIntensity;
     document.documentElement.dataset.density = settings.layoutDensity;
+    document.documentElement.dataset.nerdMode = settings.nerdMode ? "on" : "off";
     document.documentElement.style.setProperty("--root-font-size", (settings.fontSize * 0.16) + "px");
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
