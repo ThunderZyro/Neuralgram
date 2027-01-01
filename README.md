@@ -114,7 +114,7 @@ Preferences are saved in the browser's local storage.
     npm run build
     npm run preview
 
-The test suite uses Node.js's built-in test runner. It covers forward propagation, backpropagation gradients, tokenization, and the existing learning utilities.
+The test suite uses Node.js's built-in test runner. The v0.9.0 release passed **53 tests** with zero failures, and the Vite production build succeeded. [View the successful CI run](https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548196) or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548110).
 
 ## Project structure
 
