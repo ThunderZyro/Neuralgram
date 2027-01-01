@@ -181,3 +181,37 @@
   .network-canvas-scroll,
   .forward-canvas-scroll { max-height: 58vh; }
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.neuron-selection-readout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.neuron-selection-readout span {
+  color: var(--muted);
+  font-size: .6rem;
+}
+.neuron-selection-readout strong {
+  color: var(--text);
+  font: 600 .65rem "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.tokenizer-copy-status {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
