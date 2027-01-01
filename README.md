@@ -4,7 +4,7 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 
 **Live:** https://thunderzyro.github.io/Neuralgram/  
 **Source:** https://github.com/ThunderZyro/Neuralgram  
-**Release:** v1.1.1
+**Release:** v1.2.0
 
 ## Learning modules
 
@@ -17,14 +17,19 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 | **Training** | Train a multi-layer network on XOR, circle, and linear datasets |
 | **Backpropagation** | Trace gradients through a fixed network, one sample at a time |
 | **Reinforcement Learning** | Teach an agent to navigate a grid with Q-learning |
+| **Transformers & Attention** | Inspect embeddings, positional encoding, self-attention, and a transformer block |
 
 ## About and feedback
 
-The About page summarizes the project and links to all seven modules. The Feedback page hosts a shared GitHub-backed comment thread for bug reports and improvement ideas. Comments are public and posting requires a GitHub account.
+The About page summarizes the project and links to all eight modules. The Feedback page hosts a shared GitHub-backed comment thread for bug reports and improvement ideas. Comments are public and posting requires a GitHub account.
 
 ## Reinforcement Learning
 
 Explore the agent/environment loop in a 5×5 grid world. Move the agent manually, train it for 10, 100, or 500 episodes, inspect its action values, and see its best learned route. The playground uses tabular Q-learning with an ε-greedy exploration policy.
+
+## Transformers & Attention
+
+Explore token embeddings, sinusoidal positional encoding, scaled dot-product self-attention, and a simplified residual transformer block. Edit the input sentence, select a token, inspect Query/Key/Value projections, and see attention weights and intermediate vectors update live. The demonstration uses one bidirectional attention head and fixed teaching weights.
 
 ## Nerd Mode
 
@@ -55,13 +60,13 @@ Tests use Node.js's built-in test runner.
 
 ## Scope
 
-The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
+The transformer playground uses a small fixed vocabulary, four-dimensional demo embeddings, fixed projection weights, and one bidirectional attention head; it does not train a language model or implement a production transformer. The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
 
 ## Deployment
 
 Merges to `main` run CI and deploy the production site to GitHub Pages.
 
-v1.1.0 passed **58 tests**, the production build, and GitHub Pages deployment. [PR #13](https://github.com/ThunderZyro/Neuralgram/pull/13) · [Main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53131586161) · [Deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53131586140).
+v1.2.0 verification is recorded after CI and GitHub Pages deployment complete.
 
 ## License
 
