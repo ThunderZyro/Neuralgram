@@ -169,9 +169,6 @@ CURRENT IMPLEMENTATION
    - Calculation engine: src/utils/backpropagation.js.
    - This is a numerical backpropagation lesson, not a dataset-training system.
 
-- Reinforcement Learning: finite Markov decision process, ε-greedy behavior policy,
-     Bellman optimality target, and tabular action-value updates.
-
 8. Reinforcement Learning Playground
    - Route: /learn/reinforcement-learning.
    - A 5 × 5 deterministic grid-world environment with fixed start, goal, and
@@ -209,6 +206,8 @@ CURRENT IMPLEMENTATION
    - Training: empirical-risk minimization, batch objective, reverse-mode adjoints,
      matrix gradients, and full-batch parameter updates.
    - Backpropagation: reverse-mode autodiff, adjoint recurrence, Jacobians, outer products.
+   - Reinforcement Learning: finite Markov decision process, ε-greedy behavior policy,
+     Bellman optimality target, and tabular action-value updates.
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
