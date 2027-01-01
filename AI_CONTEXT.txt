@@ -6,16 +6,15 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Primary maintainer: ThunderZyro
-Current release: 0.8.1
-Package version: 0.8.1
+Current release: 0.9.0
+Package version: 0.9.0
 Hosting: GitHub Pages
 Production site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
 Production branch: main
 
-The v0.8.1 release is merged and deployed. Its release CI and Pages deployment
-completed successfully. The release verification recorded 42 passing tests,
-zero failures, and a successful Vite production build.
+The v0.9.0 implementation adds the Backpropagation Explorer. Confirm CI and the
+GitHub Pages deployment after merging before reporting the release as deployed.
 
 PURPOSE AND PRODUCT RULES
 -------------------------
@@ -23,13 +22,14 @@ Neuralgram is a compact, interactive visual lab for learning neural networks
 and language-model foundations.
 
 - Keep the interface minimal, beginner-friendly, and consistent across modules.
-- The application has FIVE learning modules, in this order:
+- The application has SIX learning modules, in this order:
   1. Neuron
   2. Architecture
   3. Forward Pass
   4. Tokenizers
   5. Training
-- Do not describe Tokenizers as a sixth module.
+  6. Backpropagation
+- Keep this module order consistent in the home page and documentation.
 - Avoid repeated module/version labels and unnecessary explanatory copy.
 - Optional teaching copy belongs behind the shared Extra explanations setting.
 - Keep each interactive control functional and update dependent calculations.
@@ -41,8 +41,8 @@ CURRENT IMPLEMENTATION
 
 1. Home
    - Route: /.
-   - Five compact module cards, in this order: Neuron, Architecture,
-     Forward Pass, Tokenizers, Training.
+   - Six compact module cards, in this order: Neuron, Architecture,
+     Forward Pass, Tokenizers, Training, Backpropagation.
    - Extra module descriptions are hidden unless Extra explanations is enabled.
 
 2. Neuron Explorer
@@ -119,9 +119,30 @@ CURRENT IMPLEMENTATION
      control, starting weight/bias, and reset.
    - Each update reports whether the selected loss decreased, increased, or
      stayed unchanged. Old instability warnings clear when a new run starts.
-   - This is a single linear-model lab, not multi-layer backpropagation.
+   - This is a single linear-model lab, separate from the Backpropagation Explorer.
 
-7. Shared site preferences
+7. Backpropagation Explorer
+   - Route: /learn/backpropagation.
+   - Fixed fully connected architecture: 2 input values, hidden layers of 3 and 2
+     neurons, and 1 output neuron (2 → 3 → 2 → 1).
+   - One input-target example is evaluated at a time; input values and target
+     are editable.
+   - Supports ReLU, sigmoid, and tanh with their matching derivatives.
+   - Calculates every layer's weighted sum, bias, pre-activation z, activation,
+     and derivative in the forward pass.
+   - Calculates single-sample mean squared error and output error.
+   - Uses reverse-mode chain rule to calculate dL/da and delta for every neuron,
+     then per-weight and per-bias gradients throughout all layers.
+   - Step controls reveal forward propagation and backward gradient flow one
+     layer at a time.
+   - Selecting any non-input neuron opens its inspector, including editable
+     incoming weights and bias, activation values, delta, and each dL/dw.
+   - Includes one gradient-descent update with an adjustable learning rate and
+     a before/after loss readout.
+   - Calculation engine: src/utils/backpropagation.js.
+   - This is a numerical backpropagation lesson, not a dataset-training system.
+
+8. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -148,6 +169,7 @@ ROUTES
 - /learn/forward-pass — Forward Pass
 - /learn/tokenizers — Tokenizers
 - /learn/training — Training
+- /learn/backpropagation — Backpropagation Explorer
 
 IMPORTANT FILES
 ---------------
@@ -171,6 +193,7 @@ Learning components:
 - src/components/PlaybackControls.jsx
 - src/components/CalculationPanel.jsx
 - src/components/ActivationLab.jsx
+- src/backprop.css
 
 Pages:
 - src/pages/HomePage.jsx
@@ -179,12 +202,14 @@ Pages:
 - src/pages/ForwardPassPage.jsx
 - src/pages/TokenizersPage.jsx
 - src/pages/TrainingPage.jsx
+- src/pages/BackpropagationPage.jsx
 
 Utilities:
 - src/utils/forwardPass.js
 - src/utils/neuron.js
 - src/utils/tokenizer.js
 - src/utils/training.js
+- src/utils/backpropagation.js
 
 Tests:
 - tests/activation.test.js
@@ -192,25 +217,21 @@ Tests:
 - tests/neuron.test.js
 - tests/tokenizer.test.js
 - tests/training.test.js
+- tests/backpropagation.test.js
 
 NOT IMPLEMENTED / KNOWN LIMITATIONS
 -----------------------------------
 - Exact production BPE, WordPiece, or Unigram tokenization.
-- Multi-layer backpropagation visualization.
-- Training a multi-layer network on datasets.
+- Training a multi-layer network on datasets. The Backpropagation Explorer only evaluates one sample at a time.
 - Reinforcement-learning lessons and an interactive agent playground.
 - Server-side parameter storage, saved user presets, accounts, or cloud sync.
 - A project license (none selected yet).
 
 ROADMAP
 -------
-1. v0.9 — Backpropagation visualization.
-   Show forward activations and reverse gradient flow through a small
-   multi-layer network. Expose activation derivatives, output error, chain-rule
-   propagation, and per-weight/per-bias gradients. Keep calculations numerical
-   and testable; do not present a static-only diagram as working backpropagation.
-2. v1.0 — Multi-layer training playground with simple datasets.
-3. v1.1 — Reinforcement-learning introduction and agent playground.
+1. v1.0 — Multi-layer training playground with simple datasets, using the tested
+   backpropagation engine.
+2. v1.1 — Reinforcement-learning introduction and agent playground.
 
 DEVELOPMENT RULES
 -----------------
@@ -225,6 +246,7 @@ DEVELOPMENT RULES
 - Keep trainable-parameter counts mathematically correct: weights plus biases.
 - Preserve complete Unicode grapheme clusters when Intl.Segmenter is available.
 - Keep loss and gradient calculations mathematically correct.
+- Verify backpropagation gradients against finite-difference calculations.
 - Clearly distinguish the single-linear-model Training lab from multi-layer
   backpropagation and future multi-layer training.
 - Clearly distinguish the educational greedy tokenizer from production
@@ -256,12 +278,10 @@ CI:
 
 LATEST RELEASE VERIFICATION
 ---------------------------
-- Release: v0.8.1
-- Release merge commit: 1fce3bbe4fbadb66290a73791e59a48f8e63781c
-- Five-module refinement PR: https://github.com/ThunderZyro/Neuralgram/pull/6
-- Release CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53116613839
-- Release Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53116613855
-- Result: 42 tests passed, 0 failed; production build succeeded; Pages deployment
-  reported success for https://thunderzyro.github.io/Neuralgram/.
+- Current implementation version: v0.9.0
+- v0.8.1 baseline release CI and Pages deployment succeeded before this milestone.
+- Verify the v0.9.0 pull-request CI and post-merge Pages deployment before
+  reporting this release as deployed. Record the PR, merge commit, test count,
+  and workflow run links here after the GitHub checks complete.
 
 END OF HANDOFF
