@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ArrowUpRight, Binary, BrainCircuit, Layers3, Play } from "lucide-react";
+import { ArrowUpRight, Binary, BrainCircuit, Layers3, Play, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
@@ -8,6 +8,7 @@ const modules = [
   { number: "02", title: "Architecture", description: "Build a connected network.", icon: Layers3, to: "/learn/architecture" },
   { number: "03", title: "Forward Pass", description: "Follow values through layers.", icon: Play, to: "/learn/forward-pass" },
   { number: "04", title: "Tokenizers", description: "Turn text into tokens and IDs.", icon: Binary, to: "/learn/tokenizers" },
+  { number: "05", title: "Training", description: "Minimize loss with gradient descent.", icon: TrendingUp, to: "/learn/training" },
 ];
 
 export default function HomePage() {
@@ -28,7 +29,7 @@ export default function HomePage() {
       <section className="module-section">
         <div className="section-heading">
           <h2>Explore</h2>
-          <span className="module-count">04 MODULES</span>
+          <span className="module-count">05 MODULES</span>
         </div>
         <div className="module-grid">
           {visibleModules.map((module) => {
