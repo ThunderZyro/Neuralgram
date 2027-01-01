@@ -87,3 +87,24 @@ test("rejects invalid datasets, parameters, and learning rates", () => {
   assert.throws(() => gradientDescentStep(DEFAULT_TRAINING_POINTS, { weight: 0, bias: 0 }, 0), RangeError);
   assert.throws(() => gradientDescentStep(DEFAULT_TRAINING_POINTS, { weight: 0, bias: 0 }, 1.1), RangeError);
 });
+
+test("repeated full-batch steps converge toward the linear target", () => {
+  let parameters = { weight: 0, bias: 0 };
+  const initialLoss = calculateTrainingMetrics(DEFAULT_TRAINING_POINTS, parameters, "mse").loss;
+
+  for (let epoch = 0; epoch < 50; epoch += 1) {
+    parameters = gradientDescentStep(DEFAULT_TRAINING_POINTS, parameters, 0.05, "mse").parameters;
+  }
+
+  const finalMetrics = calculateTrainingMetrics(DEFAULT_TRAINING_POINTS, parameters, "mse");
+  assert.ok(finalMetrics.loss < initialLoss);
+  assert.ok(finalMetrics.loss < 0.001);
+  assert.ok(Math.abs(parameters.weight - 2) < 0.01);
+  assert.ok(Math.abs(parameters.bias - 1) < 0.02);
+});
+
+test("MAE gradient descent can lower absolute error on the default dataset", () => {
+  const before = calculateTrainingMetrics(DEFAULT_TRAINING_POINTS, { weight: 0, bias: 0 }, "mae");
+  const update = gradientDescentStep(DEFAULT_TRAINING_POINTS, { weight: 0, bias: 0 }, 0.05, "mae");
+  assert.ok(update.lossAfter < before.loss);
+});
