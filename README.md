@@ -39,6 +39,10 @@ Switch between the standard learning interface and a technical presentation with
 
 Ten themes, font scaling, compact or comfortable spacing, animation controls, diagram labels, optional explanations, and a default Visual or Math lesson view. Preferences persist in the browser.
 
+## v8.0.0 Model Studio foundation
+
+The first foundation milestone adds reusable tensor shape validation, deterministic seeded random generation, matrix operations, LayerNorm with explicit scale/shift parameters, and versioned dense/transformer model configuration validation. This foundation is under validation on the `feature/v8-foundation` branch; it is not yet part of the production release.
+
 ## Run locally
 
 ```bash
