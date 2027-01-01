@@ -148,27 +148,6 @@ CURRENT IMPLEMENTATION
 - The retired single-linear-model implementation and its dedicated tests were removed:
   src/utils/training.js and tests/training.test.js are no longer present.
 
-8. Reinforcement Learning Playground
-   - Route: /learn/reinforcement-learning.
-   - A 5 × 5 deterministic grid-world environment with fixed start, goal, and
-     blocked cells.
-   - Manual directional controls let the user inspect state transitions and
-     immediate rewards without changing the learned Q-table.
-   - Q-learning agent supports batches of 10, 100, or 500 training episodes.
-   - Uses ε-greedy exploration with a decaying exploration rate, fixed learning
-     rate and discount factor, and a tabular action-value function.
-   - Displays episode count, success rate, exploration rate, best successful
-     route, current-state Q-values, last episode reward, and step count.
-   - Reset agent preserves learned values; Reset learning initializes a new
-     deterministic agent.
-   - Nerd Mode exposes the Bellman Q-learning update, exploration schedule,
-     state/action dimensions, and empirical success count.
-   - Manual movement does not update Q; automated training episodes do.
-   - Engine: src/utils/reinforcementLearning.js; tests:
-     tests/reinforcementLearning.test.js.
-   - This is a compact tabular Q-learning demonstration, not a general-purpose
-     reinforcement-learning framework.
-
 7. Backpropagation Explorer
    - Route: /learn/backpropagation.
    - Fixed fully connected architecture: 2 input values, hidden layers of 3 and 2
@@ -189,6 +168,30 @@ CURRENT IMPLEMENTATION
      a before/after loss readout.
    - Calculation engine: src/utils/backpropagation.js.
    - This is a numerical backpropagation lesson, not a dataset-training system.
+
+- Reinforcement Learning: finite Markov decision process, ε-greedy behavior policy,
+     Bellman optimality target, and tabular action-value updates.
+
+8. Reinforcement Learning Playground
+   - Route: /learn/reinforcement-learning.
+   - A 5 × 5 deterministic grid-world environment with fixed start, goal, and
+     blocked cells.
+   - Manual directional controls let the user inspect state transitions and
+     immediate rewards without changing the learned Q-table.
+   - Q-learning agent supports batches of 10, 100, or 500 training episodes.
+   - Uses ε-greedy exploration with a decaying exploration rate, fixed learning
+     rate and discount factor, and a tabular action-value function.
+   - Displays episode count, success rate, exploration rate, best successful
+     route, current-state Q-values, last episode reward, and step count.
+   - Reset agent preserves learned values; Reset learning initializes a new
+     deterministic agent.
+   - Nerd Mode exposes the Bellman Q-learning update, exploration schedule,
+     state/action dimensions, and empirical success count.
+   - Manual movement does not update Q; automated training episodes do.
+   - Engine: src/utils/reinforcementLearning.js; tests:
+     tests/reinforcementLearning.test.js.
+   - This is a compact tabular Q-learning demonstration, not a general-purpose
+     reinforcement-learning framework.
 
 9. Global Nerd Mode
    - Upper-right header toggle labelled Nerd Mode, with active ON/OFF state.
