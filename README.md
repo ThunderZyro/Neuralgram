@@ -56,6 +56,8 @@ Network Training uses three small educational datasets and full-batch gradient d
 
 Merges to `main` run CI and deploy the production site to GitHub Pages.
 
+v1.0.0 passed **50 tests**, the production build, and GitHub Pages deployment. [PR #10](https://github.com/ThunderZyro/Neuralgram/pull/10) · [Main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53130761645) · [Deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53130761665).
+
 ## License
 
 No license has been selected yet.
