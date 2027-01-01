@@ -1,4 +1,4 @@
-import { Binary, BrainCircuit, GitBranch, Github, House, Network, TrendingUp, Zap } from "lucide-react";
+import { Binary, BrainCircuit, Bot, GitBranch, Github, House, Network, TrendingUp, Zap } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
@@ -22,6 +22,7 @@ export default function Header() {
             <Link className={location.pathname === "/learn/tokenizers" ? "nav-link active" : "nav-link"} to="/learn/tokenizers" aria-current={location.pathname === "/learn/tokenizers" ? "page" : undefined}><Binary size={14} /> Tokenizers</Link>
             <Link className={location.pathname === "/learn/training" ? "nav-link active" : "nav-link"} to="/learn/training" aria-current={location.pathname === "/learn/training" ? "page" : undefined}><TrendingUp size={14} /> Training</Link>
             <Link className={location.pathname === "/learn/backpropagation" ? "nav-link active" : "nav-link"} to="/learn/backpropagation" aria-current={location.pathname === "/learn/backpropagation" ? "page" : undefined}><GitBranch size={14} /> Backprop</Link>
+            <Link className={location.pathname === "/learn/reinforcement-learning" ? "nav-link active" : "nav-link"} to="/learn/reinforcement-learning" aria-current={location.pathname === "/learn/reinforcement-learning" ? "page" : undefined}><Bot size={14} /> RL</Link>
             <a className="nav-link source-link" href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer"><Github size={14} /> Source</a>
           </nav>
           <button
