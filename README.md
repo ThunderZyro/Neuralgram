@@ -61,6 +61,8 @@ The tokenizer's custom subword mode is an educational greedy longest-match demo,
 
 Merges to `main` run CI and deploy the production site to GitHub Pages.
 
+v0.9.3 passed **53 tests**, the production build, and GitHub Pages deployment. [PR #12](https://github.com/ThunderZyro/Neuralgram/pull/12) · [Main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53129418669) · [Deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53129418924).
+
 ## License
 
 No license has been selected yet.
