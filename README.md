@@ -1,82 +1,109 @@
 # Neuralgram
 
-**A compact, customizable learning lab for neural networks and language-model foundations.**
+**A compact, interactive learning lab for neural networks and language-model foundations.**
 
-Explore neurons, build networks, follow calculations, and experiment with text tokenization.
+Neuralgram lets you inspect a neuron, design a network, follow its calculations, experiment with tokenization, and train a simple model. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
 
-## v0.8.1 — Five-module refinement
-
-- Added an interactive single-neuron calculator with editable inputs, weights, bias, and activation functions.
-- Architecture and Forward Pass now report trainable parameter counts and keep large diagrams navigable.
-- Tokenizers preserve complete Unicode grapheme clusters, show decoded text, and report clipboard status.
-- Training now makes each loss update's direction explicit and clears stale warnings when a new run starts.
-
-
-## v0.8.0 — Loss functions and gradient descent
-
-### Training lab
-
-- Train a simple linear model `ŷ = wx + b` against an editable dataset.
-- Switch between Mean Squared Error (MSE) and Mean Absolute Error (MAE).
-- Inspect predictions, residuals, loss history, gradients, and parameter updates.
-- Apply one full-batch gradient step or run 10 / 50 steps at a time.
-- Change the learning rate, starting weight and bias, and dataset points; reset at any time.
-- Includes linear and noisy presets plus a custom dataset editor.
-- This milestone trains a single linear model. Backpropagation through multi-layer networks remains planned for v0.9.
-
-## v0.7.0 — Activation functions
-
-### Activation lab
-
-- Choose ReLU, sigmoid, or tanh for every non-input layer in the Forward Pass simulator.
-- Compare the three functions on separate, correctly scaled curves.
-- Move the probe value to compare their exact outputs at the same input.
-- The calculation panel displays the selected activation and its matching equation.
-- ReLU remains the default; the selection recalculates the full network.
-
-## v0.6.1 — Minimal pages and customization
-
-- Simplified all learning pages and removed repeated module/version badges, live labels, footers, and explanations.
-- Added a site-wide **Compact / Comfortable** layout setting.
-- Added a site-wide toggle for extra explanations.
-- Added global animation speed alongside animation intensity.
-- Connected the default Visual / Math preference to both the Neuron Explorer and Forward Pass.
-- Architecture now supports independent neuron counts for each hidden layer, plus adding/removing hidden layers.
-- Kept page-specific controls: neuron input count, network architecture, forward-pass parameters, and tokenizer vocabulary/markers.
-- Display preferences continue to persist in the browser.
+- **Current release:** 0.8.1
+- **Live site:** https://thunderzyro.github.io/Neuralgram/
+- **Repository:** https://github.com/ThunderZyro/Neuralgram
+- **Stack:** React 18, Vite 6, React Router 6
 
 ## Learning modules
 
-1. **Neuron** — select inputs and calculate a neuron's weighted sum, bias, activation, and output.
-2. **Architecture** — set every layer's size independently, inspect connection counts, and review trainable parameters.
-3. **Forward Pass** — watch weighted contributions accumulate, inspect activation functions, and edit inputs, weights, and biases.
-4. **Tokenizers** — compare word, Unicode grapheme, and custom greedy subword tokenization; inspect IDs and decoded text.
-5. **Training** — compare loss functions and optimize a simple model with gradient descent.
+The app has five modules, in the same order as the home page.
 
-## Site-wide preferences
+### 1. Neuron Explorer
 
-Open **Settings** to customize the theme, spacing, font size, animation intensity and speed, diagram labels, extra explanations, and the default Visual / Math view.
+- Explore a diagram with 1–5 inputs connected to one output neuron.
+- Select an input or the output to inspect its role and connection.
+- Edit input values, connection weights, and bias in the single-neuron calculator.
+- Compare ReLU, sigmoid, and tanh.
+- Inspect each weighted contribution, the weighted sum, pre-activation value z, and final output.
 
-The custom subword tokenizer is an educational greedy longest-match demo, not an exact BPE, WordPiece, or Unigram implementation. Character mode uses Unicode grapheme clusters, so joined emoji and combining marks stay together. The Forward Pass simulator supports ReLU, sigmoid, and tanh activation functions. The selected function is applied uniformly to all hidden and output layers; ReLU is the default.
+### 2. Network Architecture
 
-## Live site
+- Build a feed-forward network with 1–50 neurons in each layer.
+- Configure the input layer, output layer, and 1–4 independently sized hidden layers.
+- Add or remove hidden layers and select individual neurons.
+- Inspect the selected neuron's incoming and outgoing connection counts.
+- Review total neurons, connections, and trainable parameters (weights plus biases).
+- Send the selected architecture directly to the Forward Pass simulator.
 
-https://thunderzyro.github.io/Neuralgram/
+### 3. Forward Pass
 
-## Run locally
+- Follow calculations one neuron at a time, from input to output.
+- Inspect weighted contributions, running totals, bias, pre-activation, and activation output.
+- Play, pause, step through, or reset the calculation.
+- Edit input values, weights, and biases; randomize or reset parameters.
+- Select ReLU, sigmoid, or tanh and compare their curves in the activation lab.
+- View total neurons, connections, and trainable parameters.
+- Large network diagrams can be scrolled in both directions.
 
-Requires Node.js and npm.
+### 4. Tokenizers
+
+- Compare word, character, and custom subword modes.
+- Inspect token pieces, token IDs, vocabulary statistics, and reconstructed text.
+- Character mode groups Unicode grapheme clusters when Intl.Segmenter is available.
+- Customize the subword vocabulary, greedy longest-match behavior, unknown-token fallback, starting ID, and BOS/EOS markers.
+- Copy the generated token ID sequence.
+
+The custom subword mode is an educational greedy longest-match demonstration. It is **not** an exact implementation of BPE, WordPiece, or Unigram tokenization.
+
+### 5. Training
+
+- Fit a single linear model, ŷ = wx + b, to an editable dataset of 2–12 points.
+- Compare Mean Squared Error (MSE) and Mean Absolute Error (MAE).
+- Inspect predictions, residuals, loss history, analytical gradients, and parameter updates.
+- Apply one gradient-descent step or train for 10 / 50 steps.
+- Change the learning rate, starting weight and bias, and dataset; use linear and noisy presets or create custom data.
+- See whether the latest update lowered or increased the selected loss.
+
+This is a **single linear-model training lab**. It does not yet train a multi-layer neural network with backpropagation.
+
+## Shared settings
+
+The Settings panel provides:
+
+- 10 visual themes.
+- Font scaling from 90% to 120%.
+- Compact or Comfortable layout density.
+- Reduced, Standard, or Full animation intensity.
+- Slow, Normal, or Fast animation speed.
+- Diagram-label and extra-explanation toggles.
+- Visual or Math as the default lesson view.
+
+Preferences are saved in the browser's local storage.
+
+## Limitations and scope
+
+- The subword tokenizer uses greedy longest-match. It is a teaching model, not production BPE, WordPiece, or Unigram.
+- The Training module optimizes only a single linear model. Multi-layer backpropagation and multi-layer training datasets are not implemented yet.
+- The Forward Pass simulator supports ReLU, sigmoid, and tanh uniformly across non-input layers.
+- There are no user accounts, cloud synchronization, or server-side saved presets.
+- No project license has been selected yet.
+
+## Development
+
+### Requirements
+
+- Node.js
+- npm
+
+### Run locally
 
     git clone https://github.com/ThunderZyro/Neuralgram.git
     cd Neuralgram
     npm install
     npm run dev
 
-## Tests and production build
+### Tests and production build
 
     npm test
     npm run build
     npm run preview
+
+The test suite uses Node.js's built-in test runner. The v0.8.1 release passed **42 tests** and the Vite production build.
 
 ## Project structure
 
@@ -85,12 +112,13 @@ Requires Node.js and npm.
     ├── README.md
     ├── package.json
     ├── vite.config.js
-    ├── .github/workflows/
-    │   ├── deploy.yml
-    │   └── ci.yml
+    ├── .github/
+    │   └── workflows/
+    │       ├── ci.yml
+    │       └── deploy.yml
     ├── tests/
-    │   ├── forwardPass.test.js
     │   ├── activation.test.js
+    │   ├── forwardPass.test.js
     │   ├── neuron.test.js
     │   ├── tokenizer.test.js
     │   └── training.test.js
@@ -100,6 +128,7 @@ Requires Node.js and npm.
         ├── styles.css
         ├── polish.css
         ├── components/
+        │   ├── ActivationLab.jsx
         │   ├── CalculationPanel.jsx
         │   ├── ForwardPassCanvas.jsx
         │   ├── Header.jsx
@@ -125,21 +154,15 @@ Requires Node.js and npm.
             ├── tokenizer.js
             └── training.js
 
-## Technology
-
-- React 18 and Vite 6
-- React Router 6 with HashRouter for GitHub Pages
-- Framer Motion
-- KaTeX and react-katex
-- lucide-react
-- CSS custom properties and ten theme definitions
-- Node.js built-in test runner
-
 ## Roadmap
 
-- v0.9 — Backpropagation visualization.
-- v1.0 — Multi-layer training playground with simple datasets.
-- v1.1 — Reinforcement learning introduction and agent playground.
+1. **v0.9 — Backpropagation visualization:** show how gradients move backward through a multi-layer network and how each weight and bias receives a gradient.
+2. **v1.0 — Multi-layer training playground:** train a small network on simple datasets.
+3. **v1.1 — Reinforcement learning:** introduce the agent/environment loop and a small interactive agent playground.
+
+## Deployment
+
+The production branch is main. GitHub Actions runs the test suite and production build, then deploys the site to GitHub Pages when changes are merged to main.
 
 ## License
 
