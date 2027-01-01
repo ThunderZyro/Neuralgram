@@ -90,6 +90,7 @@ export default function ForwardPassPage() {
   };
 
   const resetParameters = () => saveParameters(defaultParameters);
+  const randomizeParameters = () => saveParameters(createDefaultParameters(architecture));
 
   const previous = () => {
     setIsPlaying(false);
@@ -118,15 +119,15 @@ export default function ForwardPassPage() {
         <div>
           <span className="eyebrow"><span className="eyebrow-line" /> MODULE 03</span>
           <h1>Forward <span>Pass.</span></h1>
-          <p>Edit the numbers and see how the network output changes.</p>
+          <p>Watch every incoming value add to the neuron before it activates.</p>
         </div>
-        <span className="version-chip">V0.5</span>
+        <span className="version-chip">V0.5.1</span>
       </div>
 
       <section className="forward-summary-bar">
         <div><Network size={15} /><span>NETWORK</span><strong>{networkShape}</strong></div>
         <div><span>NEURONS</span><strong>{model.totalNeurons}</strong></div>
-        <div><span>CONNECTIONS</span><strong>{model.connectionCount}</strong></div>
+        <div><span>CONNECTIONS</span><strong>{model.connectionCount.toLocaleString()}</strong></div>
       </section>
 
       <ParameterEditor
@@ -136,6 +137,7 @@ export default function ForwardPassPage() {
         onWeightChange={updateWeight}
         onBiasChange={updateBias}
         onReset={resetParameters}
+        onRandomize={randomizeParameters}
       />
 
       <section className="forward-layout">
@@ -153,7 +155,7 @@ export default function ForwardPassPage() {
           />
           <div className="forward-canvas-legend">
             <span><i className="forward-dot input" /> Input value</span>
-            <span><i className="forward-dot computed" /> Calculated</span>
+            <span><i className="forward-dot computed" /> Calculated activation</span>
             <span><i className="forward-dot pending" /> Waiting</span>
           </div>
           <PlaybackControls
@@ -170,7 +172,7 @@ export default function ForwardPassPage() {
 
         <aside className="forward-side">
           <CalculationPanel model={model} activeStep={activeStep} completedSteps={completedSteps} />
-          <Link className="back-link" to="/learn/architecture"> <ArrowLeft size={14} /> Back to architecture</Link>
+          <Link className="back-link" to="/learn/architecture"><ArrowLeft size={14} /> Back to architecture</Link>
         </aside>
       </section>
 

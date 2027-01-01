@@ -2,29 +2,32 @@
 
 **An interactive visual lab for learning neural networks.**
 
-Explore individual neurons, build network architectures, and experiment with how information moves through a neural network.
+Explore individual neurons, build larger network architectures, and watch how information is calculated and passed through each layer.
 
-## v0.5 — Editable Forward Pass
+## v0.5.1 — Simulator and architecture improvements
 
-- Three learning modules: Neuron Explorer, Network Architecture, and Forward Pass.
-- Network Architecture passes its current layer sizes into the simulator.
-- Edit every input value, connection weight, and neuron bias.
-- See calculations and network outputs update immediately after an edit.
-- Reset all parameters to the deterministic example values.
-- Step through the forward pass one neuron at a time.
-- Visual and Math calculation views show weighted inputs, bias, pre-activation, and ReLU output.
-- Animated signal paths and live values on the network diagram.
-- Play, Pause, Previous, Next, Replay, and Reset controls.
-- Ten themes and persistent display preferences.
-- Seven automated tests cover architecture normalization, calculations, editable parameters, and step progression.
+- Forward-pass diagrams now show incoming contribution values travelling to the active neuron.
+- Each incoming contribution displays its running total, so you can see the sum build before bias and activation.
+- Previous neurons keep their calculated activation values visible as the pass advances through hidden and output layers.
+- New networks receive randomized inputs, weights, and biases using scaled random weight initialization.
+- Use **Randomize values** to generate another example, or **Reset** to restore the initial example for the current page session.
+- Network Architecture supports up to 50 input neurons, 50 neurons in each hidden layer, and 50 output neurons.
+- The existing limit of four hidden layers remains.
+- Large network diagrams use scrollable canvases and batched SVG connection paths.
+- The parameter editor lets you select a target layer and neuron, then edit only that neuron's incoming weights and bias.
+- Updated automated tests cover random initialization, accumulation, and 50-neuron architectures.
 
-The simulator currently uses ReLU for every non-input layer. Choosing other activation functions is planned for v0.6. Edited network parameters are kept in the current page session; they are not stored after leaving or refreshing the simulator.
+## Learning modules
 
-## Live site and preview status
+1. **Neuron Explorer** — inspect an individual neuron and its weighted inputs.
+2. **Network Architecture** — create and inspect multi-layer networks.
+3. **Forward Pass** — edit parameters and step through the calculations neuron by neuron.
 
-Live site: https://thunderzyro.github.io/Neuralgram/
+The simulator currently uses ReLU in every non-input layer. Other activation functions remain planned for a later milestone. Parameter edits are session-only and are not saved after leaving or refreshing the simulator.
 
-The v0.4/v0.5 Forward Pass work is in [draft pull request #1](https://github.com/ThunderZyro/Neuralgram/pull/1). It will appear on the production GitHub Pages site after the pull request is merged and the Pages deployment succeeds.
+## Live site
+
+https://thunderzyro.github.io/Neuralgram/
 
 ## Run locally
 
@@ -90,13 +93,13 @@ Requires Node.js and npm.
 
 ## Roadmap
 
-1. v0.6 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
-2. v0.7 — Loss functions and gradient descent.
-3. v0.8 — Backpropagation visualization.
-4. v0.9 — Training playground with simple datasets.
-5. v1.0 — Reinforcement learning introduction and agent playground.
+- v0.6 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
+- v0.7 — Loss functions and gradient descent.
+- v0.8 — Backpropagation visualization.
+- v0.9 — Training playground with simple datasets.
+- v1.0 — Reinforcement learning introduction and agent playground.
 
-These are planned milestones, not completed features. See AI_CONTEXT.txt for implementation status and development rules.
+The project owner has also planned a separate full new section after these simulator fixes. Its scope has not been specified yet; do not invent or implement it until the owner provides its requirements. See AI_CONTEXT.txt for current implementation status and development rules.
 
 ## License
 

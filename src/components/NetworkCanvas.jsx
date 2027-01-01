@@ -1,36 +1,48 @@
 import { motion } from "framer-motion";
 
-export default function NetworkCanvas({ layers, selectedNode, onSelectNode, showLabels = true, animationIntensity = "standard" }) {
+function curvePath(source, target) {
+  const mid = (source.x + target.x) / 2;
+  return "M " + source.x + " " + source.y +
+    " C " + mid + " " + source.y + ", " + mid + " " + target.y +
+    ", " + target.x + " " + target.y;
+}
+
+export default function NetworkCanvas({
+  layers,
+  selectedNode,
+  onSelectNode,
+  showLabels = true,
+  animationIntensity = "standard",
+}) {
   const width = Math.max(760, (layers.length - 1) * 190 + 120);
-  const height = 420;
+  const maxCount = Math.max(...layers.map((layer) => layer.count));
+  const height = Math.max(420, maxCount * 52 + 140);
   const left = 70;
   const right = width - 70;
   const columnGap = (right - left) / Math.max(1, layers.length - 1);
+  const radius = maxCount > 32 ? 14 : maxCount > 16 ? 18 : 22;
 
   const positions = layers.map((layer, layerIndex) => {
     const x = left + columnGap * layerIndex;
+    const spacing = (height - 140) / (layer.count + 1);
     return Array.from({ length: layer.count }, (_, index) => ({
       x,
-      y: 62 + ((index + 1) * (height - 124)) / (layer.count + 1),
+      y: 65 + ((index + 1) * spacing),
       id: layerIndex + ":" + index,
       layerIndex,
       neuronIndex: index,
     }));
   });
 
-  const edges = [];
+  const basePaths = [];
+  const selectedPaths = [];
   positions.slice(0, -1).forEach((sourceLayer, layerIndex) => {
     const targetLayer = positions[layerIndex + 1];
-    sourceLayer.forEach((source, sourceIndex) => {
-      targetLayer.forEach((target, targetIndex) => {
-        edges.push({
-          key: source.id + "-" + target.id,
-          source,
-          target,
-          sourceIndex,
-          targetIndex,
-          layerIndex,
-        });
+    sourceLayer.forEach((source) => {
+      targetLayer.forEach((target) => {
+        const path = curvePath(source, target);
+        if (selectedNode === source.id || selectedNode === target.id) selectedPaths.push(path);
+        else basePaths.push(path);
       });
     });
   });
@@ -51,20 +63,10 @@ export default function NetworkCanvas({ layers, selectedNode, onSelectNode, show
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-        {edges.map((edge) => {
-          const related = selectedNode === edge.source.id || selectedNode === edge.target.id;
-          const mid = (edge.source.x + edge.target.x) / 2;
-          return (
-            <path
-              key={edge.key}
-              d={"M " + edge.source.x + " " + edge.source.y + " C " + mid + " " + edge.source.y + ", " + mid + " " + edge.target.y + ", " + edge.target.x + " " + edge.target.y}
-              fill="none"
-              stroke={related ? "var(--accent)" : "var(--connection)"}
-              strokeWidth={related ? 2.2 : 1.25}
-              opacity={related ? 0.92 : 0.42}
-            />
-          );
-        })}
+        <path d={basePaths.join(" ")} fill="none" stroke="var(--connection)" strokeWidth="1.1" opacity=".36" />
+        {selectedPaths.length > 0 && (
+          <path d={selectedPaths.join(" ")} fill="none" stroke="var(--accent)" strokeWidth="2.1" opacity=".95" />
+        )}
 
         {animated && signals.map((signal) => signal.source && signal.target && (
           <motion.circle
@@ -82,7 +84,9 @@ export default function NetworkCanvas({ layers, selectedNode, onSelectNode, show
           const x = left + columnGap * layerIndex;
           return (
             <g key={layer.id}>
-              <text x={x} y="26" textAnchor="middle" className="network-layer-title">{showLabels ? layer.label.toUpperCase() : layerIndex + 1}</text>
+              <text x={x} y="26" textAnchor="middle" className="network-layer-title">
+                {showLabels ? layer.label.toUpperCase() : layerIndex + 1}
+              </text>
               {positions[layerIndex].map((node) => {
                 const selected = selectedNode === node.id;
                 const color = layer.kind === "input" ? "var(--accent)" : layer.kind === "output" ? "var(--accent-2)" : "var(--hidden-accent)";
@@ -102,10 +106,17 @@ export default function NetworkCanvas({ layers, selectedNode, onSelectNode, show
                       }
                     }}
                   >
-                    <circle cx={node.x} cy={node.y} r={selected ? 26 : 22} fill="var(--surface-raised)" stroke={selected ? color : "var(--node-outline)"} strokeWidth={selected ? 3 : 1.6} />
-                    <circle cx={node.x} cy={node.y} r="14" fill={color} opacity=".13" />
-                    <circle cx={node.x} cy={node.y} r="4" fill={color} />
-                    <text x={node.x} y={node.y + 42} textAnchor="middle" className="network-node-label">{showLabels ? "N" + (node.neuronIndex + 1) : node.neuronIndex + 1}</text>
+                    <circle cx={node.x} cy={node.y} r={selected ? radius + 3 : radius} fill="var(--surface-raised)" stroke={selected ? color : "var(--node-outline)"} strokeWidth={selected ? 3 : 1.6} />
+                    <circle cx={node.x} cy={node.y} r={Math.max(4, radius - 8)} fill={color} opacity=".18" />
+                    <text
+                      x={node.x}
+                      y={node.y + radius + (maxCount > 32 ? 11 : 17)}
+                      textAnchor="middle"
+                      className="network-node-label"
+                      fontSize={maxCount > 32 ? 8 : 10}
+                    >
+                      {showLabels ? "N" + (node.neuronIndex + 1) : node.neuronIndex + 1}
+                    </text>
                   </g>
                 );
               })}
