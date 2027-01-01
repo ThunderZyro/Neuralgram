@@ -1,14 +1,17 @@
 import { Binary, BrainCircuit, GitBranch, Github, House, Network, TrendingUp, Zap } from "lucide-react";
+import { useThemeSettings } from "../context/ThemeContext.jsx";
 import { Link, useLocation } from "react-router-dom";
 
 export default function Header() {
   const location = useLocation();
+  const { settings, updateSetting } = useThemeSettings();
   return (
     <header className="topbar">
       <Link className="brand" to="/" aria-label="Neuralgram home">
         <span className="brand-mark"><BrainCircuit size={20} /></span>
         <span>NEURAL<span className="brand-accent">GRAM</span></span>
       </Link>
+      <div className="topbar-right">
       <nav className="top-nav" aria-label="Main navigation">
         <Link className={location.pathname === "/learn/neuron" ? "nav-link active" : "nav-link"} to="/learn/neuron"><House size={14} /> Neuron</Link>
         <Link className={location.pathname === "/learn/architecture" ? "nav-link active" : "nav-link"} to="/learn/architecture"><Network size={14} /> Architecture</Link>
@@ -18,6 +21,19 @@ export default function Header() {
         <Link className={location.pathname === "/learn/backpropagation" ? "nav-link active" : "nav-link"} to="/learn/backpropagation"><GitBranch size={14} /> Backprop</Link>
         <a className="nav-link source-link" href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer"><Github size={14} /> Source</a>
       </nav>
+      <button
+        type="button"
+        className={"nerd-mode-toggle" + (settings.nerdMode ? " active" : "")}
+        onClick={() => updateSetting("nerdMode", !settings.nerdMode)}
+        aria-pressed={settings.nerdMode}
+        aria-label={settings.nerdMode ? "Disable Nerd Mode" : "Enable Nerd Mode"}
+        title="Reveal advanced mathematical notation and technical terminology"
+      >
+        <BrainCircuit size={15} />
+        <span>Nerd Mode</span>
+        <small>{settings.nerdMode ? "ON" : "OFF"}</small>
+      </button>
+      </div>
     </header>
   );
 }
