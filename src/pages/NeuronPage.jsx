@@ -60,7 +60,7 @@ export default function NeuronPage() {
   const selectedWeight = isOutput ? null : activeWeights[neuronNumber - 1];
 
   return (
-    <main className="main-content workspace-page">
+    <main id="main-content" className="main-content workspace-page">
       <div className="page-heading">
         <div>
           <h1 className="selectable-text">{settings.nerdMode ? <>Affine <span>Functional.</span></> : <>Neuron <span>Explorer.</span></>}</h1>
