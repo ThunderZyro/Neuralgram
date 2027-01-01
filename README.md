@@ -2,16 +2,16 @@
 
 **A compact, interactive learning lab for neural networks and language-model foundations.**
 
-Neuralgram lets you inspect a neuron, design a network, follow its calculations, experiment with tokenization, and train a simple model. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
+Neuralgram lets you inspect a neuron, design a network, follow forward calculations, experiment with tokenization, train a simple model, and trace gradients through a multi-layer network. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
 
-- **Current release:** 0.8.1
+- **Current release:** 0.9.0
 - **Live site:** https://thunderzyro.github.io/Neuralgram/
 - **Repository:** https://github.com/ThunderZyro/Neuralgram
 - **Stack:** React 18, Vite 6, React Router 6
 
 ## Learning modules
 
-The app has five modules, in the same order as the home page.
+The app has six modules, in the same order as the home page.
 
 ### 1. Neuron Explorer
 
@@ -59,7 +59,18 @@ The custom subword mode is an educational greedy longest-match demonstration. It
 - Change the learning rate, starting weight and bias, and dataset; use linear and noisy presets or create custom data.
 - See whether the latest update lowered or increased the selected loss.
 
-This is a **single linear-model training lab**. It does not yet train a multi-layer neural network with backpropagation.
+This is a **single linear-model training lab**. Multi-layer dataset training is planned for v1.0; the separate Backpropagation Explorer teaches the gradient calculations.
+
+### 6. Backpropagation Explorer
+
+- Explore a fixed 2 → 3 → 2 → 1 fully connected network with one input-target example.
+- Choose ReLU, sigmoid, or tanh and edit both inputs, the target, neuron biases, and incoming weights.
+- Step through the complete forward pass and reverse-mode backward pass, layer by layer.
+- Inspect pre-activation values, activations, activation derivatives, output error, and the mean squared error.
+- Select any neuron to inspect its chain-rule error signal (δ), bias gradient, and every incoming weight gradient.
+- Apply one gradient-descent update with an adjustable learning rate and compare the loss before and after.
+
+The calculations are numerical and are tested against central finite differences. This lesson visualizes one sample through a fixed network; it is not yet a multi-layer dataset-training playground.
 
 ## Shared settings
 
@@ -78,7 +89,7 @@ Preferences are saved in the browser's local storage.
 ## Limitations and scope
 
 - The subword tokenizer uses greedy longest-match. It is a teaching model, not production BPE, WordPiece, or Unigram.
-- The Training module optimizes only a single linear model. Multi-layer backpropagation and multi-layer training datasets are not implemented yet.
+- The Training module optimizes only a single linear model. The Backpropagation Explorer calculates gradients for one sample, but does not yet train on a dataset.
 - The Forward Pass simulator supports ReLU, sigmoid, and tanh uniformly across non-input layers.
 - There are no user accounts, cloud synchronization, or server-side saved presets.
 - No project license has been selected yet.
@@ -103,13 +114,14 @@ Preferences are saved in the browser's local storage.
     npm run build
     npm run preview
 
-The test suite uses Node.js's built-in test runner. The v0.8.1 release passed **42 tests** and the Vite production build.
+The test suite uses Node.js's built-in test runner. It covers forward propagation, backpropagation gradients, tokenization, and the existing learning utilities.
 
 ## Project structure
 
     Neuralgram/
     ├── AI_CONTEXT.txt
     ├── README.md
+    ├── src/backprop.css
     ├── package.json
     ├── vite.config.js
     ├── .github/
@@ -156,9 +168,8 @@ The test suite uses Node.js's built-in test runner. The v0.8.1 release passed **
 
 ## Roadmap
 
-1. **v0.9 — Backpropagation visualization:** show how gradients move backward through a multi-layer network and how each weight and bias receives a gradient.
-2. **v1.0 — Multi-layer training playground:** train a small network on simple datasets.
-3. **v1.1 — Reinforcement learning:** introduce the agent/environment loop and a small interactive agent playground.
+1. **v1.0 — Multi-layer training playground:** train a small network on simple datasets using backpropagation.
+2. **v1.1 — Reinforcement learning:** introduce the agent/environment loop and a small interactive agent playground.
 
 ## Deployment
 
