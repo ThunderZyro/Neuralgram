@@ -276,6 +276,43 @@ CURRENT IMPLEMENTATION
    - Font files are loaded once from index.html; styles.css does not duplicate
      the Google Fonts request.
 
+
+15. Responsive mobile implementation
+   - Mobile responsiveness is a required part of every page and feature, not a
+     final optional polish step.
+   - The current responsive baseline is implemented in src/polish.css. Preserve
+     the desktop layout while applying narrow-screen overrides.
+   - The primary responsive breakpoints are 760px and 420px. Add a breakpoint
+     only when a real layout need exists; avoid arbitrary breakpoint proliferation.
+   - At phone widths, use a compact two-row header, horizontally scrollable
+     navigation where necessary, and prevent navigation controls from forcing
+     page-wide horizontal overflow.
+   - Reflow multi-column lesson panels and control groups into a single column
+     when their content would become cramped. Keep related controls together.
+   - Use min-width: 0 on grid/flex children that contain long labels, equations,
+     metrics, or code. Allow long technical values to wrap without clipping.
+   - Keep network and forward-pass diagrams internally scrollable rather than
+     shrinking them until labels become unreadable. Support touch panning and
+     momentum scrolling; do not cause the whole page to scroll sideways.
+   - Make interactive touch targets comfortably tappable (approximately 44px
+     minimum where practical), with visible focus states retained for keyboards.
+   - Position floating settings controls within phone safe areas using
+     env(safe-area-inset-*) and constrain panels to the viewport height and width.
+     Ensure overlays do not permanently cover primary controls or content.
+   - Keep forms, tables, metrics, feedback panels, transformer controls, and
+     settings usable at widths down to 320px.
+   - Respect prefers-reduced-motion on mobile and desktop. Do not use hover as
+     the only way to expose essential actions or information.
+   - Avoid fixed pixel widths for primary content. Use fluid widths, minmax(0,1fr),
+     clamp() typography, and responsive padding.
+   - Test both portrait and landscape orientations, narrow phones, tablet widths,
+     browser zoom/text scaling, and the Nerd Mode ON/OFF states.
+   - Before merging a UI change, inspect at least 320px, 375px, 420px, 760px,
+     and desktop widths. Check for clipped controls, overlapping headers,
+     horizontal page overflow, inaccessible dialogs, and unreadable diagrams.
+   - If browser/device testing is unavailable, state that limitation; a passing
+     production build alone does not prove responsive behavior.
+
 TECH STACK
 -----------
 - React 18 and Vite 6.
@@ -531,6 +568,16 @@ H. Navigation, UX, and accessibility
 DEVELOPMENT RULES
 -----------------
 - Keep every page minimal and avoid repeated explanations or decorative badges.
+- Treat mobile responsiveness as a required acceptance criterion for every new
+  component, page, and UI change; do not defer it to a later cleanup pass.
+- Follow the Responsive mobile implementation section and extend src/polish.css
+  for shared responsive overrides instead of scattering conflicting breakpoints.
+- Preserve readable diagrams with internal touch scrolling; never solve overflow
+  by globally shrinking technical content or hiding essential controls.
+- Verify 320px, 375px, 420px, 760px, and desktop layouts, including both Nerd
+  Mode states, before declaring a responsive task complete.
+- Check keyboard access, touch target sizes, safe-area insets, reduced motion,
+  and horizontal overflow in responsive reviews.
 - Put optional teaching copy behind the shared Extra explanations preference.
 - Keep controls functional and preferences consistent across routes.
 - Support all themes, mobile layouts, and reduced motion.
