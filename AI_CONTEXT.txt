@@ -6,8 +6,8 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Primary maintainer: ThunderZyro
-Current release: 1.1.0
-Package version: 1.1.0
+Current release: 1.1.1
+Package version: 1.1.1
 Hosting: GitHub Pages
 Production site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
@@ -23,7 +23,7 @@ The v0.9.3 patch added keyboard skip navigation, semantic current-page navigatio
 visible focus treatment for text areas, Reduced-motion-aware settings transitions,
 and removed the duplicate Google Fonts request.
 
-The v1.0.0 release replaces the single-linear-model Training page with a
+The v1.1.1 update replaces the learning-module links in the top bar with compact About and Feedback links, adds a project context page, and adds a public GitHub-backed feedback discussion.\n\nThe v1.0.0 release replaces the single-linear-model Training page with a
 multi-layer, full-batch trainer for XOR classification, circle classification,
 and linear regression. It adds configurable hidden layers, backpropagation-based
 gradients, prediction and loss visualizations, and finite-difference tests.
@@ -211,7 +211,7 @@ CURRENT IMPLEMENTATION
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
-10. Shared site preferences
+10. About and project context\n   - Route: /about.\n   - Concise project purpose, educational scope, and direct links to all seven modules.\n   - Source repository link is available on the About page.\n\n11. Feedback and comments\n   - Route: /feedback.\n   - Shared Utterances comment thread backed by GitHub Issues in ThunderZyro/Neuralgram.\n   - All comments are public; posting requires GitHub authentication.\n   - Uses one fixed issue term so visitors share a single feedback discussion.\n   - Theme follows the site theme (light or dark).\n   - Feedback is stored on GitHub, not in browser localStorage.\n\n12. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -222,7 +222,7 @@ CURRENT IMPLEMENTATION
    - Default lesson view: Visual or Math.
    - Preferences are persisted in localStorage, including the Nerd Mode boolean.
 
-11. Accessibility and interaction polish
+13. Accessibility and interaction polish
    - A keyboard-visible Skip to content link targets the main content region on
      every route.
    - The active lesson navigation link exposes aria-current="page".
@@ -250,7 +250,7 @@ ROUTES
 - /learn/tokenizers — Tokenizers
 - /learn/training — Training
 - /learn/backpropagation — Backpropagation Explorer
-- /learn/reinforcement-learning — Reinforcement Learning Playground
+- /learn/reinforcement-learning — Reinforcement Learning Playground\n- /about — Project context and About\n- /feedback — Public comments and improvements
 
 IMPORTANT FILES
 ---------------
@@ -287,7 +287,7 @@ Pages:
 - src/pages/TokenizersPage.jsx
 - src/pages/TrainingPage.jsx
 - src/pages/BackpropagationPage.jsx
-- src/pages/ReinforcementLearningPage.jsx
+- src/pages/ReinforcementLearningPage.jsx\n- src/pages/AboutPage.jsx\n- src/pages/FeedbackPage.jsx
 
 Utilities:
 - src/utils/forwardPass.js
