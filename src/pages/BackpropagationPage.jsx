@@ -158,7 +158,7 @@ export default function BackpropagationPage() {
     <main className="main-content workspace-page backprop-page">
       <div className="page-heading">
         <div>
-          <h1>Backpropagation <span>Explorer.</span></h1>
+          <h1 className="selectable-text">{settings.nerdMode ? <>Reverse-Mode <span>Differentiation.</span></> : <>Backpropagation <span>Explorer.</span></>}</h1>
           {settings.showExplanations && (
             <p>Follow the forward calculations, then trace the loss gradients back through every layer.</p>
           )}
@@ -206,7 +206,7 @@ export default function BackpropagationPage() {
           />
         </label>
         <div className="bp-loss-readout">
-          <span>Mean squared error</span>
+          <span>{settings.nerdMode ? "Scalar objective J(θ)" : "Mean squared error"}</span>
           <strong>{format(model.loss, 5)}</strong>
         </div>
       </section>
@@ -215,7 +215,7 @@ export default function BackpropagationPage() {
         <div className="bp-card-heading">
           <div>
             <span className="panel-label">NETWORK FLOW</span>
-            <h2>Activations and gradients</h2>
+            <h2>{settings.nerdMode ? "Primal Activations & Adjoint Gradients" : "Activations and gradients"}</h2>
           </div>
           <span className="bp-progress">{stepIndex + 1} / {steps.length}</span>
         </div>
@@ -351,7 +351,7 @@ export default function BackpropagationPage() {
 
         <aside className="bp-card bp-update-card">
           <span className="panel-label">ONE UPDATE</span>
-          <h2>Gradient descent</h2>
+          <h2>{settings.nerdMode ? "Parameter-space update" : "Gradient descent"}</h2>
           <label className="training-field">
             <span>Learning rate</span>
             <input
