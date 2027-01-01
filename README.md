@@ -1,29 +1,40 @@
 # Neuralgram
 
-**An interactive visual lab for learning neural networks.**
+**An interactive visual lab for learning neural networks and language-model foundations.**
 
-Explore individual neurons, build larger network architectures, and watch how information is calculated and passed through each layer.
+Explore individual neurons, build networks, follow forward propagation, and learn how text is converted into tokens.
 
-## v0.5.1 — Simulator and architecture improvements
+## v0.6.0 — Tokenizers
 
-- Forward-pass diagrams now show incoming contribution values travelling to the active neuron.
-- Each incoming contribution displays its running total, so you can see the sum build before bias and activation.
-- Previous neurons keep their calculated activation values visible as the pass advances through hidden and output layers.
-- New networks receive randomized inputs, weights, and biases using scaled random weight initialization.
-- Use **Randomize values** to generate another example, or **Reset** to restore the initial example for the current page session.
-- Network Architecture supports up to 50 input neurons, 50 neurons in each hidden layer, and 50 output neurons.
-- The existing limit of four hidden layers remains.
-- Large network diagrams use scrollable canvases and batched SVG connection paths.
-- The parameter editor lets you select a target layer and neuron, then edit only that neuron's incoming weights and bias.
-- Updated automated tests cover random initialization, accumulation, and 50-neuron architectures.
+- Added a dedicated Tokenizers learning section at `/learn/tokenizers`.
+- Learn the difference between text, tokens, and token IDs.
+- Compare word, character, and custom subword tokenization.
+- Edit the custom vocabulary; longer matching entries are chosen first.
+- Configure unknown-token fallback, beginning and ending markers, and starting token ID.
+- View token pieces, token IDs, vocabulary size, and a live token ID sequence.
+- Copy the generated token ID sequence.
+- Includes an explanation of why subword tokenization is useful and why token IDs are not meanings.
+- The custom subword mode uses greedy longest-match for teaching; it is not an implementation of production BPE or Unigram tokenizers.
+
+## Simulator and architecture (v0.5.1)
+
+- Forward-pass diagrams animate incoming weighted contributions.
+- The calculation panel displays each contribution and the running total before bias and activation.
+- Completed neuron values remain visible as the pass advances.
+- Randomized inputs, scaled weights, and biases, with a Randomize Values action.
+- Up to 50 input neurons, 50 neurons per hidden layer, and 50 output neurons; up to four hidden layers.
+- Scrollable network diagrams and batched connection paths.
+- Edit parameters for one selected target neuron at a time.
+- Nine forward-pass tests cover calculations, random initialization, accumulation, and larger architectures.
 
 ## Learning modules
 
-1. **Neuron Explorer** — inspect an individual neuron and its weighted inputs.
-2. **Network Architecture** — create and inspect multi-layer networks.
-3. **Forward Pass** — edit parameters and step through the calculations neuron by neuron.
+1. **Neuron Explorer** — inspect a neuron and its inputs.
+2. **Network Architecture** — build and inspect connected layers.
+3. **Forward Pass** — follow the calculations from input to output.
+4. **Tokenizers** — experiment with how text becomes tokens and IDs.
 
-The simulator currently uses ReLU in every non-input layer. Other activation functions remain planned for a later milestone. Parameter edits are session-only and are not saved after leaving or refreshing the simulator.
+The simulator currently uses ReLU for every non-input layer. Other activation functions remain planned. Parameter edits are session-only and are not stored after leaving or refreshing the simulator.
 
 ## Live site
 
@@ -55,37 +66,29 @@ Requires Node.js and npm.
     │   ├── deploy.yml
     │   └── ci.yml
     ├── tests/
-    │   └── forwardPass.test.js
+    │   ├── forwardPass.test.js
+    │   └── tokenizer.test.js
     └── src/
         ├── App.jsx
         ├── main.jsx
         ├── styles.css
         ├── components/
-        │   ├── CalculationPanel.jsx
-        │   ├── ForwardPassCanvas.jsx
-        │   ├── Header.jsx
-        │   ├── NetworkCanvas.jsx
-        │   ├── NeuronDiagram.jsx
-        │   ├── ParameterEditor.jsx
-        │   ├── PlaybackControls.jsx
-        │   └── SettingsPanel.jsx
-        ├── context/
-        │   └── ThemeContext.jsx
         ├── pages/
         │   ├── ArchitecturePage.jsx
         │   ├── ForwardPassPage.jsx
         │   ├── HomePage.jsx
-        │   └── NeuronPage.jsx
+        │   ├── NeuronPage.jsx
+        │   └── TokenizersPage.jsx
         ├── themes/
-        │   └── themes.js
         └── utils/
-            └── forwardPass.js
+            ├── forwardPass.js
+            └── tokenizer.js
 
 ## Technology
 
 - React 18 and Vite 6
-- React Router 6 with HashRouter for GitHub Pages compatibility
-- Framer Motion for signal animation
+- React Router 6 with HashRouter for GitHub Pages
+- Framer Motion for neural signal animation
 - KaTeX for mathematical notation
 - lucide-react for icons
 - CSS custom properties for the ten-theme system
@@ -93,13 +96,11 @@ Requires Node.js and npm.
 
 ## Roadmap
 
-- v0.6 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
-- v0.7 — Loss functions and gradient descent.
-- v0.8 — Backpropagation visualization.
-- v0.9 — Training playground with simple datasets.
-- v1.0 — Reinforcement learning introduction and agent playground.
-
-The project owner has also planned a separate full new section after these simulator fixes. Its scope has not been specified yet; do not invent or implement it until the owner provides its requirements. See AI_CONTEXT.txt for current implementation status and development rules.
+- v0.7 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
+- v0.8 — Loss functions and gradient descent.
+- v0.9 — Backpropagation visualization.
+- v1.0 — Training playground with simple datasets.
+- v1.1 — Reinforcement learning introduction and agent playground.
 
 ## License
 

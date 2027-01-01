@@ -595,3 +595,257 @@ button { font: inherit; }
   .weighted-row span, .weighted-row strong, .weighted-row b { font-size: .53rem; }
   .parameter-action-group { width: 100%; }
 }
+
+
+/* v0.6 — Tokenizer learning section */
+.tokenizer-page { padding-bottom: 25px; }
+.tokenizer-intro-grid,
+.tokenizer-learning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0 0 15px;
+}
+.tokenizer-explain-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.tokenizer-explain-card h2 {
+  margin: 9px 0 7px;
+  color: var(--text);
+  font-size: 1rem;
+  letter-spacing: -.025em;
+}
+.tokenizer-explain-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.65;
+}
+.tokenizer-explain-card p strong { color: var(--accent); }
+.tokenizer-workbench {
+  min-width: 0;
+  margin: 0 0 15px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+.tokenizer-section-heading,
+.tokenizer-settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tokenizer-section-heading { margin-bottom: 14px; }
+.tokenizer-section-heading h2,
+.tokenizer-settings-heading h3 {
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: .96rem;
+}
+.tokenizer-reset { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; padding: 0 10px; font-size: .61rem; }
+.tokenizer-text-label { display: grid; gap: 7px; }
+.tokenizer-text-label > span,
+.tokenizer-field > span,
+.tokenizer-select-field > span {
+  color: var(--muted);
+  font: .59rem "JetBrains Mono", monospace;
+}
+.tokenizer-text-label textarea,
+.tokenizer-vocabulary-input {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text);
+  background: var(--surface-soft);
+  font: .77rem "JetBrains Mono", monospace;
+  line-height: 1.65;
+}
+.tokenizer-text-label textarea:focus,
+.tokenizer-vocabulary-input:focus,
+.tokenizer-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.tokenizer-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.tokenizer-mode-card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 7px;
+  min-width: 0;
+  min-height: 105px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  text-align: left;
+  cursor: pointer;
+}
+.tokenizer-mode-card strong { color: var(--text); font-size: .72rem; }
+.tokenizer-mode-card span { font-size: .63rem; line-height: 1.5; }
+.tokenizer-mode-card.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface-soft)); }
+.tokenizer-mode-card.active svg,
+.tokenizer-mode-card.active strong { color: var(--accent); }
+.tokenizer-settings-panel,
+.tokenizer-output-panel {
+  margin-top: 13px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+.tokenizer-settings-heading h3 { font-size: .82rem; }
+.tokenizer-settings-heading > span { color: var(--muted); font: .57rem "JetBrains Mono", monospace; }
+.tokenizer-settings-panel > p,
+.tokenizer-mode-description {
+  margin: 8px 0 10px;
+  color: var(--muted);
+  font-size: .66rem;
+  line-height: 1.55;
+}
+.tokenizer-vocabulary-input {
+  min-height: 150px;
+  font-size: .67rem;
+  white-space: pre;
+}
+.tokenizer-select-field { display: grid; gap: 6px; margin-top: 11px; }
+.tokenizer-select-field select {
+  width: 100%;
+  min-height: 35px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: .68rem;
+}
+.tokenizer-config-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.tokenizer-field { display: grid; min-width: 0; gap: 6px; }
+.tokenizer-field input {
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  color: var(--text);
+  background: var(--surface);
+  font: .67rem "JetBrains Mono", monospace;
+}
+.tokenizer-toggle-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 13px; }
+.tokenizer-toggle-row label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .65rem; cursor: pointer; }
+.tokenizer-toggle-row input { accent-color: var(--accent); }
+.tokenizer-live-label { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-2); font: .56rem "JetBrains Mono", monospace; }
+.tokenizer-live-label i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
+.tokenizer-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.tokenizer-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.tokenizer-stats strong { color: var(--accent); font: 600 .95rem "JetBrains Mono", monospace; }
+.tokenizer-stats span { color: var(--muted); font-size: .58rem; }
+.tokenizer-token-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.token-chip {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  gap: 4px 9px;
+  min-width: 63px;
+  padding: 8px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.token-chip strong {
+  max-width: 200px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font: 600 .69rem "JetBrains Mono", monospace;
+}
+.token-chip-index { color: var(--faint); font: .54rem "JetBrains Mono", monospace; }
+.token-chip-id { grid-column: 1 / -1; color: var(--muted); font: .54rem "JetBrains Mono", monospace; }
+.token-chip.special { border-color: var(--accent-2); background: color-mix(in srgb, var(--accent-2) 7%, var(--surface)); }
+.token-chip.unknown { border-color: var(--hidden-accent); }
+.token-chip.fallback { border-style: dashed; }
+.tokenizer-id-output {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.tokenizer-id-output > div { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .61rem; }
+.tokenizer-id-output code {
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font: .66rem "JetBrains Mono", monospace;
+}
+.copy-ids-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text-soft);
+  background: var(--surface-soft);
+  font-size: .59rem;
+  cursor: pointer;
+}
+.copy-ids-button:disabled { opacity: .4; cursor: not-allowed; }
+.tokenizer-empty-state { padding: 18px; border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); font-size: .68rem; text-align: center; }
+.tokenizer-warning { margin: 9px 0 0; color: var(--hidden-accent); font-size: .62rem; line-height: 1.5; }
+.tokenizer-disclaimer { margin: 0 2px; color: var(--faint); font-size: .62rem; line-height: 1.6; }
+@media (max-width: 900px) {
+  .tokenizer-config-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .tokenizer-intro-grid,
+  .tokenizer-learning-grid { grid-template-columns: 1fr; }
+  .tokenizer-workbench { padding: 12px; }
+  .tokenizer-section-heading { align-items: flex-start; }
+  .tokenizer-mode-grid { grid-template-columns: 1fr; }
+  .tokenizer-mode-card { min-height: auto; grid-template-columns: auto 1fr; align-items: center; }
+  .tokenizer-mode-card span { grid-column: 2; }
+  .tokenizer-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tokenizer-id-output { grid-template-columns: 1fr auto; }
+  .tokenizer-id-output code { grid-column: 1 / -1; grid-row: 2; }
+  .tokenizer-id-output .copy-ids-button { grid-column: 2; grid-row: 1; }
+  .tokenizer-section-heading .tokenizer-reset { min-height: 29px; white-space: nowrap; }
+}
