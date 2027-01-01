@@ -33,6 +33,7 @@ function LayerCard({
   kind,
   values,
   gradients,
+  layerIndex,
   forwardVisible,
   backwardVisible,
   selectedNeuron,
@@ -46,7 +47,7 @@ function LayerCard({
       </div>
       <div className="bp-node-list">
         {values.map((value, index) => {
-          const selected = selectedNeuron?.layerIndex === gradients?.layerIndex &&
+          const selected = selectedNeuron?.layerIndex === layerIndex &&
             selectedNeuron?.neuronIndex === index;
           return kind === "input" ? (
             <div className="bp-node input-node" key={index}>
@@ -236,6 +237,7 @@ export default function BackpropagationPage() {
                   kind={layer.kind}
                   values={model.activations[index + 1]}
                   gradients={layer}
+                  layerIndex={index}
                   forwardVisible={forwardLayerVisible(index)}
                   backwardVisible={backwardLayerVisible(index)}
                   selectedNeuron={safeSelection}
