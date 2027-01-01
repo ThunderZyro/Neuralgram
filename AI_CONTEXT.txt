@@ -441,8 +441,8 @@ PREVIOUS RELEASE VERIFICATION — v1.0.0
 - Result: 50 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
   deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 
-LATEST RELEASE VERIFICATION
----------------------------
+PREVIOUS RELEASE VERIFICATION — v1.1.0
+----------------------------------------
 - Release: v1.1.0
 - PR #13: https://github.com/ThunderZyro/Neuralgram/pull/13
 - Merge commit: d653c9bcff22aaca623380c33d695f11f10c14f8
@@ -450,5 +450,16 @@ LATEST RELEASE VERIFICATION
 - Main CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53131586161
 - Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53131586140
 - Result: 58 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
+  deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
+
+LATEST RELEASE VERIFICATION
+---------------------------
+- Release: v1.2.0
+- PR #16: https://github.com/ThunderZyro/Neuralgram/pull/16
+- Merge commit: 951886b8e2b4e79f6979393da4750eebd56b0968
+- PR CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53136976491
+- Main CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53137046562
+- Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53137046685
+- Result: 70 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
   deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 END OF HANDOFF
