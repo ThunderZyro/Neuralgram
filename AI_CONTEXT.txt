@@ -6,8 +6,8 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Primary maintainer: ThunderZyro
-Current release: 1.1.1
-Package version: 1.1.1
+Current release: 1.2.0
+Package version: 1.2.0
 Hosting: GitHub Pages
 Production site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
@@ -25,6 +25,8 @@ and removed the duplicate Google Fonts request.
 
 The v1.1.1 update replaces the learning-module links in the top bar with compact About and Feedback links, adds a project context page, and adds a public GitHub-backed feedback discussion.
 
+The v1.2.0 update adds the Transformer & Attention Explorer: editable token input, fixed demonstration embeddings, sinusoidal positional encoding, single-head scaled dot-product self-attention, and a simplified residual transformer block.
+
 The v1.0.0 release replaces the single-linear-model Training page with a
 multi-layer, full-batch trainer for XOR classification, circle classification,
 and linear regression. It adds configurable hidden layers, backpropagation-based
@@ -38,14 +40,14 @@ Neuralgram is a compact, interactive visual lab for learning neural networks
 and language-model foundations.
 
 - Keep the interface minimal, beginner-friendly, and consistent across modules.
-- The application has SEVEN learning modules, in this order:
+- The application has EIGHT learning modules, in this order:
   1. Neuron
   2. Architecture
   3. Forward Pass
   4. Tokenizers
   5. Training
   6. Backpropagation
-  7. Reinforcement Learning
+  7. Reinforcement Learning\n  8. Transformers & Attention
 - Keep this module order consistent in the home page and documentation.
 - Avoid repeated module/version labels and unnecessary explanatory copy.
 - Optional teaching copy belongs behind the shared Extra explanations setting.
@@ -64,7 +66,7 @@ CURRENT IMPLEMENTATION
 
 1. Home
    - Route: /.
-   - Seven compact module cards, in this order: Neuron, Architecture,
+   - Eight compact module cards, in this order: Neuron, Architecture,
      Forward Pass, Tokenizers, Training, Backpropagation, Reinforcement Learning.
    - Extra module descriptions are hidden unless Extra explanations is enabled.
 
@@ -192,7 +194,7 @@ CURRENT IMPLEMENTATION
    - This is a compact tabular Q-learning demonstration, not a general-purpose
      reinforcement-learning framework.
 
-9. Global Nerd Mode
+10. Global Nerd Mode
    - Upper-right header toggle labelled Nerd Mode, with active ON/OFF state.
    - Disabled by default; persisted in the existing localStorage preferences.
    - Replaces beginner-facing page titles and selected labels with technical terminology.
@@ -213,12 +215,12 @@ CURRENT IMPLEMENTATION
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
-10. About and project context
+11. About and project context
    - Route: /about.
    - Concise project purpose, educational scope, and direct links to all seven modules.
    - Source repository link is available on the About page.
 
-11. Feedback and comments
+12. Feedback and comments
    - Route: /feedback.
    - Shared Utterances comment thread backed by public GitHub Issue #14 in ThunderZyro/Neuralgram.
    - Direct link to Issue #14 remains available if the embedded widget is blocked; the Utterances GitHub App must be authorized for the embedded widget.
@@ -227,7 +229,7 @@ CURRENT IMPLEMENTATION
    - Theme follows the site theme (light or dark).
    - Feedback is stored on GitHub, not in browser localStorage.
 
-12. Shared site preferences
+13. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -238,7 +240,7 @@ CURRENT IMPLEMENTATION
    - Default lesson view: Visual or Math.
    - Preferences are persisted in localStorage, including the Nerd Mode boolean.
 
-13. Accessibility and interaction polish
+14. Accessibility and interaction polish
    - A keyboard-visible Skip to content link targets the main content region on
      every route.
    - The active lesson navigation link exposes aria-current="page".
@@ -266,7 +268,7 @@ ROUTES
 - /learn/tokenizers — Tokenizers
 - /learn/training — Training
 - /learn/backpropagation — Backpropagation Explorer
-- /learn/reinforcement-learning — Reinforcement Learning Playground
+- /learn/reinforcement-learning — Reinforcement Learning Playground\n- /learn/transformer — Transformer & Attention Explorer
 - /about — Project context and About
 - /feedback — Public comments and improvements
 
@@ -305,7 +307,7 @@ Pages:
 - src/pages/TokenizersPage.jsx
 - src/pages/TrainingPage.jsx
 - src/pages/BackpropagationPage.jsx
-- src/pages/ReinforcementLearningPage.jsx
+- src/pages/ReinforcementLearningPage.jsx\n- src/pages/TransformerPage.jsx
 - src/pages/AboutPage.jsx
 - src/pages/FeedbackPage.jsx
 
@@ -315,7 +317,7 @@ Utilities:
 - src/utils/tokenizer.js
 - src/utils/networkTraining.js
 - src/utils/backpropagation.js
-- src/utils/reinforcementLearning.js
+- src/utils/reinforcementLearning.js\n- src/utils/transformer.js
 
 Tests:
 - tests/activation.test.js
@@ -324,20 +326,20 @@ Tests:
 - tests/tokenizer.test.js
 - tests/networkTraining.test.js
 - tests/backpropagation.test.js
-- tests/reinforcementLearning.test.js
+- tests/reinforcementLearning.test.js\n- tests/transformer.test.js
 
 NOT IMPLEMENTED / KNOWN LIMITATIONS
 -----------------------------------
 - Exact production BPE, WordPiece, or Unigram tokenization.
 - Network Training is limited to the built-in XOR, circle, and linear datasets with full-batch gradient descent; it is not a general-purpose ML framework.
 - The Backpropagation Explorer still evaluates one sample at a time and is separate from the dataset trainer.
-- Function approximation, continuous-state environments, and policy-gradient algorithms.
+- Function approximation, continuous-state environments, and policy-gradient algorithms.\n- Production transformer features including trained embeddings/weights, multi-head attention, causal masking, dropout, and model training.
 - Server-side parameter storage, saved user presets, accounts, or cloud sync.
 - A project license (none selected yet).
 
 ROADMAP
 -------
-1. v1.2 — Future milestone to be defined.
+1. v1.3 — Future milestone to be defined.
 
 DEVELOPMENT RULES
 -----------------
