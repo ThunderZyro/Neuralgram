@@ -180,6 +180,7 @@ export default function TrainingPage() {
   };
 
   const runSteps = (count) => {
+    setMessage("");
     let nextParameters = { ...parameters };
     const additions = [];
     let last = null;
@@ -291,6 +292,12 @@ export default function TrainingPage() {
                 <div><span>∂L/∂w</span><strong>{format(lastUpdate.gradientWeight, 5)}</strong></div>
                 <div><span>∂L/∂b</span><strong>{format(lastUpdate.gradientBias, 5)}</strong></div>
                 <div><span>Loss change</span><strong>{format(lastUpdate.lossBefore, 4)} → {format(lastUpdate.lossAfter, 4)}</strong></div>
+                <p
+                  className={"training-loss-direction " + (lastUpdate.lossAfter < lastUpdate.lossBefore ? "improved" : lastUpdate.lossAfter > lastUpdate.lossBefore ? "increased" : "")}
+                  role="status"
+                >
+                  {lastUpdate.lossAfter < lastUpdate.lossBefore ? "Loss decreased on this update." : lastUpdate.lossAfter > lastUpdate.lossBefore ? "Loss increased on this update. Try a smaller learning rate." : "Loss did not change on this update."}
+                </p>
               </div>
             ) : (
               <p className="training-empty-update">Take one step to inspect the gradients and parameter update.</p>
