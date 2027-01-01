@@ -278,10 +278,14 @@ CI:
 
 LATEST RELEASE VERIFICATION
 ---------------------------
-- Current implementation version: v0.9.0
-- v0.8.1 baseline release CI and Pages deployment succeeded before this milestone.
-- Verify the v0.9.0 pull-request CI and post-merge Pages deployment before
-  reporting this release as deployed. Record the PR, merge commit, test count,
-  and workflow run links here after the GitHub checks complete.
+- Release: v0.9.0
+- PR #8: https://github.com/ThunderZyro/Neuralgram/pull/8
+- Merge commit: bdaff4204a5a86f88ca51c82bc02c9a781123da2
+- Branch-head CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124445208
+- PR CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124451214
+- Main CI after merge: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548196
+- Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548110
+- Result: 53 tests passed, 0 failed; Vite production build succeeded; Pages
+  deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 
 END OF HANDOFF
