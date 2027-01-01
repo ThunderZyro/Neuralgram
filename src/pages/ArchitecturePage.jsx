@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Minus, Play, Plus, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import NetworkCanvas from "../components/NetworkCanvas.jsx";
+import NerdModePanel from "../components/NerdModePanel.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
 function CountControl({ label, value, min = 1, max = 50, onChange }) {
@@ -47,6 +48,7 @@ export default function ArchitecturePage() {
     0
   );
   const trainableParameters = connections + layers.slice(1).reduce((total, layer) => total + layer.count, 0);
+  const layerSizes = layers.map((layer) => layer.count);
   const incomingConnections = selectedLayerIndex > 0 ? layers[selectedLayerIndex - 1].count : 0;
   const outgoingConnections = selectedLayerIndex < layers.length - 1 ? layers[selectedLayerIndex + 1].count : 0;
 
@@ -145,6 +147,36 @@ export default function ArchitecturePage() {
           </div>
         </aside>
       </section>
+      {settings.nerdMode && (
+        <NerdModePanel
+          title="Layer-wise tensor topology and parameter cardinality"
+          description="The architecture is a composition of fully connected affine transformations interleaved with element-wise nonlinearities. Each layer is characterized by a source dimension, a target dimension, and an associated parameter block."
+        >
+          <div className="nerd-equation-grid">
+            <div className="nerd-equation-block">
+              <span>Layer-shape signature</span>
+              <code>n = [{layerSizes.join(", ")}]</code>
+              <p>The ordered tuple specifies the dimensionality of the input representation and every successive hidden or output representation.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Weight tensor dimensions</span>
+              <code>W⁽ˡ⁾ ∈ ℝⁿˡ⁺¹ × ⁿˡ</code>
+              <p>For each transition, the matrix has one row per destination neuron and one column per source neuron.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Trainable parameter cardinality</span>
+              <code>P = Σₗ₌₁ᴸ nₗ(nₗ₋₁ + 1)</code>
+              <p>Current parameter count: {trainableParameters.toLocaleString()} = {connections.toLocaleString()} connection coefficients + {trainableParameters - connections} bias terms.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Connectivity cardinality</span>
+              <code>|E| = Σₗ₌₁ᴸ nₗ₋₁nₗ</code>
+              <p>The dense inter-layer connectivity induces {connections.toLocaleString()} directed weighted edges across {layers.length - 1} layer transitions.</p>
+            </div>
+          </div>
+          <p className="nerd-panel-footnote">The network's trainable state is the direct product of all layer-specific weight spaces and bias vectors. The input layer contributes no trainable bias vector.</p>
+        </NerdModePanel>
+      )}
     </main>
   );
 }
