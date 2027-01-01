@@ -296,11 +296,13 @@ CI:
 
 LATEST RELEASE VERIFICATION
 ---------------------------
-- v0.9.0: merged and deployed; 53 tests passed, production build succeeded.
-- PR #8: https://github.com/ThunderZyro/Neuralgram/pull/8
-- v0.9.0 Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548110
-- v0.9.1 Nerd Mode implementation is on feature/v0.9.1-nerd-mode.
-- Verify the current PR CI and post-merge Pages deployment before marking v0.9.1
-  as released. Record its PR, merge commit, test count, and workflow links here.
+- Release: v0.9.1
+- PR #9: https://github.com/ThunderZyro/Neuralgram/pull/9
+- Merge commit: 98e15c9d3f06a43d7f0e3c0d65df0787f738bc20
+- PR CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53125569629
+- Main CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624334
+- Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624353
+- Result: 53 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
+  deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 
 END OF HANDOFF
