@@ -9,7 +9,6 @@ import {
   NETWORK_DATASET_OPTIONS,
   NETWORK_DEFAULT_HIDDEN_SIZES,
   trainNetworkStep,
-  forwardNetwork,
 } from "../utils/networkTraining.js";
 import "../network-training.css";
 
@@ -139,7 +138,7 @@ export default function TrainingPage() {
   const [activation, setActivation] = useState("tanh");
   const [learningRate, setLearningRate] = useState(0.08);
   const [parameters, setParameters] = useState(() => createNetworkParameters([2, 6, 4, 1], 42));
-  const [history, setHistory] = useState([{ epoch: 0, loss: 0.7 }]);
+  const [history, setHistory] = useState(() => [{ epoch: 0, loss: calculateNetworkMetrics(getNetworkDataset("xor"), createNetworkParameters([2, 6, 4, 1], 42), "tanh").loss }]);
   const [lastUpdate, setLastUpdate] = useState(null);
   const [message, setMessage] = useState("");
 

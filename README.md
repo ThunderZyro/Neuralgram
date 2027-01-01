@@ -4,7 +4,7 @@
 
 Neuralgram lets you inspect a neuron, design a network, follow forward calculations, experiment with tokenization, train a simple model, and trace gradients through a multi-layer network. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
 
-- **Current release:** 0.9.1
+- **Current release:** 1.0.0
 - **Live site:** https://thunderzyro.github.io/Neuralgram/
 - **Repository:** https://github.com/ThunderZyro/Neuralgram
 - **Stack:** React 18, Vite 6, React Router 6
@@ -52,14 +52,13 @@ The custom subword mode is an educational greedy longest-match demonstration. It
 
 ### 5. Training
 
-- Fit a single linear model, ŷ = wx + b, to an editable dataset of 2–12 points.
-- Compare Mean Squared Error (MSE) and Mean Absolute Error (MAE).
-- Inspect predictions, residuals, loss history, analytical gradients, and parameter updates.
-- Apply one gradient-descent step or train for 10 / 50 steps.
-- Change the learning rate, starting weight and bias, and dataset; use linear and noisy presets or create custom data.
-- See whether the latest update lowered or increased the selected loss.
-
-This is a **single linear-model training lab**. Multi-layer dataset training is planned for v1.0; the separate Backpropagation Explorer teaches the gradient calculations.
+- Train a dense multi-layer network on XOR, circle-classification, or linear-regression data.
+- Configure 0–3 hidden layers with 1–16 neurons each.
+- Choose ReLU, sigmoid, or tanh hidden activations.
+- Inspect predictions, loss, accuracy or mean absolute error, and loss history.
+- Run one epoch, 10 epochs, or 100 epochs using full-batch gradient descent.
+- The output layer uses sigmoid for classification and a linear output for regression.
+- All weight and bias gradients are calculated by reverse-mode backpropagation and tested against finite differences.
 
 ### 6. Backpropagation Explorer
 
@@ -92,9 +91,9 @@ Use the upper-right **Nerd Mode** toggle to reveal an advanced technical appendi
 
 ## Limitations and scope
 
-- The subword tokenizer uses greedy longest-match. It is a teaching model, not production BPE, WordPiece, or Unigram.
-- The Training module optimizes only a single linear model. The Backpropagation Explorer calculates gradients for one sample, but does not yet train on a dataset.
-- The Forward Pass simulator supports ReLU, sigmoid, and tanh uniformly across non-input layers.
+- The subword tokenizer is an educational greedy longest-match demonstration, not production BPE, WordPiece, or Unigram.
+- Network Training uses small, fixed educational datasets and full-batch gradient descent; it is not a general-purpose ML framework.
+- The Backpropagation Explorer remains a separate step-by-step lesson for one sample.
 - There are no user accounts, cloud synchronization, or server-side saved presets.
 - No project license has been selected yet.
 
@@ -118,7 +117,7 @@ Use the upper-right **Nerd Mode** toggle to reveal an advanced technical appendi
     npm run build
     npm run preview
 
-The test suite uses Node.js's built-in test runner. The v0.9.1 release passed **53 tests** with zero failures, and the Vite production build and GitHub Pages deployment succeeded. [View PR #9](https://github.com/ThunderZyro/Neuralgram/pull/9), [main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624334), or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624353).
+The test suite uses Node.js's built-in test runner. The v1.0 release verification is recorded in GitHub Actions after the release merge.
 
 ## Project structure
 
@@ -158,7 +157,7 @@ The test suite uses Node.js's built-in test runner. The v0.9.1 release passed **
         │   └── SettingsPanel.jsx
         ├── context/
         │   └── ThemeContext.jsx
-        ├── pages/
+        ├── network-training.css\n        ├── pages/
         │   ├── ArchitecturePage.jsx
         │   ├── BackpropagationPage.jsx
         │   ├── ForwardPassPage.jsx
@@ -177,8 +176,7 @@ The test suite uses Node.js's built-in test runner. The v0.9.1 release passed **
 
 ## Roadmap
 
-1. **v1.0 — Multi-layer training playground:** train a small network on simple datasets using backpropagation.
-2. **v1.1 — Reinforcement learning:** introduce the agent/environment loop and a small interactive agent playground.
+1. **v1.1 — Reinforcement learning:** introduce the agent/environment loop and a small interactive agent playground.
 
 ## Deployment
 

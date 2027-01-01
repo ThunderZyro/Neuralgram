@@ -263,7 +263,7 @@ export function calculateNetworkGradients(dataset, parameters, activation = "tan
 
       if (layerIndex > 0) {
         const nextWeights = parameters.weights[layerIndex];
-        const previousDeltas = parameters.weights[layerIndex - 1].map((_, neuronIndex) => {
+        const previousDeltas = forward.activations[layerIndex].map((_, neuronIndex) => {
           const gradient = currentDeltas.reduce(
             (sum, delta, nextNeuronIndex) => sum + delta * nextWeights[nextNeuronIndex][neuronIndex],
             0
