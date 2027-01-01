@@ -121,7 +121,7 @@ export default function ForwardPassPage() {
     <main className="main-content workspace-page">
       <div className="page-heading">
         <div>
-          <h1>Forward <span>Pass.</span></h1>
+          <h1 className="selectable-text">{settings.nerdMode ? <>Layerwise <span>Propagation.</span></> : <>Forward <span>Pass.</span></>}</h1>
           {settings.showExplanations && <p>Follow each weighted input through its sum, bias, and activation.</p>}
         </div>
         <span className="forward-shape-chip"><Network size={13} /> {networkShape}</span>
@@ -183,7 +183,7 @@ export default function ForwardPassPage() {
       <section className="forward-layout">
         <div className="canvas-card forward-canvas-card">
           <div className="card-heading forward-canvas-heading">
-            <h2>Network</h2>
+            <h2>{settings.nerdMode ? "Computational Graph" : "Network"}</h2>
             <span className="forward-status" aria-live="polite">{complete ? "Complete" : isPlaying ? "Playing" : "Paused"}</span>
           </div>
           <ForwardPassCanvas
