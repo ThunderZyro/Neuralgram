@@ -14,22 +14,24 @@ export default function NeuronDiagram({
   onSelectNeuron,
   showLabels = true,
   animationIntensity = "full",
+  animationSpeed = "normal",
 }) {
   const positions = inputYPositions[neuronCount] ?? inputYPositions[2];
   const animated = animationIntensity !== "reduced";
-  const signalDuration = animationIntensity === "full" ? 2.2 : 3.8;
+  const speed = animationSpeed === "fast" ? 0.65 : animationSpeed === "slow" ? 1.55 : 1;
+  const signalDuration = (animationIntensity === "full" ? 2.2 : 3.8) * speed;
 
   return (
     <div className="diagram-wrap">
       <div className="diagram-legend">
-        <span><i className="legend-dot input-dot" /> Input neurons</span>
-        <span><i className="legend-dot output-dot" /> Output neuron</span>
+        <span><i className="legend-dot input-dot" /> Inputs</span>
+        <span><i className="legend-dot output-dot" /> Output</span>
         <span><i className="legend-line" /> Connections</span>
       </div>
 
       <svg className="neuron-diagram" viewBox="0 0 640 360" role="group" aria-label="Interactive neural network diagram">
         <title>Interactive neural network diagram</title>
-        <desc>Select an input or output neuron to read about its role. Use the lesson controls to change the number of input neurons.</desc>
+        <desc>Select an input or output neuron to inspect its role.</desc>
         <defs>
           <radialGradient id="inputGlow">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity=".23" />
@@ -50,7 +52,6 @@ export default function NeuronDiagram({
             <line key={index} x1={40 + index * 56} y1="15" x2={40 + index * 56} y2="345" stroke="var(--grid-line)" strokeDasharray="2 9" />
           ))}
         </g>
-
         <circle cx="104" cy="170" r="105" fill="url(#inputGlow)" />
         <circle cx="516" cy="170" r="105" fill="url(#outputGlow)" />
 
@@ -65,7 +66,7 @@ export default function NeuronDiagram({
                 strokeWidth={isSelected ? 3.5 : 2.4}
                 initial={false}
                 animate={animated ? { opacity: [0.45, 0.9, 0.45] } : { opacity: 0.72 }}
-                transition={{ duration: 3, repeat: animated ? Infinity : 0, delay: index * 0.2 }}
+                transition={{ duration: 3 * speed, repeat: animated ? Infinity : 0, delay: index * 0.2 }}
               />
               {animated && (
                 <motion.circle
@@ -73,20 +74,10 @@ export default function NeuronDiagram({
                   fill="var(--accent)"
                   filter="url(#softGlow)"
                   animate={{ cx: [132, 474], cy: [y, 170], opacity: [0, 1, 1, 0] }}
-                  transition={{
-                    duration: signalDuration,
-                    repeat: Infinity,
-                    ease: "linear",
-                    delay: index * 0.42,
-                    repeatDelay: 0.1,
-                  }}
+                  transition={{ duration: signalDuration, repeat: Infinity, ease: "linear", delay: index * 0.42, repeatDelay: 0.1 }}
                 />
               )}
-              {showLabels && (
-                <text x="284" y={Math.max(24, Math.min(330, (y + 170) / 2 - 8))} className="connection-label">
-                  w{index + 1}
-                </text>
-              )}
+              {showLabels && <text x="284" y={Math.max(24, Math.min(330, (y + 170) / 2 - 8))} className="connection-label">w{index + 1}</text>}
               <g
                 className="neuron-node"
                 role="button"
@@ -104,7 +95,7 @@ export default function NeuronDiagram({
                 <circle cx="104" cy={y} r={isSelected ? 35 : 30} fill="var(--node-input)" stroke={isSelected ? "var(--accent)" : "var(--node-outline)"} strokeWidth={isSelected ? 3 : 2} />
                 <circle cx="104" cy={y} r="21" fill="none" stroke="var(--accent)" strokeOpacity=".2" />
                 <circle cx="104" cy={y} r="5" fill="var(--accent)" />
-                {showLabels && <text x="104" y={y + 46} className="node-label" textAnchor="middle">Neuron {index + 1}</text>}
+                {showLabels && <text x="104" y={y + 46} className="node-label" textAnchor="middle">N{index + 1}</text>}
               </g>
             </g>
           );
@@ -132,7 +123,7 @@ export default function NeuronDiagram({
             strokeWidth="2"
             strokeLinecap="round"
             animate={animated ? { rotate: [0, 90, 180, 270, 360] } : { rotate: 0 }}
-            transition={{ duration: 18, repeat: animated ? Infinity : 0, ease: "linear" }}
+            transition={{ duration: 18 * speed, repeat: animated ? Infinity : 0, ease: "linear" }}
             style={{ transformOrigin: "516px 170px" }}
           />
           {showLabels && <text x="516" y="238" className="node-label output-label" textAnchor="middle">Output</text>}
@@ -140,16 +131,11 @@ export default function NeuronDiagram({
 
         {showLabels && (
           <>
-            <text x="104" y="349" className="layer-label" textAnchor="middle">INPUT LAYER</text>
-            <text x="516" y="349" className="layer-label output-layer-label" textAnchor="middle">OUTPUT LAYER</text>
+            <text x="104" y="349" className="layer-label" textAnchor="middle">INPUT</text>
+            <text x="516" y="349" className="layer-label output-layer-label" textAnchor="middle">OUTPUT</text>
           </>
         )}
       </svg>
-
-      <div className="diagram-footnote">
-        <span className="pulse-indicator" />
-        <span>{animated ? "Signals are travelling through the connections" : "Animations are reduced in your settings"}</span>
-      </div>
     </div>
   );
 }

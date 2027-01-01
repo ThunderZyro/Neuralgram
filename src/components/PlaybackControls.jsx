@@ -9,15 +9,16 @@ export default function PlaybackControls({
   onNext,
   onTogglePlay,
   onReset,
+  showExplanations = false,
 }) {
   const progress = totalSteps ? (completedSteps / totalSteps) * 100 : 0;
   const complete = completedSteps === totalSteps;
 
   return (
-    <section className="playback-card" aria-label="Simulation playback controls">
+    <section className="playback-card" aria-label="Simulation playback">
       <div className="playback-topline">
-        <span className="panel-label">SIMULATION CONTROLS</span>
-        <span className="playback-step">STEP {Math.max(0, stepIndex + 1)} / {totalSteps}</span>
+        <span className="playback-step">{Math.max(0, stepIndex + 1)} / {totalSteps}</span>
+        <span className="playback-step">{completedSteps} calculated</span>
       </div>
       <div className="playback-progress" role="progressbar" aria-label="Forward pass progress" aria-valuemin="0" aria-valuemax={totalSteps} aria-valuenow={completedSteps}>
         <span style={{ width: progress + "%" }} />
@@ -31,9 +32,7 @@ export default function PlaybackControls({
         <button type="button" className="transport-button" onClick={onNext} disabled={stepIndex >= totalSteps - 1 || isPlaying} aria-label="Next step" title="Next step"><StepForward size={17} /></button>
         <button type="button" className="transport-button transport-reset" onClick={onReset} disabled={stepIndex < 0 && !isPlaying} aria-label="Reset simulation" title="Reset simulation"><RotateCcw size={16} /></button>
       </div>
-      <div className="playback-caption">
-        {complete ? "Forward pass finished" : isPlaying ? "Signals are moving through the network" : "Step through the network or play automatically"}
-      </div>
+      {showExplanations && <div className="playback-caption">Step through manually or play automatically.</div>}
     </section>
   );
 }

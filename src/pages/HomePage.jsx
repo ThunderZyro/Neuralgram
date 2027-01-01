@@ -1,51 +1,60 @@
+import { useMemo } from "react";
 import { ArrowUpRight, Binary, BrainCircuit, Layers3, Play } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useThemeSettings } from "../context/ThemeContext.jsx";
 
-function ModuleCard({ number, title, description, icon: Icon, to, status }) {
-  return (
-    <Link className="module-card" to={to}>
-      <div className="module-card-top">
-        <span className="module-number">{number}</span>
-        <span className="module-status">{status}</span>
-      </div>
-      <div className="module-card-icon"><Icon size={23} strokeWidth={1.7} /></div>
-      <div className="module-card-bottom">
-        <div><h2>{title}</h2><p>{description}</p></div>
-        <ArrowUpRight size={19} />
-      </div>
-    </Link>
-  );
-}
+const modules = [
+  { number: "01", title: "Neuron", description: "Inspect a single neuron.", icon: BrainCircuit, to: "/learn/neuron" },
+  { number: "02", title: "Architecture", description: "Build a connected network.", icon: Layers3, to: "/learn/architecture" },
+  { number: "03", title: "Forward Pass", description: "Follow values through layers.", icon: Play, to: "/learn/forward-pass" },
+  { number: "04", title: "Tokenizers", description: "Turn text into tokens and IDs.", icon: Binary, to: "/learn/tokenizers" },
+];
 
 export default function HomePage() {
+  const { settings } = useThemeSettings();
+  const visibleModules = useMemo(
+    () => modules.map((module) => ({ ...module, description: settings.showExplanations ? module.description : "" })),
+    [settings.showExplanations]
+  );
+
   return (
     <main className="main-content home-page">
-      <section className="home-hero">
-        <div className="eyebrow"><span className="eyebrow-line" /> INTERACTIVE LEARNING LAB</div>
-        <h1>Understand neural networks<span>.</span></h1>
-        <p>Explore the parts. Change the structure. See what happens.</p>
-        <div className="hero-mini-visual" aria-hidden="true">
-          <span /><span /><span /><span /><span /><i /><i /><i /><b />
-        </div>
+      <section className="home-hero home-hero-minimal">
+        <div className="eyebrow"><span className="eyebrow-line" /> NEURALGRAM</div>
+        <h1>Learn how models <span>work.</span></h1>
+        {settings.showExplanations && <p>Explore neural networks and the language-model tools built around them.</p>}
       </section>
 
       <section className="module-section">
         <div className="section-heading">
-          <div><span className="section-kicker">LEARNING MODULES</span><h2>Choose where to start</h2></div>
+          <h2>Explore</h2>
           <span className="module-count">04 MODULES</span>
         </div>
         <div className="module-grid">
-          <ModuleCard number="01" title="Neuron Explorer" description="Inspect neurons, inputs and signals." icon={BrainCircuit} to="/learn/neuron" status="AVAILABLE" />
-          <ModuleCard number="02" title="Network Architecture" description="Build a network with connected layers." icon={Layers3} to="/learn/architecture" status="V0.3" />
-          <ModuleCard number="03" title="Forward Pass" description="Watch values travel through a network." icon={Play} to="/learn/forward-pass" status="V0.5.1" />
-          <ModuleCard number="04" title="Tokenizers" description="Split text into tokens and token IDs." icon={Binary} to="/learn/tokenizers" status="NEW IN 0.6" />
+          {visibleModules.map((module) => {
+            const Icon = module.icon;
+            return (
+              <Link className="module-card module-card-minimal" to={module.to} key={module.number}>
+                <div className="module-card-top">
+                  <span className="module-number">{module.number}</span>
+                  <ArrowUpRight size={17} />
+                </div>
+                <div className="module-card-bottom">
+                  <div>
+                    <span className="module-card-icon"><Icon size={20} strokeWidth={1.7} /></span>
+                    <h2>{module.title}</h2>
+                    {settings.showExplanations && <p>{module.description}</p>}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      <footer className="footer">
+      <footer className="footer footer-minimal">
         <Link className="footer-brand" to="/"><BrainCircuit size={15} /> NEURALGRAM</Link>
-        <span>Explore one connection at a time.</span>
-        <a href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer">Open source <ArrowUpRight size={13} /></a>
+        <a href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer">Source <ArrowUpRight size={13} /></a>
       </footer>
     </main>
   );

@@ -5,8 +5,11 @@ const STORAGE_KEY = "neuralgram-preferences";
 const defaults = {
   theme: "neural-dark",
   fontSize: 100,
+  layoutDensity: "compact",
   animationIntensity: "standard",
+  animationSpeed: "normal",
   showDiagramLabels: true,
+  showExplanations: false,
   defaultExplanation: "visual",
 };
 
@@ -21,8 +24,11 @@ function readPreferences() {
       ...saved,
       theme: THEMES.some((theme) => theme.id === saved.theme) ? saved.theme : defaults.theme,
       fontSize: Math.min(120, Math.max(90, Number(saved.fontSize) || defaults.fontSize)),
+      layoutDensity: ["compact", "comfortable"].includes(saved.layoutDensity) ? saved.layoutDensity : defaults.layoutDensity,
       animationIntensity: ["reduced", "standard", "full"].includes(saved.animationIntensity) ? saved.animationIntensity : defaults.animationIntensity,
+      animationSpeed: ["slow", "normal", "fast"].includes(saved.animationSpeed) ? saved.animationSpeed : defaults.animationSpeed,
       showDiagramLabels: typeof saved.showDiagramLabels === "boolean" ? saved.showDiagramLabels : defaults.showDiagramLabels,
+      showExplanations: typeof saved.showExplanations === "boolean" ? saved.showExplanations : defaults.showExplanations,
       defaultExplanation: ["visual", "math"].includes(saved.defaultExplanation) ? saved.defaultExplanation : defaults.defaultExplanation,
     };
   } catch {
@@ -36,6 +42,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.animation = settings.animationIntensity;
+    document.documentElement.dataset.density = settings.layoutDensity;
     document.documentElement.style.setProperty("--root-font-size", (settings.fontSize * 0.16) + "px");
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
