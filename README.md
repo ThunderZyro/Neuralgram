@@ -144,11 +144,13 @@ The test suite uses Node.js's built-in test runner. The v0.9.0 baseline passed *
         ├── styles.css
         ├── polish.css
         ├── backprop.css
+        ├── nerd-mode.css
         ├── components/
         │   ├── ActivationLab.jsx
         │   ├── CalculationPanel.jsx
         │   ├── ForwardPassCanvas.jsx
         │   ├── Header.jsx
+        │   ├── NerdModePanel.jsx
         │   ├── NetworkCanvas.jsx
         │   ├── NeuronDiagram.jsx
         │   ├── ParameterEditor.jsx
