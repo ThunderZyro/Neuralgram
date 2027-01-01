@@ -6,12 +6,12 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Owner / primary user: ThunderZyro
-Current version: 0.6.1 (minimal UI and customization preview)
+Current version: 0.6.1
 Hosting: GitHub Pages
 Site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
-Current preview branch: ui/minimal-customizable-pages
-The preview is not deployed until merged to main and Pages deployment succeeds.
+Production branch: main
+Completed changes are merged to main and deployed through GitHub Pages when deployment is supported.
 
 PURPOSE
 -------
@@ -143,7 +143,7 @@ DEVELOPMENT RULES
 - Use selected-neuron editing rather than rendering huge weight matrices.
 - Batch large SVG edge drawings.
 - Clearly distinguish the teaching tokenizer from production tokenizer algorithms.
-- The owner expects preview branches and CI verification before merge.
+- The owner expects completed changes to be merged into main and deployed when supported; use preview branches only while implementing, validating, or resolving a blocker.
 - Update this file when the implementation status changes.
 - Report accurately whether work is committed, tested, merged, or deployed.
 
