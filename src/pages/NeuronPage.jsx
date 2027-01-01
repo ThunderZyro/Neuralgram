@@ -98,15 +98,15 @@ export default function NeuronPage() {
                     : "This input carries a value into the neuron. Its weight controls the strength and sign of its contribution."}</p>
                 : <div className="neuron-math">
                     {isOutput
-                      ? <><BlockMath math="z = \sum_{i=1}^{n} x_i w_i + b" /><BlockMath math="y = f(z)" /></>
-                      : <BlockMath math={"x_{" + neuronNumber + "} \cdot w_{" + neuronNumber + "}"} />}
+                      ? <><BlockMath math="z = \\sum_{i=1}^{n} x_i w_i + b" /><BlockMath math="y = f(z)" /></>
+                      : <BlockMath math={"x_{" + neuronNumber + "} \\cdot w_{" + neuronNumber + "}"} />}
                   </div>
             )}
             {!settings.showExplanations && mode === "math" && (
               <div className="neuron-math">
                 {isOutput
-                  ? <><BlockMath math="z = \sum_{i=1}^{n} x_i w_i + b" /><BlockMath math="y = f(z)" /></>
-                  : <BlockMath math={"x_{" + neuronNumber + "} \cdot w_{" + neuronNumber + "}"} />}
+                  ? <><BlockMath math="z = \\sum_{i=1}^{n} x_i w_i + b" /><BlockMath math="y = f(z)" /></>
+                  : <BlockMath math={"x_{" + neuronNumber + "} \\cdot w_{" + neuronNumber + "}"} />}
               </div>
             )}
             {!isOutput && (
