@@ -230,6 +230,16 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inpu
     layerValues.push(nextValues);
   }
 
+  const totalNeurons = layerDefinitions.reduce((total, layer) => total + layer.count, 0);
+  const connectionCount = layerDefinitions.slice(0, -1).reduce(
+    (total, layer, index) => total + layer.count * layerDefinitions[index + 1].count,
+    0
+  );
+  // Every connection has a weight and every non-input neuron has one bias.
+  const trainableParameterCount = connectionCount + layerDefinitions
+    .slice(1)
+    .reduce((total, layer) => total + layer.count, 0);
+
   return {
     architecture,
     activation: selectedActivation,
@@ -238,11 +248,9 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inpu
     inputValues,
     steps,
     outputs: layerValues[layerValues.length - 1],
-    totalNeurons: layerDefinitions.reduce((total, layer) => total + layer.count, 0),
-    connectionCount: layerDefinitions.slice(0, -1).reduce(
-      (total, layer, index) => total + layer.count * layerDefinitions[index + 1].count,
-      0
-    ),
+    totalNeurons,
+    connectionCount,
+    trainableParameterCount,
   };
 }
 
