@@ -9,6 +9,7 @@ const modules = [
   { number: "05", title: "Training", detail: "Train a network on small datasets.", to: "/learn/training" },
   { number: "06", title: "Backpropagation", detail: "Trace gradients through a network.", to: "/learn/backpropagation" },
   { number: "07", title: "Reinforcement Learning", detail: "Train an agent through rewards.", to: "/learn/reinforcement-learning" },
+  { number: "08", title: "Transformers & Attention", detail: "Explore embeddings and self-attention.", to: "/learn/transformer" },
 ];
 
 export default function AboutPage() {
@@ -38,7 +39,7 @@ export default function AboutPage() {
       <section className="info-section">
         <div className="section-heading">
           <h2>Inside the lab</h2>
-          <span className="module-count">07 MODULES</span>
+          <span className="module-count">08 MODULES</span>
         </div>
         <div className="about-module-grid">
           {modules.map((module) => (
