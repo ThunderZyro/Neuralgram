@@ -8,6 +8,7 @@ import ArchitecturePage from "./pages/ArchitecturePage.jsx";
 import ForwardPassPage from "./pages/ForwardPassPage.jsx";
 import TokenizersPage from "./pages/TokenizersPage.jsx";
 import TrainingPage from "./pages/TrainingPage.jsx";
+import BackpropagationPage from "./pages/BackpropagationPage.jsx";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/learn/forward-pass" element={<ForwardPassPage />} />
         <Route path="/learn/tokenizers" element={<TokenizersPage />} />
         <Route path="/learn/training" element={<TrainingPage />} />
+        <Route path="/learn/backpropagation" element={<BackpropagationPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
       <SettingsPanel />
