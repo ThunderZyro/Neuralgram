@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Test forward propagation calculations
+      - name: Run neural-network calculation tests
         run: npm test
 
       - name: Production build
