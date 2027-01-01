@@ -12,7 +12,7 @@ function TokenChip({ piece, index }) {
   return (
     <div className={"token-chip " + piece.kind} title={piece.original ? "Original text: " + piece.original : piece.kind}>
       <span className="token-chip-index">{index + 1}</span>
-      <strong>{piece.token === " " ? "␠" : piece.token === "\n" ? "↵" : piece.token}</strong>
+      <strong>{piece.token.replaceAll(" ", "·").replaceAll("\n", "↵").replaceAll("\t", "⇥")}</strong>
       <span className="token-chip-id">ID {piece.id}</span>
     </div>
   );
@@ -188,7 +188,7 @@ export default function TokenizersPage() {
             <code>{result.tokens.map((piece) => piece.id).join(", ") || "—"}</code>
             <button type="button" className="copy-ids-button" onClick={copyIds} disabled={result.tokens.length === 0}><Copy size={13} /> Copy IDs</button>
           </div>
-          {result.decodedText !== text && (
+          {result.tokens.some((piece) => piece.kind === "unknown") && (
             <p className="tokenizer-warning">Unknown-token replacement changes the visible token sequence. The original unmatched text is retained in this teaching demo's decode preview.</p>
           )}
         </section>

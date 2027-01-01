@@ -25,8 +25,7 @@ function normalizeVocabulary(input) {
   const entries = Array.isArray(input)
     ? input
     : String(input ?? "").split(/\r?\n/);
-  return unique(entries.filter((entry) => typeof entry === "string" && entry.length > 0))
-    .sort((a, b) => b.length - a.length);
+  return unique(entries.filter((entry) => typeof entry === "string" && entry.length > 0));
 }
 
 function splitWords(text) {
@@ -85,7 +84,8 @@ export function tokenizeText(text, options = {}) {
   if (mode === "character") {
     pieces = Array.from(source).map((token) => ({ token, kind: "character" }));
   } else if (mode === "subword") {
-    pieces = splitSubwords(source, vocabulary, options.unknownFallback, unknownToken);
+    const matchingVocabulary = [...vocabulary].sort((a, b) => b.length - a.length);
+    pieces = splitSubwords(source, matchingVocabulary, options.unknownFallback, unknownToken);
   } else {
     pieces = splitWords(source).map((token) => ({ token, kind: "word" }));
   }

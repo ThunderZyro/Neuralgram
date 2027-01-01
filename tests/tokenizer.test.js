@@ -31,6 +31,19 @@ test("custom subword mode uses longest vocabulary matches", () => {
   assert.equal(result.decodedText, DEFAULT_TOKENIZER_TEXT);
 });
 
+
+test("subword matching prefers the longest token but preserves vocabulary ID order", () => {
+  const result = tokenizeText("neural", {
+    mode: "subword",
+    vocabulary: ["ne", "neural"],
+    startId: 20,
+  });
+
+  assert.equal(result.tokens.length, 1);
+  assert.equal(result.tokens[0].token, "neural");
+  assert.equal(result.tokens[0].id, 21);
+});
+
 test("custom vocabulary fallback can emit a configurable unknown token", () => {
   const result = tokenizeText("hello?", {
     mode: "subword",
