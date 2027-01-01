@@ -48,7 +48,7 @@ CURRENT IMPLEMENTATION
    - Route: /learn/forward-pass.
    - Calculates one neuron at a time from input to output.
    - Incoming weighted contributions animate to the active neuron.
-   - Running totals, bias, pre-activation, and ReLU output are visible in the calculation panel.
+   - Running totals, bias, pre-activation, and the selected activation output are visible in the calculation panel.
    - Input values, weights, and biases are editable.
    - The parameter editor selects a target layer and neuron to avoid rendering an enormous weight matrix.
    - Randomize and reset parameter actions.
@@ -113,12 +113,14 @@ IMPORTANT FILES
 - src/components/NetworkCanvas.jsx
 - src/components/ForwardPassCanvas.jsx
 - src/components/CalculationPanel.jsx
+- src/components/ActivationLab.jsx
 - src/components/ParameterEditor.jsx
 - src/components/PlaybackControls.jsx
 - src/utils/forwardPass.js
 - src/utils/tokenizer.js
 - src/styles.css
 - tests/forwardPass.test.js
+- tests/activation.test.js
 - tests/tokenizer.test.js
 - README.md
 
