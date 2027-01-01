@@ -4,6 +4,14 @@
 
 Explore neurons, build networks, follow calculations, and experiment with text tokenization.
 
+## v0.8.1 — Five-module refinement
+
+- Added an interactive single-neuron calculator with editable inputs, weights, bias, and activation functions.
+- Architecture and Forward Pass now report trainable parameter counts and keep large diagrams navigable.
+- Tokenizers preserve complete Unicode grapheme clusters, show decoded text, and report clipboard status.
+- Training now makes each loss update's direction explicit and clears stale warnings when a new run starts.
+
+
 ## v0.8.0 — Loss functions and gradient descent
 
 ### Training lab
@@ -39,17 +47,17 @@ Explore neurons, build networks, follow calculations, and experiment with text t
 
 ## Learning modules
 
-1. **Neuron** — select inputs and inspect a single neuron.
-2. **Architecture** — set every layer's size independently, up to 50 neurons per layer.
-3. **Forward Pass** — watch weighted contributions accumulate and edit inputs, weights, and biases.
-4. **Tokenizers** — compare word, character, and custom subword tokenization.
+1. **Neuron** — select inputs and calculate a neuron's weighted sum, bias, activation, and output.
+2. **Architecture** — set every layer's size independently, inspect connection counts, and review trainable parameters.
+3. **Forward Pass** — watch weighted contributions accumulate, inspect activation functions, and edit inputs, weights, and biases.
+4. **Tokenizers** — compare word, Unicode grapheme, and custom greedy subword tokenization; inspect IDs and decoded text.
 5. **Training** — compare loss functions and optimize a simple model with gradient descent.
 
 ## Site-wide preferences
 
 Open **Settings** to customize the theme, spacing, font size, animation intensity and speed, diagram labels, extra explanations, and the default Visual / Math view.
 
-The custom subword tokenizer is an educational greedy longest-match demo, not an exact BPE, WordPiece, or Unigram implementation. The Forward Pass simulator supports ReLU, sigmoid, and tanh activation functions. The selected function is applied uniformly to all hidden and output layers; ReLU is the default.
+The custom subword tokenizer is an educational greedy longest-match demo, not an exact BPE, WordPiece, or Unigram implementation. Character mode uses Unicode grapheme clusters, so joined emoji and combining marks stay together. The Forward Pass simulator supports ReLU, sigmoid, and tanh activation functions. The selected function is applied uniformly to all hidden and output layers; ReLU is the default.
 
 ## Live site
 
@@ -88,6 +96,7 @@ Requires Node.js and npm.
         ├── App.jsx
         ├── main.jsx
         ├── styles.css
+        ├── polish.css
         ├── components/
         │   ├── CalculationPanel.jsx
         │   ├── ForwardPassCanvas.jsx
@@ -110,6 +119,7 @@ Requires Node.js and npm.
         │   └── themes.js
         └── utils/
             ├── forwardPass.js
+            ├── neuron.js
             ├── tokenizer.js
             └── training.js
 
