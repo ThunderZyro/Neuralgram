@@ -6,8 +6,8 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Primary maintainer: ThunderZyro
-Current release: 0.9.3
-Package version: 0.9.3
+Current release: 1.0.0
+Package version: 1.0.0
 Hosting: GitHub Pages
 Production site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
@@ -19,9 +19,16 @@ implementation turns Nerd Mode into a full presentation switch with technical
 vocabulary, live analysis-first layout, typography changes, and selective text
 selection.
 
-The v0.9.3 patch adds keyboard skip navigation, semantic current-page
-navigation state, consistent focus visibility for text areas, Reduced-motion-aware
-settings transitions, and removes the duplicate Google Fonts request.
+The v0.9.3 patch added keyboard skip navigation, semantic current-page navigation,
+visible focus treatment for text areas, Reduced-motion-aware settings transitions,
+and removed the duplicate Google Fonts request.
+
+The v1.0.0 release replaces the single-linear-model Training page with a
+multi-layer, full-batch trainer for XOR classification, circle classification,
+and linear regression. It adds configurable hidden layers, backpropagation-based
+gradients, prediction and loss visualizations, and finite-difference tests.
+The existing modules, global Nerd Mode, accessibility features, and settings
+remain part of the current application.
 
 PURPOSE AND PRODUCT RULES
 -------------------------
@@ -120,19 +127,23 @@ CURRENT IMPLEMENTATION
    - Custom subword mode is a teaching demo, not exact BPE, WordPiece, or
      Unigram tokenization.
 
-6. Training
+6. Network Training
    - Route: /learn/training.
-   - Fits a single linear model y_hat = w*x + b to an editable set of 2–12 points.
-   - Supports Mean Squared Error (MSE) and Mean Absolute Error (MAE).
-   - Computes full-batch analytical gradients for weight and bias.
-   - Step, Train 10, and Train 50 actions apply gradient-descent updates.
-   - Shows target points, predicted line, residuals, current losses, loss history,
-     gradients, and parameter changes from the previous update.
-   - Includes linear and noisy presets, custom editable points, learning-rate
-     control, starting weight/bias, and reset.
-   - Each update reports whether the selected loss decreased, increased, or
-     stayed unchanged. Old instability warnings clear when a new run starts.
-   - This is a single linear-model lab, separate from the Backpropagation Explorer.
+   - Trains a dense feed-forward network on three fixed educational datasets:
+     XOR classification, circle classification, and linear regression.
+   - Supports 0–3 configurable hidden layers with 1–16 neurons per layer.
+   - Supports ReLU, sigmoid, and tanh hidden-layer activations.
+   - Classification uses a sigmoid output and binary cross-entropy; regression
+     uses a linear output and mean squared error.
+   - Uses full-batch gradient descent with Step, Train 10, and Train 100 actions.
+   - Displays dataset predictions, loss, accuracy or mean absolute error,
+     architecture shape, parameter count, and loss history.
+   - Uses deterministic Xavier-style initialization and zero biases.
+   - Calculates averaged weight and bias gradients using reverse-mode
+     backpropagation over the complete dataset.
+   - Gradients are checked against central finite differences; training tests
+     verify that updates reduce loss.
+   - Educational fixed datasets only; this is not a general ML framework.
 
 7. Backpropagation Explorer
    - Route: /learn/backpropagation.
@@ -168,7 +179,8 @@ CURRENT IMPLEMENTATION
    - Forward Pass: vectorized affine recurrence and computational graph formulation.
    - Tokenizers: sequence decomposition, vocabulary indexing, greedy prefix algorithm,
      special-token namespace, and limitations versus canonical tokenizers.
-   - Training: empirical risk minimization, objective derivatives, gradient-flow update.
+   - Training: empirical-risk minimization, batch objective, reverse-mode adjoints,
+     matrix gradients, and full-batch parameter updates.
    - Backpropagation: reverse-mode autodiff, adjoint recurrence, Jacobians, outer products.
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
@@ -252,30 +264,30 @@ Utilities:
 - src/utils/forwardPass.js
 - src/utils/neuron.js
 - src/utils/tokenizer.js
-- src/utils/training.js
+- src/utils/networkTraining.js
 - src/utils/backpropagation.js
 
 Tests:
 - tests/activation.test.js
+- tests/networkTraining.test.js
 - tests/forwardPass.test.js
 - tests/neuron.test.js
 - tests/tokenizer.test.js
-- tests/training.test.js
+- tests/networkTraining.test.js
 - tests/backpropagation.test.js
 
 NOT IMPLEMENTED / KNOWN LIMITATIONS
 -----------------------------------
 - Exact production BPE, WordPiece, or Unigram tokenization.
-- Training a multi-layer network on datasets. The Backpropagation Explorer only evaluates one sample at a time.
+- Network Training is limited to the built-in XOR, circle, and linear datasets with full-batch gradient descent; it is not a general-purpose ML framework.
+- The Backpropagation Explorer still evaluates one sample at a time and is separate from the dataset trainer.
 - Reinforcement-learning lessons and an interactive agent playground.
 - Server-side parameter storage, saved user presets, accounts, or cloud sync.
 - A project license (none selected yet).
 
 ROADMAP
 -------
-1. v1.0 — Multi-layer training playground with simple datasets, using the tested
-   backpropagation engine.
-2. v1.1 — Reinforcement-learning introduction and agent playground.
+1. v1.1 — Reinforcement-learning introduction and agent playground.
 
 DEVELOPMENT RULES
 -----------------
@@ -291,8 +303,7 @@ DEVELOPMENT RULES
 - Preserve complete Unicode grapheme clusters when Intl.Segmenter is available.
 - Keep loss and gradient calculations mathematically correct.
 - Verify backpropagation gradients against finite-difference calculations.
-- Clearly distinguish the single-linear-model Training lab from multi-layer
-  backpropagation and future multi-layer training.
+- Keep the dataset Training playground separate from the single-sample Backpropagation lesson.
 - Clearly distinguish the educational greedy tokenizer from production
   tokenization algorithms.
 - Update README.md and this file whenever implementation status changes.
@@ -331,8 +342,8 @@ PREVIOUS RELEASE VERIFICATION — v0.9.2
 - Result: 53 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
   deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 
-LATEST RELEASE VERIFICATION
----------------------------
+PREVIOUS RELEASE VERIFICATION — v0.9.3
+--------------------------------------
 - Release: v0.9.3
 - PR #12: https://github.com/ThunderZyro/Neuralgram/pull/12
 - Merge commit: c820bd458d35cea7338c163e020c71b1dab3c5f6
@@ -341,5 +352,12 @@ LATEST RELEASE VERIFICATION
 - Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53129418924
 - Result: 53 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
   deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
+
+LATEST RELEASE VERIFICATION
+---------------------------
+- Release: v1.0.0
+- PR #10: https://github.com/ThunderZyro/Neuralgram/pull/10
+- Merge commit: d2425b2bd4b1804a041f8841a59318fcebd0ece1
+- Status: merged; main CI and GitHub Pages verification pending.
 
 END OF HANDOFF
