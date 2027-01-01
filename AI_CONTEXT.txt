@@ -5,90 +5,121 @@ PROJECT
 -------
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
-Owner / primary user: ThunderZyro
-Current version: 0.8.1
+Primary maintainer: ThunderZyro
+Current release: 0.8.1
+Package version: 0.8.1
 Hosting: GitHub Pages
-Site: https://thunderzyro.github.io/Neuralgram/
+Production site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
 Production branch: main
-Completed changes are merged to main and deployed through GitHub Pages when deployment is supported.
 
-PURPOSE
--------
-Neuralgram is a compact, customizable visual lab for learning neural networks
-and language-model foundations. Keep the interface minimal and beginner-friendly.
-Do not repeat explanations or module/version labels across each page.
+The v0.8.1 release is merged and deployed. Its release CI and Pages deployment
+completed successfully. The release verification recorded 42 passing tests,
+zero failures, and a successful Vite production build.
+
+PURPOSE AND PRODUCT RULES
+-------------------------
+Neuralgram is a compact, interactive visual lab for learning neural networks
+and language-model foundations.
+
+- Keep the interface minimal, beginner-friendly, and consistent across modules.
+- The application has FIVE learning modules, in this order:
+  1. Neuron
+  2. Architecture
+  3. Forward Pass
+  4. Tokenizers
+  5. Training
+- Do not describe Tokenizers as a sixth module.
+- Avoid repeated module/version labels and unnecessary explanatory copy.
+- Optional teaching copy belongs behind the shared Extra explanations setting.
+- Keep each interactive control functional and update dependent calculations.
+- Every module must support all themes, mobile layouts, and reduced motion.
+- Report accurately whether work is committed, tested, merged, or deployed.
 
 CURRENT IMPLEMENTATION
 ----------------------
 
 1. Home
-   - Five compact module cards: Neuron, Architecture, Forward Pass, Tokenizers, Training.
-   - Extra module descriptions are hidden unless the user enables Extra explanations.
+   - Route: /.
+   - Five compact module cards, in this order: Neuron, Architecture,
+     Forward Pass, Tokenizers, Training.
+   - Extra module descriptions are hidden unless Extra explanations is enabled.
 
 2. Neuron Explorer
    - Route: /learn/neuron.
    - Interactive diagram with 1–5 input neurons and one output neuron.
-   - Select individual nodes and inspect the selected input's value, weight, and contribution.
+   - Select an input or output node.
+   - The selected input readout shows its value, connection weight, and
+     weighted contribution.
    - Input count is adjustable.
-   - Single-neuron calculator with editable inputs, weights, bias, and ReLU/sigmoid/tanh; shows contributions, weighted sum, pre-activation, and output.
+   - Single-neuron calculator supports editable input values, weights, and bias.
+   - Supports ReLU, sigmoid, and tanh.
+   - Displays every weighted contribution, weighted sum, pre-activation z,
+     and activated output.
    - Visual / Math view follows the shared default lesson-view setting.
    - Diagram labels, animation intensity, and animation speed use shared settings.
 
 3. Network Architecture
    - Route: /learn/architecture.
    - Input layer: 1–50 neurons.
-   - Hidden layers: 1–4 layers, each with an independently adjustable 1–50 neurons.
+   - Hidden layers: 1–4 layers, each independently adjustable from 1–50 neurons.
    - Output layer: 1–50 neurons.
    - Add and remove hidden layers.
    - Select a neuron to inspect its layer, role, and incoming/outgoing connection counts.
-   - Shows total trainable parameter count (connection weights plus non-input biases).
-   - Scrollable canvas and batched SVG connection paths; large networks remain navigable at the 50-neuron limit.
+   - Shows layer sizes, total neurons, connection count, and trainable parameter
+     count (every connection weight plus one bias for each non-input neuron).
+   - Scrollable canvas and batched SVG connection paths.
    - Run Forward Pass passes the complete individual layer sizes into the simulator.
 
 4. Forward Pass
    - Route: /learn/forward-pass.
    - Calculates one neuron at a time from input to output.
    - Incoming weighted contributions animate to the active neuron.
-   - Running totals, bias, pre-activation, and the selected activation output are visible in the calculation panel.
+   - Running totals, bias, pre-activation, and selected activation output are
+     visible in the calculation panel.
    - Input values, weights, and biases are editable.
-   - The parameter editor selects a target layer and neuron to avoid rendering an enormous weight matrix.
+   - Parameter editor selects a target layer and neuron instead of rendering
+     an enormous weight matrix.
    - Randomize and reset parameter actions.
+   - Playback controls support play, pause, previous, next, and reset.
    - Playback speed follows the shared animation-speed setting.
-   - Shows connection count and total trainable weights/biases.
+   - Shows total neurons, connections, and trainable parameters.
    - Large networks use a two-dimensional scrollable diagram.
-   - Visual / Math view follows the shared default lesson-view setting.
    - Select ReLU, sigmoid, or tanh for all non-input layers; ReLU is the default.
-   - The activation lab compares all three curves using correctly scaled plots and
+   - Activation lab compares all three curves with correctly scaled plots and
      a shared adjustable probe value.
-   - The calculation panel displays the selected activation formula and result.
+   - Calculation panel displays the selected activation formula and result.
    - Sigmoid uses a numerically stable implementation for large positive and
      negative inputs.
 
-5. Loss and Gradient Descent
+5. Tokenizers
+   - Route: /learn/tokenizers.
+   - Word, character, and custom subword modes.
+   - Token pieces, IDs, character/token/unique/vocabulary counts, and decoded
+     text preview update live.
+   - Character mode uses Intl.Segmenter grapheme segmentation where supported,
+     keeping joined emoji and combining marks together.
+   - Custom mode supports editable vocabulary, greedy longest-match behavior,
+     unmatched-character or unknown-token fallback, BOS/EOS markers, and
+     configurable starting token ID.
+   - Token ID sequence can be copied; clipboard success/failure is surfaced.
+   - Advanced settings are collapsed by default.
+   - Custom subword mode is a teaching demo, not exact BPE, WordPiece, or
+     Unigram tokenization.
+
+6. Training
    - Route: /learn/training.
    - Fits a single linear model y_hat = w*x + b to an editable set of 2–12 points.
    - Supports Mean Squared Error (MSE) and Mean Absolute Error (MAE).
    - Computes full-batch analytical gradients for weight and bias.
-   - Step, Train 10, and Train 50 actions apply gradient descent updates.
+   - Step, Train 10, and Train 50 actions apply gradient-descent updates.
    - Shows target points, predicted line, residuals, current losses, loss history,
      gradients, and parameter changes from the previous update.
    - Includes linear and noisy presets, custom editable points, learning-rate
      control, starting weight/bias, and reset.
-   - Each update reports whether the selected loss decreased or increased; old instability warnings clear when a new run starts.
-   - This is a single linear model learning lab, not multi-layer backpropagation.
-
-6. Tokenizers
-   - Route: /learn/tokenizers.
-   - Word, character, and custom subword modes.
-   - Editable vocabulary, longest-match behavior, unknown-token fallback, BOS/EOS markers,
-     and starting token ID.
-   - Token pieces and IDs update live; ID sequence can be copied with success/failure feedback.
-   - Shows a decoded-text preview so reconstruction is visible.
-   - Character mode preserves full Unicode grapheme clusters, including joined emoji and combining marks.
-   - Advanced settings are collapsed by default to keep the page focused.
-   - This is a teaching demo using greedy longest-match, not exact production BPE,
-     WordPiece, or Unigram tokenization.
+   - Each update reports whether the selected loss decreased, increased, or
+     stayed unchanged. Old instability warnings clear when a new run starts.
+   - This is a single linear-model lab, not multi-layer backpropagation.
 
 7. Shared site preferences
    - Ten themes.
@@ -103,11 +134,11 @@ CURRENT IMPLEMENTATION
 
 TECH STACK
 -----------
-- React 18, Vite 6
-- React Router 6 with HashRouter
-- Framer Motion, KaTeX, react-katex, lucide-react
-- CSS custom properties and data-theme/data-density attributes
-- Node.js built-in test runner
+- React 18 and Vite 6.
+- React Router 6 with HashRouter for GitHub Pages.
+- Framer Motion, KaTeX, react-katex, and lucide-react.
+- CSS custom properties and theme definitions.
+- Node.js built-in test runner (node:test).
 
 ROUTES
 ------
@@ -116,79 +147,121 @@ ROUTES
 - /learn/architecture — Network Architecture
 - /learn/forward-pass — Forward Pass
 - /learn/tokenizers — Tokenizers
-- /learn/training — Loss and Gradient Descent
+- /learn/training — Training
 
 IMPORTANT FILES
 ---------------
+Application:
 - src/App.jsx
+- src/main.jsx
+- src/context/ThemeContext.jsx
+- src/styles.css
+- src/polish.css
+- src/themes/themes.js
+
+Shared components:
 - src/components/Header.jsx
 - src/components/SettingsPanel.jsx
-- src/context/ThemeContext.jsx
+
+Learning components:
+- src/components/NeuronDiagram.jsx
+- src/components/NetworkCanvas.jsx
+- src/components/ForwardPassCanvas.jsx
+- src/components/ParameterEditor.jsx
+- src/components/PlaybackControls.jsx
+- src/components/CalculationPanel.jsx
+- src/components/ActivationLab.jsx
+
+Pages:
 - src/pages/HomePage.jsx
 - src/pages/NeuronPage.jsx
 - src/pages/ArchitecturePage.jsx
 - src/pages/ForwardPassPage.jsx
 - src/pages/TokenizersPage.jsx
 - src/pages/TrainingPage.jsx
-- src/components/NeuronDiagram.jsx
-- src/components/NetworkCanvas.jsx
-- src/components/ForwardPassCanvas.jsx
-- src/components/CalculationPanel.jsx
-- src/components/ActivationLab.jsx
-- src/components/ParameterEditor.jsx
-- src/components/PlaybackControls.jsx
+
+Utilities:
 - src/utils/forwardPass.js
 - src/utils/neuron.js
 - src/utils/tokenizer.js
 - src/utils/training.js
-- src/styles.css
-- src/polish.css
-- tests/forwardPass.test.js
+
+Tests:
 - tests/activation.test.js
+- tests/forwardPass.test.js
 - tests/neuron.test.js
 - tests/tokenizer.test.js
 - tests/training.test.js
-- README.md
 
-NOT IMPLEMENTED YET
--------------------
-- Exact BPE, WordPiece, or Unigram tokenizer implementations.
-- Backpropagation through multi-layer networks and multi-layer training datasets.
-- Reinforcement learning lessons and agent playground.
-- Parameter persistence, saved presets, user accounts, or cloud sync.
-- License file (none selected yet).
+NOT IMPLEMENTED / KNOWN LIMITATIONS
+-----------------------------------
+- Exact production BPE, WordPiece, or Unigram tokenization.
+- Multi-layer backpropagation visualization.
+- Training a multi-layer network on datasets.
+- Reinforcement-learning lessons and an interactive agent playground.
+- Server-side parameter storage, saved user presets, accounts, or cloud sync.
+- A project license (none selected yet).
 
 ROADMAP
 -------
 1. v0.9 — Backpropagation visualization.
+   Show forward activations and reverse gradient flow through a small
+   multi-layer network. Expose activation derivatives, output error, chain-rule
+   propagation, and per-weight/per-bias gradients. Keep calculations numerical
+   and testable; do not present a static-only diagram as working backpropagation.
 2. v1.0 — Multi-layer training playground with simple datasets.
-3. v1.1 — Reinforcement learning introduction and agent playground.
+3. v1.1 — Reinforcement-learning introduction and agent playground.
 
 DEVELOPMENT RULES
 -----------------
-- Keep every page minimal; avoid repeated content and decorative status indicators.
+- Keep every page minimal and avoid repeated explanations or decorative badges.
 - Put optional teaching copy behind the shared Extra explanations preference.
 - Keep controls functional and preferences consistent across routes.
-- Every feature must support all themes and mobile layouts.
-- Respect reduced-motion preferences.
-- Use selected-neuron editing rather than rendering huge weight matrices.
+- Support all themes, mobile layouts, and reduced motion.
+- Use selected-neuron editing rather than rendering huge parameter matrices.
+- Keep large architecture and forward-pass diagrams navigable.
 - Batch large SVG edge drawings.
-- Keep activation math numerically stable and show the formula that matches the selected function.
-- Keep large architecture and forward-pass diagrams navigable at all supported network sizes.
-- Character tokenization must preserve complete Unicode grapheme clusters.
-- Keep loss and gradient calculations mathematically correct; distinguish the single-model gradient descent lab from multi-layer backpropagation.
-- Clearly distinguish the teaching tokenizer from production tokenizer algorithms.
-- The owner expects completed changes to be merged into main and deployed when supported; use preview branches only while implementing, validating, or resolving a blocker.
-- Update this file when the implementation status changes.
-- Report accurately whether work is committed, tested, merged, or deployed.
+- Keep activation math numerically stable and show the matching formula.
+- Keep trainable-parameter counts mathematically correct: weights plus biases.
+- Preserve complete Unicode grapheme clusters when Intl.Segmenter is available.
+- Keep loss and gradient calculations mathematically correct.
+- Clearly distinguish the single-linear-model Training lab from multi-layer
+  backpropagation and future multi-layer training.
+- Clearly distinguish the educational greedy tokenizer from production
+  tokenization algorithms.
+- Update README.md and this file whenever implementation status changes.
+- Completed implementation work is expected to be merged to main and deployed
+  when supported. Use a feature/docs branch while working and validating.
+- Do not claim the site is deployed until the GitHub Pages deployment succeeds.
 
 BUILD / VERIFICATION
 --------------------
+Install dependencies:
     npm install
+
+Run all tests:
     npm test
+
+Create a production build:
     npm run build
 
-CI runs tests and production build on main, feature/**, fix/**, and ui/** branches.
-GitHub Pages deploys pushes to main only.
+Run the built site locally:
+    npm run preview
+
+CI:
+- .github/workflows/ci.yml runs tests and the production build.
+- CI is configured for main and supported feature/fix/ui branches.
+- GitHub Pages deploys pushes to main using
+  .github/workflows/deploy.yml.
+
+LATEST RELEASE VERIFICATION
+---------------------------
+- Release: v0.8.1
+- Release merge commit: 1fce3bbe4fbadb66290a73791e59a48f8e63781c
+- Five-module refinement PR: https://github.com/ThunderZyro/Neuralgram/pull/6
+- Release CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53116613839
+- Release Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53116613855
+- Result: 42 tests passed, 0 failed; production build succeeded; Pages deployment
+  reported success for https://thunderzyro.github.io/Neuralgram/.
 
 END OF HANDOFF
