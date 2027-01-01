@@ -59,7 +59,7 @@ function LayerCard({
               className={"bp-node" + (selected ? " selected" : "")}
               type="button"
               key={index}
-              onClick={() => onSelectNeuron({ layerIndex: gradients.layerIndex, neuronIndex: index })}
+              onClick={() => onSelectNeuron({ layerIndex, neuronIndex: index })}
               aria-pressed={selected}
             >
               <strong>N{index + 1}</strong>
