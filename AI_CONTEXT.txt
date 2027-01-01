@@ -6,7 +6,7 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Owner / primary user: ThunderZyro
-Current version: 0.8.0
+Current version: 0.8.1
 Hosting: GitHub Pages
 Site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
@@ -29,8 +29,9 @@ CURRENT IMPLEMENTATION
 2. Neuron Explorer
    - Route: /learn/neuron.
    - Interactive diagram with 1–5 input neurons and one output neuron.
-   - Select individual nodes.
+   - Select individual nodes and inspect the selected input's value, weight, and contribution.
    - Input count is adjustable.
+   - Single-neuron calculator with editable inputs, weights, bias, and ReLU/sigmoid/tanh; shows contributions, weighted sum, pre-activation, and output.
    - Visual / Math view follows the shared default lesson-view setting.
    - Diagram labels, animation intensity, and animation speed use shared settings.
 
@@ -40,8 +41,9 @@ CURRENT IMPLEMENTATION
    - Hidden layers: 1–4 layers, each with an independently adjustable 1–50 neurons.
    - Output layer: 1–50 neurons.
    - Add and remove hidden layers.
-   - Select a neuron to inspect its layer and role.
-   - Scrollable canvas and batched SVG connection paths.
+   - Select a neuron to inspect its layer, role, and incoming/outgoing connection counts.
+   - Shows total trainable parameter count (connection weights plus non-input biases).
+   - Scrollable canvas and batched SVG connection paths; large networks remain navigable at the 50-neuron limit.
    - Run Forward Pass passes the complete individual layer sizes into the simulator.
 
 4. Forward Pass
@@ -53,6 +55,8 @@ CURRENT IMPLEMENTATION
    - The parameter editor selects a target layer and neuron to avoid rendering an enormous weight matrix.
    - Randomize and reset parameter actions.
    - Playback speed follows the shared animation-speed setting.
+   - Shows connection count and total trainable weights/biases.
+   - Large networks use a two-dimensional scrollable diagram.
    - Visual / Math view follows the shared default lesson-view setting.
    - Select ReLU, sigmoid, or tanh for all non-input layers; ReLU is the default.
    - The activation lab compares all three curves using correctly scaled plots and
@@ -71,6 +75,7 @@ CURRENT IMPLEMENTATION
      gradients, and parameter changes from the previous update.
    - Includes linear and noisy presets, custom editable points, learning-rate
      control, starting weight/bias, and reset.
+   - Each update reports whether the selected loss decreased or increased; old instability warnings clear when a new run starts.
    - This is a single linear model learning lab, not multi-layer backpropagation.
 
 6. Tokenizers
@@ -78,7 +83,9 @@ CURRENT IMPLEMENTATION
    - Word, character, and custom subword modes.
    - Editable vocabulary, longest-match behavior, unknown-token fallback, BOS/EOS markers,
      and starting token ID.
-   - Token pieces and IDs update live; ID sequence can be copied.
+   - Token pieces and IDs update live; ID sequence can be copied with success/failure feedback.
+   - Shows a decoded-text preview so reconstruction is visible.
+   - Character mode preserves full Unicode grapheme clusters, including joined emoji and combining marks.
    - Advanced settings are collapsed by default to keep the page focused.
    - This is a teaching demo using greedy longest-match, not exact production BPE,
      WordPiece, or Unigram tokenization.
@@ -131,11 +138,14 @@ IMPORTANT FILES
 - src/components/ParameterEditor.jsx
 - src/components/PlaybackControls.jsx
 - src/utils/forwardPass.js
+- src/utils/neuron.js
 - src/utils/tokenizer.js
 - src/utils/training.js
 - src/styles.css
+- src/polish.css
 - tests/forwardPass.test.js
 - tests/activation.test.js
+- tests/neuron.test.js
 - tests/tokenizer.test.js
 - tests/training.test.js
 - README.md
@@ -164,6 +174,8 @@ DEVELOPMENT RULES
 - Use selected-neuron editing rather than rendering huge weight matrices.
 - Batch large SVG edge drawings.
 - Keep activation math numerically stable and show the formula that matches the selected function.
+- Keep large architecture and forward-pass diagrams navigable at all supported network sizes.
+- Character tokenization must preserve complete Unicode grapheme clusters.
 - Keep loss and gradient calculations mathematically correct; distinguish the single-model gradient descent lab from multi-layer backpropagation.
 - Clearly distinguish the teaching tokenizer from production tokenizer algorithms.
 - The owner expects completed changes to be merged into main and deployed when supported; use preview branches only while implementing, validating, or resolving a blocker.
