@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import "./polish.css";
+import "./nerd-mode.css";
 import Header from "./components/Header.jsx";
 import SettingsPanel from "./components/SettingsPanel.jsx";
 import HomePage from "./pages/HomePage.jsx";
