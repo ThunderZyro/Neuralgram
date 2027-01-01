@@ -23,7 +23,9 @@ The v0.9.3 patch added keyboard skip navigation, semantic current-page navigatio
 visible focus treatment for text areas, Reduced-motion-aware settings transitions,
 and removed the duplicate Google Fonts request.
 
-The v1.1.1 update replaces the learning-module links in the top bar with compact About and Feedback links, adds a project context page, and adds a public GitHub-backed feedback discussion.\n\nThe v1.0.0 release replaces the single-linear-model Training page with a
+The v1.1.1 update replaces the learning-module links in the top bar with compact About and Feedback links, adds a project context page, and adds a public GitHub-backed feedback discussion.
+
+The v1.0.0 release replaces the single-linear-model Training page with a
 multi-layer, full-batch trainer for XOR classification, circle classification,
 and linear regression. It adds configurable hidden layers, backpropagation-based
 gradients, prediction and loss visualizations, and finite-difference tests.
@@ -211,7 +213,20 @@ CURRENT IMPLEMENTATION
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
-10. About and project context\n   - Route: /about.\n   - Concise project purpose, educational scope, and direct links to all seven modules.\n   - Source repository link is available on the About page.\n\n11. Feedback and comments\n   - Route: /feedback.\n   - Shared Utterances comment thread backed by GitHub Issues in ThunderZyro/Neuralgram.\n   - All comments are public; posting requires GitHub authentication.\n   - Uses one fixed issue term so visitors share a single feedback discussion.\n   - Theme follows the site theme (light or dark).\n   - Feedback is stored on GitHub, not in browser localStorage.\n\n12. Shared site preferences
+10. About and project context
+   - Route: /about.
+   - Concise project purpose, educational scope, and direct links to all seven modules.
+   - Source repository link is available on the About page.
+
+11. Feedback and comments
+   - Route: /feedback.
+   - Shared Utterances comment thread backed by GitHub Issues in ThunderZyro/Neuralgram.
+   - All comments are public; posting requires GitHub authentication.
+   - Uses one fixed issue term so visitors share a single feedback discussion.
+   - Theme follows the site theme (light or dark).
+   - Feedback is stored on GitHub, not in browser localStorage.
+
+12. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -250,7 +265,9 @@ ROUTES
 - /learn/tokenizers — Tokenizers
 - /learn/training — Training
 - /learn/backpropagation — Backpropagation Explorer
-- /learn/reinforcement-learning — Reinforcement Learning Playground\n- /about — Project context and About\n- /feedback — Public comments and improvements
+- /learn/reinforcement-learning — Reinforcement Learning Playground
+- /about — Project context and About
+- /feedback — Public comments and improvements
 
 IMPORTANT FILES
 ---------------
@@ -287,7 +304,9 @@ Pages:
 - src/pages/TokenizersPage.jsx
 - src/pages/TrainingPage.jsx
 - src/pages/BackpropagationPage.jsx
-- src/pages/ReinforcementLearningPage.jsx\n- src/pages/AboutPage.jsx\n- src/pages/FeedbackPage.jsx
+- src/pages/ReinforcementLearningPage.jsx
+- src/pages/AboutPage.jsx
+- src/pages/FeedbackPage.jsx
 
 Utilities:
 - src/utils/forwardPass.js
