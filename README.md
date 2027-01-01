@@ -1,40 +1,32 @@
 # Neuralgram
 
-**An interactive visual lab for learning neural networks and language-model foundations.**
+**A compact, customizable learning lab for neural networks and language-model foundations.**
 
-Explore individual neurons, build networks, follow forward propagation, and learn how text is converted into tokens.
+Explore neurons, build networks, follow calculations, and experiment with text tokenization.
 
-## v0.6.0 — Tokenizers
+## v0.6.1 — Minimal pages and customization
 
-- Added a dedicated Tokenizers learning section at `/learn/tokenizers`.
-- Learn the difference between text, tokens, and token IDs.
-- Compare word, character, and custom subword tokenization.
-- Edit the custom vocabulary; longer matching entries are chosen first.
-- Configure unknown-token fallback, beginning and ending markers, and starting token ID.
-- View token pieces, token IDs, vocabulary size, and a live token ID sequence.
-- Copy the generated token ID sequence.
-- Includes an explanation of why subword tokenization is useful and why token IDs are not meanings.
-- The custom subword mode uses greedy longest-match for teaching; it is not an implementation of production BPE or Unigram tokenizers.
-
-## Simulator and architecture (v0.5.1)
-
-- Forward-pass diagrams animate incoming weighted contributions.
-- The calculation panel displays each contribution and the running total before bias and activation.
-- Completed neuron values remain visible as the pass advances.
-- Randomized inputs, scaled weights, and biases, with a Randomize Values action.
-- Up to 50 input neurons, 50 neurons per hidden layer, and 50 output neurons; up to four hidden layers.
-- Scrollable network diagrams and batched connection paths.
-- Edit parameters for one selected target neuron at a time.
-- Nine forward-pass tests cover calculations, random initialization, accumulation, and larger architectures.
+- Simplified all learning pages and removed repeated module/version badges, live labels, footers, and explanations.
+- Added a site-wide **Compact / Comfortable** layout setting.
+- Added a site-wide toggle for extra explanations.
+- Added global animation speed alongside animation intensity.
+- Connected the default Visual / Math preference to both the Neuron Explorer and Forward Pass.
+- Architecture now supports independent neuron counts for each hidden layer, plus adding/removing hidden layers.
+- Kept page-specific controls: neuron input count, network architecture, forward-pass parameters, and tokenizer vocabulary/markers.
+- Display preferences continue to persist in the browser.
 
 ## Learning modules
 
-1. **Neuron Explorer** — inspect a neuron and its inputs.
-2. **Network Architecture** — build and inspect connected layers.
-3. **Forward Pass** — follow the calculations from input to output.
-4. **Tokenizers** — experiment with how text becomes tokens and IDs.
+1. **Neuron** — select inputs and inspect a single neuron.
+2. **Architecture** — set every layer's size independently, up to 50 neurons per layer.
+3. **Forward Pass** — watch weighted contributions accumulate and edit inputs, weights, and biases.
+4. **Tokenizers** — compare word, character, and custom subword tokenization.
 
-The simulator currently uses ReLU for every non-input layer. Other activation functions remain planned. Parameter edits are session-only and are not stored after leaving or refreshing the simulator.
+## Site-wide preferences
+
+Open **Settings** to customize the theme, spacing, font size, animation intensity and speed, diagram labels, extra explanations, and the default Visual / Math view.
+
+The custom subword tokenizer is an educational greedy longest-match demo, not an exact BPE, WordPiece, or Unigram implementation. The neural network simulator currently uses ReLU for non-input layers.
 
 ## Live site
 
@@ -73,6 +65,16 @@ Requires Node.js and npm.
         ├── main.jsx
         ├── styles.css
         ├── components/
+        │   ├── CalculationPanel.jsx
+        │   ├── ForwardPassCanvas.jsx
+        │   ├── Header.jsx
+        │   ├── NetworkCanvas.jsx
+        │   ├── NeuronDiagram.jsx
+        │   ├── ParameterEditor.jsx
+        │   ├── PlaybackControls.jsx
+        │   └── SettingsPanel.jsx
+        ├── context/
+        │   └── ThemeContext.jsx
         ├── pages/
         │   ├── ArchitecturePage.jsx
         │   ├── ForwardPassPage.jsx
@@ -80,6 +82,7 @@ Requires Node.js and npm.
         │   ├── NeuronPage.jsx
         │   └── TokenizersPage.jsx
         ├── themes/
+        │   └── themes.js
         └── utils/
             ├── forwardPass.js
             └── tokenizer.js
@@ -88,10 +91,10 @@ Requires Node.js and npm.
 
 - React 18 and Vite 6
 - React Router 6 with HashRouter for GitHub Pages
-- Framer Motion for neural signal animation
-- KaTeX for mathematical notation
-- lucide-react for icons
-- CSS custom properties for the ten-theme system
+- Framer Motion
+- KaTeX and react-katex
+- lucide-react
+- CSS custom properties and ten theme definitions
 - Node.js built-in test runner
 
 ## Roadmap
