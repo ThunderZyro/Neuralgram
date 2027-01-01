@@ -195,11 +195,13 @@ Application:
 - src/context/ThemeContext.jsx
 - src/styles.css
 - src/polish.css
+- src/nerd-mode.css
 - src/themes/themes.js
 
 Shared components:
 - src/components/Header.jsx
 - src/components/SettingsPanel.jsx
+- src/components/NerdModePanel.jsx
 
 Learning components:
 - src/components/NeuronDiagram.jsx
