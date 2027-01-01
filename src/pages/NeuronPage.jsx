@@ -1,8 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, CircleDot, Zap } from "lucide-react";
 import { BlockMath } from "react-katex";
 import NeuronDiagram from "../components/NeuronDiagram.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
+import { ACTIVATION_FUNCTIONS } from "../utils/forwardPass.js";
+import { calculateNeuron } from "../utils/neuron.js";
+
+const INITIAL_INPUTS = [1, 0.5, -1, 0.25, 0.75];
+const INITIAL_WEIGHTS = [0.8, -0.4, 0.6, 0.2, -0.3];
+const clampValue = (value) => Math.min(10, Math.max(-10, Number(value) || 0));
+const format = (value) => Number.isFinite(value) ? value.toFixed(4) : "—";
 
 function ExplanationMode({ mode, onChange }) {
   return (
@@ -18,9 +25,20 @@ export default function NeuronPage() {
   const [neuronCount, setNeuronCount] = useState(3);
   const [selectedNeuron, setSelectedNeuron] = useState("input-1");
   const [mode, setMode] = useState(settings.defaultExplanation);
+  const [inputValues, setInputValues] = useState(INITIAL_INPUTS);
+  const [weights, setWeights] = useState(INITIAL_WEIGHTS);
+  const [bias, setBias] = useState(0.2);
+  const [activation, setActivation] = useState("relu");
+
   const isOutput = selectedNeuron === "output";
   const neuronNumber = isOutput ? null : Number(selectedNeuron.split("-")[1]);
   const title = isOutput ? "Output neuron" : "Input neuron " + neuronNumber;
+  const activeInputs = inputValues.slice(0, neuronCount);
+  const activeWeights = weights.slice(0, neuronCount);
+  const calculation = useMemo(
+    () => calculateNeuron(activeInputs, activeWeights, bias, activation),
+    [activeInputs, activeWeights, bias, activation]
+  );
 
   useEffect(() => {
     setMode(settings.defaultExplanation);
@@ -32,12 +50,20 @@ export default function NeuronPage() {
     if (!isOutput && neuronNumber > next) setSelectedNeuron("input-1");
   };
 
+  const changeValue = (setter, index, rawValue) => {
+    const value = clampValue(rawValue);
+    setter((current) => current.map((item, itemIndex) => itemIndex === index ? value : item));
+  };
+
+  const selectedInputValue = isOutput ? null : activeInputs[neuronNumber - 1];
+  const selectedWeight = isOutput ? null : activeWeights[neuronNumber - 1];
+
   return (
     <main className="main-content workspace-page">
       <div className="page-heading">
         <div>
           <h1>Neuron <span>Explorer.</span></h1>
-          {settings.showExplanations && <p>Select a node to inspect its role and connection.</p>}
+          {settings.showExplanations && <p>Select a node, then experiment with the values that determine its output.</p>}
         </div>
       </div>
 
@@ -67,24 +93,91 @@ export default function NeuronPage() {
             <ExplanationMode mode={mode} onChange={setMode} />
             {settings.showExplanations && (
               mode === "visual"
-                ? <p>{isOutput ? "Combines incoming signals into a result." : "Represents one input. Its connection weight controls how strongly it contributes."}</p>
+                ? <p>{isOutput
+                    ? "Combines every weighted input, adds the bias, then applies the activation function."
+                    : "This input carries a value into the neuron. Its weight controls the strength and sign of its contribution."}</p>
                 : <div className="neuron-math">
                     {isOutput
-                      ? <><BlockMath math="z = \\sum_{i=1}^{n} x_i w_i + b" /><BlockMath math="y = f(z)" /></>
-                      : <BlockMath math={"x_{" + neuronNumber + "} \\cdot w_{" + neuronNumber + "}"} />}
+                      ? <><BlockMath math="z = \sum_{i=1}^{n} x_i w_i + b" /><BlockMath math="y = f(z)" /></>
+                      : <BlockMath math={"x_{" + neuronNumber + "} \cdot w_{" + neuronNumber + "}"} />}
                   </div>
             )}
             {!settings.showExplanations && mode === "math" && (
               <div className="neuron-math">
                 {isOutput
-                  ? <BlockMath math="z = \\sum_{i=1}^{n} x_i w_i + b" />
-                  : <BlockMath math={"x_{" + neuronNumber + "} \\cdot w_{" + neuronNumber + "}"} />}
+                  ? <><BlockMath math="z = \sum_{i=1}^{n} x_i w_i + b" /><BlockMath math="y = f(z)" /></>
+                  : <BlockMath math={"x_{" + neuronNumber + "} \cdot w_{" + neuronNumber + "}"} />}
+              </div>
+            )}
+            {!isOutput && (
+              <div className="neuron-selection-readout">
+                <span>Current input</span><strong>{format(selectedInputValue)}</strong>
+                <span>Connection weight</span><strong>{format(selectedWeight)}</strong>
+                <span>Contribution</span><strong>{format(selectedInputValue * selectedWeight)}</strong>
               </div>
             )}
           </div>
+
           <div className="neuron-selection-summary">
             <span>{neuronCount} INPUTS</span>
             <span>1 OUTPUT</span>
+          </div>
+
+          <div className="controls-card neuron-calculator-card">
+            <div className="neuron-calculator-heading">
+              <h2>Single-neuron calculator</h2>
+              <label>
+                <span className="sr-only">Activation function</span>
+                <select value={activation} onChange={(event) => setActivation(event.currentTarget.value)} aria-label="Activation function">
+                  {Object.entries(ACTIVATION_FUNCTIONS).map(([id, definition]) => (
+                    <option value={id} key={id}>{definition.label}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="neuron-value-grid">
+              {activeInputs.map((value, index) => (
+                <div className="neuron-value-row" key={index}>
+                  <label className="neuron-value-field">
+                    <span>Input x{index + 1}</span>
+                    <input type="number" min="-10" max="10" step="0.1" value={value} onChange={(event) => changeValue(setInputValues, index, event.currentTarget.value)} />
+                  </label>
+                  <label className="neuron-value-field">
+                    <span>Weight w{index + 1}</span>
+                    <input type="number" min="-10" max="10" step="0.1" value={activeWeights[index]} onChange={(event) => changeValue(setWeights, index, event.currentTarget.value)} />
+                  </label>
+                </div>
+              ))}
+            </div>
+
+            <label className="neuron-bias-field">
+              <span>Bias b</span>
+              <input type="number" min="-10" max="10" step="0.1" value={bias} onChange={(event) => setBias(clampValue(event.currentTarget.value))} />
+            </label>
+
+            <div className="neuron-calculation-list" aria-label="Weighted input contributions">
+              {calculation.contributions.map((contribution, index) => (
+                <div className="neuron-calculation-row" key={index}>
+                  <span>x{index + 1} × w{index + 1}</span>
+                  <strong>{format(activeInputs[index])} × {format(activeWeights[index])} = {format(contribution)}</strong>
+                </div>
+              ))}
+              <div className="neuron-calculation-row">
+                <span>Bias</span><strong>{format(bias)}</strong>
+              </div>
+            </div>
+
+            <div className="neuron-result-grid" aria-live="polite">
+              <div><span>Weighted sum</span><strong>{format(calculation.weightedSum)}</strong></div>
+              <div><span>Pre-activation z</span><strong>{format(calculation.z)}</strong></div>
+              <div className="neuron-final-output"><span>Output f(z)</span><strong>{format(calculation.output)}</strong></div>
+            </div>
+            {settings.showExplanations && (
+              <p className="neuron-calculator-note">
+                Multiply each input by its weight, add the bias, then apply {ACTIVATION_FUNCTIONS[activation].label}.
+              </p>
+            )}
           </div>
         </aside>
       </section>
