@@ -118,7 +118,7 @@ Nerd Mode replaces beginner-facing page titles, labels, and helper copy with tec
     npm run build
     npm run preview
 
-The test suite uses Node.js's built-in test runner. The v0.9.1 baseline passed **53 tests** with zero failures, and its Vite production build and GitHub Pages deployment succeeded. The v0.9.2 verification is tracked in the release pull request and Actions checks. [View PR #9](https://github.com/ThunderZyro/Neuralgram/pull/9), [main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624334), or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624353).
+The test suite uses Node.js's built-in test runner. v0.9.2 passed **53 tests** with zero failures, and its Vite production build and GitHub Pages deployment succeeded. [PR #11](https://github.com/ThunderZyro/Neuralgram/pull/11), [main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53128670995), and [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53128671052). [View PR #9](https://github.com/ThunderZyro/Neuralgram/pull/9), [main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624334), or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53125624353).
 
 ## Project structure
 
