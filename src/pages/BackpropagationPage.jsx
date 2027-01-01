@@ -155,7 +155,7 @@ export default function BackpropagationPage() {
   const gradientsReady = backwardStarted && stepIndex === steps.length - 1;
 
   return (
-    <main className="main-content workspace-page backprop-page">
+    <main id="main-content" className="main-content workspace-page backprop-page">
       <div className="page-heading">
         <div>
           <h1 className="selectable-text">{settings.nerdMode ? <>Reverse-Mode <span>Differentiation.</span></> : <>Backpropagation <span>Explorer.</span></>}</h1>
