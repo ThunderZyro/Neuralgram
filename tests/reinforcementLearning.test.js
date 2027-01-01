@@ -92,3 +92,24 @@ test("rejects invalid episode counts, actions, and agent states", () => {
   assert.throws(() => transition(99, 0), RangeError);
   assert.throws(() => trainAgent({ qTable: [] }, 1), TypeError);
 });
+
+test("rejects incomplete or internally inconsistent agent state before training or movement", () => {
+  const valid = createAgentState();
+  assert.throws(() => trainAgent({ ...valid, episodes: undefined }, 1), TypeError);
+  assert.throws(() => trainAgent({ ...valid, successes: 1 }, 1), TypeError);
+  assert.throws(() => trainAgent({ ...valid, rngState: -1 }, 1), TypeError);
+  assert.throws(() => takeAgentAction({ ...valid, currentState: 99 }, 1), TypeError);
+  assert.throws(() => resetAgentPosition({ ...valid, bestPath: [99] }), TypeError);
+});
+
+test("valid agent state remains immutable across training, movement, and reset", () => {
+  const initial = createAgentState(17);
+  const trained = trainAgent(initial, 5);
+  const moved = takeAgentAction(trained, 1);
+  const reset = resetAgentPosition(moved);
+  assert.equal(initial.episodes, 0);
+  assert.equal(trained.episodes, 5);
+  assert.equal(moved.manualMoves, 1);
+  assert.equal(reset.currentState, START_STATE);
+  assert.equal(reset.manualMoves, 0);
+});

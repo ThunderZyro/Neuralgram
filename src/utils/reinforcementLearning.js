@@ -52,6 +52,46 @@ export function createAgentState(seed = 23) {
   };
 }
 
+function assertAgentState(state) {
+  const validQTable = Array.isArray(state?.qTable) &&
+    state.qTable.length === GRID_WIDTH * GRID_HEIGHT &&
+    state.qTable.every((row) =>
+      Array.isArray(row) && row.length === ACTIONS.length &&
+      row.every((value) => Number.isFinite(value))
+    );
+  const validCounter = (value) => Number.isInteger(value) && value >= 0;
+  const validPath = Array.isArray(state?.bestPath) &&
+    state.bestPath.every((cell) => Number.isInteger(cell) && cell >= 0 && cell <= GOAL_STATE);
+
+  if (!validQTable) throw new TypeError("The agent Q-table is invalid.");
+  if (!validCounter(state.episodes) || !validCounter(state.successes) ||
+      state.successes > state.episodes || !validCounter(state.manualMoves)) {
+    throw new TypeError("The agent counters are invalid.");
+  }
+  if (!Number.isInteger(state.currentState) || state.currentState < 0 || state.currentState > GOAL_STATE) {
+    throw new TypeError("The agent position is invalid.");
+  }
+  if (!Number.isInteger(state.rngState) || state.rngState < 0 || state.rngState > 0xffffffff) {
+    throw new TypeError("The agent random state is invalid.");
+  }
+  if (!Number.isFinite(state.explorationRate) || state.explorationRate < 0 || state.explorationRate > 1) {
+    throw new TypeError("The agent exploration rate is invalid.");
+  }
+  if (!(state.lastAction === null || ACTIONS.some((action) => action.id === state.lastAction)) ||
+      !(state.lastReward === null || Number.isFinite(state.lastReward)) || !validPath) {
+    throw new TypeError("The agent interaction history is invalid.");
+  }
+  if (!(state.lastEpisode === null || (
+    Number.isInteger(state.lastEpisode?.steps) && state.lastEpisode.steps >= 0 &&
+    Number.isFinite(state.lastEpisode?.reward) &&
+    typeof state.lastEpisode?.success === "boolean" &&
+    Array.isArray(state.lastEpisode?.path) &&
+    state.lastEpisode.path.every((cell) => Number.isInteger(cell) && cell >= 0 && cell <= GOAL_STATE)
+  ))) {
+    throw new TypeError("The latest episode record is invalid.");
+  }
+}
+
 export function transition(state, actionIndex) {
   if (!Number.isInteger(state) || state < 0 || state > GOAL_STATE) {
     throw new RangeError("State is outside the grid.");
@@ -134,10 +174,7 @@ function runEpisode(qTable, seed, epsilon) {
 }
 
 export function trainAgent(state, episodeCount = 25) {
-  if (!state || !Array.isArray(state.qTable) || state.qTable.length !== GRID_WIDTH * GRID_HEIGHT ||
-      state.qTable.some((row) => !Array.isArray(row) || row.length !== ACTIONS.length || !row.every(Number.isFinite))) {
-    throw new TypeError("The agent Q-table is invalid.");
-  }
+  assertAgentState(state);
   const count = Number(episodeCount);
   if (!Number.isInteger(count) || count < 1 || count > 1000) {
     throw new RangeError("Train between 1 and 1,000 episodes at a time.");
@@ -184,6 +221,7 @@ export function trainAgent(state, episodeCount = 25) {
 }
 
 export function takeAgentAction(state, actionIndex) {
+  assertAgentState(state);
   const result = transition(state.currentState, actionIndex);
   return {
     ...state,
@@ -195,6 +233,7 @@ export function takeAgentAction(state, actionIndex) {
 }
 
 export function resetAgentPosition(state) {
+  assertAgentState(state);
   return {
     ...state,
     currentState: START_STATE,
