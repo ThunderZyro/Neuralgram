@@ -121,7 +121,7 @@ export default function ForwardPassPage() {
       <div className="page-heading">
         <div>
           <h1>Forward <span>Pass.</span></h1>
-          {settings.showExplanations && <p>Follow the weighted inputs, running sum, bias, and activation.</p>}
+          {settings.showExplanations && <p>Follow each weighted input through its sum, bias, and activation.</p>}
         </div>
         <span className="forward-shape-chip"><Network size={13} /> {networkShape}</span>
       </div>
@@ -129,6 +129,7 @@ export default function ForwardPassPage() {
       <div className="forward-meta-row">
         <span>{model.totalNeurons} neurons</span>
         <span>{model.connectionCount.toLocaleString()} connections</span>
+        <span>{model.trainableParameterCount.toLocaleString()} trainable parameters</span>
       </div>
 
       <ActivationLab
@@ -151,7 +152,7 @@ export default function ForwardPassPage() {
         <div className="canvas-card forward-canvas-card">
           <div className="card-heading forward-canvas-heading">
             <h2>Network</h2>
-            <span className="forward-status">{complete ? "Complete" : isPlaying ? "Playing" : "Paused"}</span>
+            <span className="forward-status" aria-live="polite">{complete ? "Complete" : isPlaying ? "Playing" : "Paused"}</span>
           </div>
           <ForwardPassCanvas
             model={model}
