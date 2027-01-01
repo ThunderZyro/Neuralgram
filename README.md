@@ -6,6 +6,16 @@ Explore neurons, build networks, follow calculations, and experiment with text t
 
 ## v0.7.0 — Activation functions
 
+### Activation lab
+
+- Choose ReLU, sigmoid, or tanh for every non-input layer in the Forward Pass simulator.
+- Compare the three functions on separate, correctly scaled curves.
+- Move the probe value to compare their exact outputs at the same input.
+- The calculation panel displays the selected activation and its matching equation.
+- ReLU remains the default; the selection recalculates the full network.
+
+## v0.6.1 — Minimal pages and customization
+
 - Simplified all learning pages and removed repeated module/version badges, live labels, footers, and explanations.
 - Added a site-wide **Compact / Comfortable** layout setting.
 - Added a site-wide toggle for extra explanations.
@@ -14,14 +24,6 @@ Explore neurons, build networks, follow calculations, and experiment with text t
 - Architecture now supports independent neuron counts for each hidden layer, plus adding/removing hidden layers.
 - Kept page-specific controls: neuron input count, network architecture, forward-pass parameters, and tokenizer vocabulary/markers.
 - Display preferences continue to persist in the browser.
-
-### Activation lab
-
-- Choose ReLU, sigmoid, or tanh for every non-input layer in the Forward Pass simulator.
-- Compare the three functions on separate, correctly scaled curves.
-- Move the probe value to compare their exact outputs at the same input.
-- The calculation panel displays the selected activation and its matching equation.
-- ReLU remains the default; the selection recalculates the full network.
 
 ## Learning modules
 
