@@ -159,3 +159,14 @@ test("parameter normalization fills missing values and clamps extremes", () => {
   assert.equal(normalized.biases[1][0], 10);
   assert.equal(defaults.inputValues.length, 1);
 });
+
+test("counts trainable weights and biases for the complete network", () => {
+  const model = createForwardPass({
+    inputCount: 2,
+    hiddenSizes: [3],
+    outputCount: 2,
+  });
+
+  assert.equal(model.connectionCount, 12);
+  assert.equal(model.trainableParameterCount, 17);
+});
