@@ -90,8 +90,10 @@ Requires Node.js and npm.
     │   └── ci.yml
     ├── tests/
     │   ├── forwardPass.test.js
-    │   ├── training.test.js
-    │   └── tokenizer.test.js
+    │   ├── activation.test.js
+    │   ├── neuron.test.js
+    │   ├── tokenizer.test.js
+    │   └── training.test.js
     └── src/
         ├── App.jsx
         ├── main.jsx
