@@ -41,8 +41,8 @@ CURRENT IMPLEMENTATION
 
 1. Home
    - Route: /.
-   - Five compact module cards, in this order: Neuron, Architecture,
-     Forward Pass, Tokenizers, Training.
+   - Six compact module cards, in this order: Neuron, Architecture,
+     Forward Pass, Tokenizers, Training, Backpropagation.
    - Extra module descriptions are hidden unless Extra explanations is enabled.
 
 2. Neuron Explorer
@@ -278,12 +278,10 @@ CI:
 
 LATEST RELEASE VERIFICATION
 ---------------------------
-- Release: v0.8.1
-- Release merge commit: 1fce3bbe4fbadb66290a73791e59a48f8e63781c
-- Five-module refinement PR: https://github.com/ThunderZyro/Neuralgram/pull/6
-- Release CI: https://github.com/ThunderZyro/Neuralgram/actions/runs/53116613839
-- Release Pages deployment: https://github.com/ThunderZyro/Neuralgram/actions/runs/53116613855
-- Result: 42 tests passed, 0 failed; production build succeeded; Pages deployment
-  reported success for https://thunderzyro.github.io/Neuralgram/.
+- Current implementation version: v0.9.0
+- v0.8.1 baseline release CI and Pages deployment succeeded before this milestone.
+- Verify the v0.9.0 pull-request CI and post-merge Pages deployment before
+  reporting this release as deployed. Record the PR, merge commit, and workflow
+  run links here after the GitHub checks complete.
 
 END OF HANDOFF
