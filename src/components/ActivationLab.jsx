@@ -87,7 +87,7 @@ export default function ActivationLab({ activation, onActivationChange }) {
                 role="img"
                 aria-label={definition.label + " curve from z minus 6 to plus 6; output " + output.toFixed(4) + " at z " + probeZ.toFixed(1)}
               >
-                <line x1="10" y1="76" x2="250" y2="76" className="activation-axis" />
+                <line x1="10" y1={chartY(0, min, max)} x2="250" y2={chartY(0, min, max)} className="activation-axis" />
                 <line x1="130" y1="8" x2="130" y2="76" className="activation-zero-axis" />
                 <line x1={probeX} y1="8" x2={probeX} y2="76" className="activation-probe-line" />
                 <path d={createCurvePath(id)} className="activation-curve-line" />

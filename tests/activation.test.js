@@ -45,9 +45,9 @@ test("the selected activation is applied to every non-input layer", () => {
   const parameters = createDefaultParameters(architecture, () => 0.5);
   parameters.inputValues = [1];
   parameters.weights[0][0] = [-2];
-  parameters.biases[0][0] = [0];
+  parameters.biases[0][0] = 0;
   parameters.weights[1][0] = [1];
-  parameters.biases[1][0] = [0];
+  parameters.biases[1][0] = 0;
 
   const sigmoid = createForwardPass(architecture, parameters, "sigmoid");
   assert.equal(sigmoid.activation, "sigmoid");
@@ -57,5 +57,5 @@ test("the selected activation is applied to every non-input layer", () => {
 
   const tanh = createForwardPass(architecture, parameters, "tanh");
   assert.equal(tanh.steps[0].activationId, "tanh");
-  assert.ok(tanh.outputs[0] > 0 && tanh.outputs[0] < 1);
+  assert.ok(tanh.outputs[0] < 0 && tanh.outputs[0] > -1);
 });

@@ -29,13 +29,14 @@ export default function ForwardPassPage() {
   const parameters = parameterState?.architectureKey === architectureKey
     ? parameterState.value
     : defaultParameters;
+  const [activationFunction, setActivationFunction] = useState("relu");
+
   const model = useMemo(
     () => createForwardPass(architecture, parameters, activationFunction),
     [architecture, parameters, activationFunction]
   );
   const [stepIndex, setStepIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [activationFunction, setActivationFunction] = useState("relu");
 
   useEffect(() => {
     setStepIndex(-1);
