@@ -215,3 +215,119 @@
   grid-column: 1 / -1;
   justify-self: end;
 }
+
+
+/* v1.1.1 — Compact project navigation and information pages */
+.top-nav { display: flex; align-items: center; gap: 5px; }
+.top-nav .nav-link { padding: 8px 10px; white-space: nowrap; }
+.top-nav .nav-link svg { flex: 0 0 auto; }
+
+.info-page { min-height: calc(100vh - 76px); padding-bottom: 42px; }
+.info-page-heading { padding-top: 48px; }
+.info-panel, .feedback-context, .feedback-thread-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.info-panel { padding: 20px; }
+.info-panel > p {
+  max-width: 760px;
+  margin: 10px 0 0;
+  color: var(--text-soft);
+  font-size: .86rem;
+  line-height: 1.8;
+}
+.info-panel > p.info-muted { color: var(--muted); font-size: .74rem; }
+.info-section { margin-top: 34px; }
+.about-module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.about-module-link {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  transition: border-color .16s, background .16s;
+}
+.about-module-link:hover { border-color: var(--accent); background: var(--surface-raised); }
+.about-module-number { color: var(--accent); font: .58rem "JetBrains Mono", monospace; }
+.about-module-copy { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.about-module-copy strong { color: var(--text); font-size: .7rem; font-weight: 600; }
+.about-module-copy small { color: var(--muted); font-size: .59rem; line-height: 1.45; }
+.about-module-link > svg { flex: 0 0 auto; color: var(--faint); }
+.info-note {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-top: 18px; padding: 14px 15px;
+  border: 1px solid var(--border); border-radius: 9px;
+  color: var(--accent); background: var(--surface-soft);
+}
+.info-note > svg { flex: 0 0 auto; margin-top: 2px; }
+.info-note p { margin: 0; color: var(--muted); font-size: .7rem; line-height: 1.7; }
+.info-note strong { color: var(--text); }
+.info-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
+}
+.info-footer a {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--muted); font-size: .66rem;
+}
+.info-footer a:hover { color: var(--accent); }
+
+.feedback-context {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 15px; color: var(--accent);
+}
+.feedback-context > svg { flex: 0 0 auto; }
+.feedback-context > div { min-width: 0; flex: 1; }
+.feedback-context strong { color: var(--text); font-size: .73rem; }
+.feedback-context p { margin: 3px 0 0; color: var(--muted); font-size: .63rem; line-height: 1.55; }
+.feedback-context > a {
+  display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center;
+  border: 1px solid var(--border); border-radius: 7px; color: var(--muted);
+}
+.feedback-context > a:hover { color: var(--accent); border-color: var(--accent); }
+.feedback-thread-card { margin-top: 14px; padding: 18px; }
+.feedback-thread-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 13px; border-bottom: 1px solid var(--border);
+}
+.feedback-thread-heading h2 { margin: 6px 0 0; font-size: .95rem; }
+.feedback-storage-label { color: var(--muted); font: .5rem "JetBrains Mono", monospace; letter-spacing: .08em; }
+.utterances-container { min-height: 110px; padding-top: 13px; }
+.utterances-container iframe { width: 1px; min-width: 100%; border: 0; }
+.feedback-page .info-footer { justify-content: flex-end; }
+
+@media (max-width: 680px) {
+  .topbar { height: 68px; }
+  .top-nav { gap: 2px; }
+  .top-nav .nav-link { gap: 5px; padding: 7px 7px; font-size: .6rem; }
+  .top-nav .nav-link svg { width: 13px; height: 13px; }
+  .info-page { min-height: calc(100vh - 68px); }
+  .info-page-heading { padding-top: 35px; }
+  .info-panel { padding: 15px; }
+  .about-module-grid { grid-template-columns: 1fr; }
+  .feedback-thread-card { padding: 13px; }
+}
+@media (max-width: 380px) {
+  .top-nav .nav-link { gap: 4px; padding: 6px; font-size: .56rem; }
+  .topbar-right { gap: 4px; }
+}
+
+.feedback-context > a.feedback-open-thread {
+  display: inline-flex;
+  width: auto;
+  min-height: 30px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-size: .57rem;
+}
+@media (max-width: 420px) {
+  .feedback-context { gap: 8px; padding: 11px; }
+  .feedback-context p { font-size: .58rem; }
+  .feedback-context > a.feedback-open-thread { padding: 0 6px; font-size: .52rem; }
+}

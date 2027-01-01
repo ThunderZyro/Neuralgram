@@ -1,4 +1,4 @@
-import { Binary, BrainCircuit, Bot, GitBranch, Github, House, Network, TrendingUp, Zap } from "lucide-react";
+import { BrainCircuit, Info, MessageCircle } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
@@ -15,15 +15,13 @@ export default function Header() {
           <span>NEURAL<span className="brand-accent">GRAM</span></span>
         </Link>
         <div className="topbar-right">
-          <nav className="top-nav" aria-label="Primary navigation">
-            <Link className={location.pathname === "/learn/neuron" ? "nav-link active" : "nav-link"} to="/learn/neuron" aria-current={location.pathname === "/learn/neuron" ? "page" : undefined}><House size={14} /> Neuron</Link>
-            <Link className={location.pathname === "/learn/architecture" ? "nav-link active" : "nav-link"} to="/learn/architecture" aria-current={location.pathname === "/learn/architecture" ? "page" : undefined}><Network size={14} /> Architecture</Link>
-            <Link className={location.pathname === "/learn/forward-pass" ? "nav-link active" : "nav-link"} to="/learn/forward-pass" aria-current={location.pathname === "/learn/forward-pass" ? "page" : undefined}><Zap size={14} /> Forward</Link>
-            <Link className={location.pathname === "/learn/tokenizers" ? "nav-link active" : "nav-link"} to="/learn/tokenizers" aria-current={location.pathname === "/learn/tokenizers" ? "page" : undefined}><Binary size={14} /> Tokenizers</Link>
-            <Link className={location.pathname === "/learn/training" ? "nav-link active" : "nav-link"} to="/learn/training" aria-current={location.pathname === "/learn/training" ? "page" : undefined}><TrendingUp size={14} /> Training</Link>
-            <Link className={location.pathname === "/learn/backpropagation" ? "nav-link active" : "nav-link"} to="/learn/backpropagation" aria-current={location.pathname === "/learn/backpropagation" ? "page" : undefined}><GitBranch size={14} /> Backprop</Link>
-            <Link className={location.pathname === "/learn/reinforcement-learning" ? "nav-link active" : "nav-link"} to="/learn/reinforcement-learning" aria-current={location.pathname === "/learn/reinforcement-learning" ? "page" : undefined}><Bot size={14} /> RL</Link>
-            <a className="nav-link source-link" href="https://github.com/ThunderZyro/Neuralgram" target="_blank" rel="noreferrer"><Github size={14} /> Source</a>
+          <nav className="top-nav" aria-label="Project navigation">
+            <Link className={location.pathname === "/about" ? "nav-link active" : "nav-link"} to="/about" aria-current={location.pathname === "/about" ? "page" : undefined}>
+              <Info size={14} /> <span>About</span>
+            </Link>
+            <Link className={location.pathname === "/feedback" ? "nav-link active" : "nav-link"} to="/feedback" aria-current={location.pathname === "/feedback" ? "page" : undefined}>
+              <MessageCircle size={14} /> <span>Feedback</span>
+            </Link>
           </nav>
           <button
             type="button"
@@ -38,7 +36,7 @@ export default function Header() {
             <small>{settings.nerdMode ? "ON" : "OFF"}</small>
           </button>
         </div>
-        </header>
+      </header>
     </>
   );
 }

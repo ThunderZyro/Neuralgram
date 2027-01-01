@@ -4,7 +4,7 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 
 **Live:** https://thunderzyro.github.io/Neuralgram/  
 **Source:** https://github.com/ThunderZyro/Neuralgram  
-**Release:** v1.1.0
+**Release:** v1.1.1
 
 ## Learning modules
 
@@ -17,6 +17,10 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 | **Training** | Train a multi-layer network on XOR, circle, and linear datasets |
 | **Backpropagation** | Trace gradients through a fixed network, one sample at a time |
 | **Reinforcement Learning** | Teach an agent to navigate a grid with Q-learning |
+
+## About and feedback
+
+The About page summarizes the project and links to all seven modules. The Feedback page hosts a shared GitHub-backed comment thread for bug reports and improvement ideas. Comments are public and posting requires a GitHub account.
 
 ## Reinforcement Learning
 
