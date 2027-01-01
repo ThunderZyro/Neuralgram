@@ -151,7 +151,7 @@ export default function ForwardPassPage() {
             </div>
             <div className="nerd-equation-block">
               <span>Affine operator dimensions</span>
-              <code>W⁽ˡ⁾ ∈ ℝⁿˡ × ⁿˡ⁻¹</code>
+              <code>W⁽ˡ⁾ ∈ ℝ^(nₗ × nₗ₋₁)</code>
               <p>Every matrix multiplication maps the previous representation into the dimensionality of the destination layer.</p>
             </div>
             <div className="nerd-equation-block">
