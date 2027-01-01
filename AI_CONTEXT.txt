@@ -6,8 +6,8 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Primary maintainer: ThunderZyro
-Current release: 1.0.0
-Package version: 1.0.0
+Current release: 1.1.0
+Package version: 1.1.0
 Hosting: GitHub Pages
 Production site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
@@ -36,13 +36,14 @@ Neuralgram is a compact, interactive visual lab for learning neural networks
 and language-model foundations.
 
 - Keep the interface minimal, beginner-friendly, and consistent across modules.
-- The application has SIX learning modules, in this order:
+- The application has SEVEN learning modules, in this order:
   1. Neuron
   2. Architecture
   3. Forward Pass
   4. Tokenizers
   5. Training
   6. Backpropagation
+  7. Reinforcement Learning
 - Keep this module order consistent in the home page and documentation.
 - Avoid repeated module/version labels and unnecessary explanatory copy.
 - Optional teaching copy belongs behind the shared Extra explanations setting.
@@ -61,8 +62,8 @@ CURRENT IMPLEMENTATION
 
 1. Home
    - Route: /.
-   - Six compact module cards, in this order: Neuron, Architecture,
-     Forward Pass, Tokenizers, Training, Backpropagation.
+   - Seven compact module cards, in this order: Neuron, Architecture,
+     Forward Pass, Tokenizers, Training, Backpropagation, Reinforcement Learning.
    - Extra module descriptions are hidden unless Extra explanations is enabled.
 
 2. Neuron Explorer
@@ -147,6 +148,27 @@ CURRENT IMPLEMENTATION
 - The retired single-linear-model implementation and its dedicated tests were removed:
   src/utils/training.js and tests/training.test.js are no longer present.
 
+8. Reinforcement Learning Playground
+   - Route: /learn/reinforcement-learning.
+   - A 5 × 5 deterministic grid-world environment with fixed start, goal, and
+     blocked cells.
+   - Manual directional controls let the user inspect state transitions and
+     immediate rewards without changing the learned Q-table.
+   - Q-learning agent supports batches of 10, 100, or 500 training episodes.
+   - Uses ε-greedy exploration with a decaying exploration rate, fixed learning
+     rate and discount factor, and a tabular action-value function.
+   - Displays episode count, success rate, exploration rate, best successful
+     route, current-state Q-values, last episode reward, and step count.
+   - Reset agent preserves learned values; Reset learning initializes a new
+     deterministic agent.
+   - Nerd Mode exposes the Bellman Q-learning update, exploration schedule,
+     state/action dimensions, and empirical success count.
+   - Manual movement does not update Q; automated training episodes do.
+   - Engine: src/utils/reinforcementLearning.js; tests:
+     tests/reinforcementLearning.test.js.
+   - This is a compact tabular Q-learning demonstration, not a general-purpose
+     reinforcement-learning framework.
+
 7. Backpropagation Explorer
    - Route: /learn/backpropagation.
    - Fixed fully connected architecture: 2 input values, hidden layers of 3 and 2
@@ -168,7 +190,7 @@ CURRENT IMPLEMENTATION
    - Calculation engine: src/utils/backpropagation.js.
    - This is a numerical backpropagation lesson, not a dataset-training system.
 
-8. Global Nerd Mode
+9. Global Nerd Mode
    - Upper-right header toggle labelled Nerd Mode, with active ON/OFF state.
    - Disabled by default; persisted in the existing localStorage preferences.
    - Replaces beginner-facing page titles and selected labels with technical terminology.
@@ -187,7 +209,7 @@ CURRENT IMPLEMENTATION
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
-9. Shared site preferences
+10. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -198,7 +220,7 @@ CURRENT IMPLEMENTATION
    - Default lesson view: Visual or Math.
    - Preferences are persisted in localStorage, including the Nerd Mode boolean.
 
-10. Accessibility and interaction polish
+11. Accessibility and interaction polish
    - A keyboard-visible Skip to content link targets the main content region on
      every route.
    - The active lesson navigation link exposes aria-current="page".
@@ -226,6 +248,7 @@ ROUTES
 - /learn/tokenizers — Tokenizers
 - /learn/training — Training
 - /learn/backpropagation — Backpropagation Explorer
+- /learn/reinforcement-learning — Reinforcement Learning Playground
 
 IMPORTANT FILES
 ---------------
@@ -262,6 +285,7 @@ Pages:
 - src/pages/TokenizersPage.jsx
 - src/pages/TrainingPage.jsx
 - src/pages/BackpropagationPage.jsx
+- src/pages/ReinforcementLearningPage.jsx
 
 Utilities:
 - src/utils/forwardPass.js
@@ -269,6 +293,7 @@ Utilities:
 - src/utils/tokenizer.js
 - src/utils/networkTraining.js
 - src/utils/backpropagation.js
+- src/utils/reinforcementLearning.js
 
 Tests:
 - tests/activation.test.js
@@ -277,19 +302,20 @@ Tests:
 - tests/tokenizer.test.js
 - tests/networkTraining.test.js
 - tests/backpropagation.test.js
+- tests/reinforcementLearning.test.js
 
 NOT IMPLEMENTED / KNOWN LIMITATIONS
 -----------------------------------
 - Exact production BPE, WordPiece, or Unigram tokenization.
 - Network Training is limited to the built-in XOR, circle, and linear datasets with full-batch gradient descent; it is not a general-purpose ML framework.
 - The Backpropagation Explorer still evaluates one sample at a time and is separate from the dataset trainer.
-- Reinforcement-learning lessons and an interactive agent playground.
+- Function approximation, continuous-state environments, and policy-gradient algorithms.
 - Server-side parameter storage, saved user presets, accounts, or cloud sync.
 - A project license (none selected yet).
 
 ROADMAP
 -------
-1. v1.1 — Reinforcement-learning introduction and agent playground.
+1. v1.2 — Future milestone to be defined.
 
 DEVELOPMENT RULES
 -----------------
@@ -355,8 +381,8 @@ PREVIOUS RELEASE VERIFICATION — v0.9.3
 - Result: 53 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
   deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 
-LATEST RELEASE VERIFICATION
----------------------------
+PREVIOUS RELEASE VERIFICATION — v1.0.0
+--------------------------------------
 - Release: v1.0.0
 - PR #10: https://github.com/ThunderZyro/Neuralgram/pull/10
 - Merge commit: d2425b2bd4b1804a041f8841a59318fcebd0ece1
@@ -365,4 +391,8 @@ LATEST RELEASE VERIFICATION
 - Result: 50 tests passed, 0 failed; Vite production build succeeded; GitHub Pages
   deployment completed successfully for https://thunderzyro.github.io/Neuralgram/.
 
+LATEST RELEASE VERIFICATION
+---------------------------
+- Release: v1.1.0
+- Status: implementation and tests in progress; merge and deployment pending.
 END OF HANDOFF
