@@ -6,10 +6,13 @@ PROJECT
 Name: Neuralgram
 Repository: https://github.com/ThunderZyro/Neuralgram
 Owner / primary user: ThunderZyro
-Current version: 0.3.0
+Current version: 0.5.0 (implementation preview branch)
 Hosting: GitHub Pages
 Site: https://thunderzyro.github.io/Neuralgram/
 Default branch: main
+Current implementation branch: feature/v0.4-forward-propagation
+Review: Draft pull request #1 contains v0.4 and v0.5 work.
+Production main is unchanged until the PR is merged.
 
 PURPOSE
 -------
@@ -18,11 +21,11 @@ through editable diagrams, signal animations, short explanations, and optional
 equations. The intended audience includes beginners. Keep explanations concrete
 and avoid assuming advanced algebra knowledge.
 
-CURRENT STATUS — IMPLEMENTED IN V0.3
+CURRENT STATUS — V0.5 IMPLEMENTATION
 -----------------------------------
 1. Minimal home page
-   - Compact introduction and two module cards.
-   - Links to the Neuron Explorer and Network Architecture Explorer.
+   - Compact introduction and three module cards.
+   - Links to Neuron Explorer, Network Architecture, and Forward Pass.
 
 2. Neuron Explorer
    - Route: /learn/neuron, within the HashRouter URL.
@@ -39,13 +42,40 @@ CURRENT STATUS — IMPLEMENTED IN V0.3
    - Editable neuron count per hidden layer: 1–6 neurons.
    - Editable output layer: 1–4 neurons.
    - SVG network diagram redraws nodes and fully connected links between
-     each adjacent pair of layers when architecture controls change.
-   - Signal animations between layers respect the animation preference.
-   - Click or keyboard-select any neuron to inspect its layer and role.
+     each adjacent pair when architecture controls change.
+   - Signal animations respect the animation preference.
+   - Click or keyboard-select neurons to inspect their layer and role.
    - Live summary of layer sizes, total neuron count, and connection count.
-   - Reset architecture control.
+   - "Run forward pass" carries the current layer sizes into the simulator.
 
-4. Ten themes
+4. Forward Pass Simulator
+   - Route: /learn/forward-pass, within the HashRouter URL.
+   - Can be opened directly with a default example network or launched from
+     Architecture Explorer with the current architecture.
+   - Calculates one neuron at a time, from the first hidden layer to output.
+   - SVG network displays input values, computed activations, and pending nodes.
+   - Signal animation highlights the active incoming connections.
+   - Visual and Math calculation modes show products, weighted sum, bias,
+     pre-activation value, and final activation.
+   - Playback supports Play, Pause, Next, Previous, Replay, and Reset.
+   - Respects diagram-label and animation preferences.
+
+5. Editable parameters (v0.5)
+   - Input values can be edited in the parameter editor.
+   - Every connection weight between adjacent layers can be edited.
+   - Every non-input neuron bias can be edited.
+   - Weights are stored by destination layer, destination neuron, and source
+     neuron. Biases are stored by destination layer and neuron.
+   - Values are bounded to -10 through 10.
+   - All changes recalculate the complete network immediately.
+   - The playback position resets after a parameter edit so the next pass uses
+     the new values consistently.
+   - Reset parameters restores deterministic example inputs, weights, and biases.
+   - Edited values are session-only and are not persisted after refresh or route
+     changes.
+   - ReLU is currently used for all non-input layers.
+
+6. Ten themes
    - Neural Dark
    - Arctic Light
    - Violet Nebula
@@ -57,14 +87,14 @@ CURRENT STATUS — IMPLEMENTED IN V0.3
    - Cyber Lime
    - Midnight Gold
 
-5. Shared settings
+7. Shared settings
    - Bottom-left settings dock on every route.
    - Theme selection across all ten themes.
    - Font size: 90% to 120%.
    - Animation intensity: Reduced, Standard, Full.
    - Diagram labels toggle.
    - Default explanation: Visual or Math.
-   - Preferences saved to localStorage and applied across routes.
+   - Display preferences saved to localStorage and applied across routes.
 
 TECH STACK
 -----------
@@ -75,48 +105,47 @@ TECH STACK
 - KaTeX and react-katex for math typesetting
 - lucide-react
 - CSS custom properties and data-theme selectors for themes
-- Space Grotesk and JetBrains Mono fonts
+- Node.js built-in test runner
 
 ROUTES
 ------
 - / — Home
 - /learn/neuron — Neuron Explorer
 - /learn/architecture — Network Architecture Explorer
+- /learn/forward-pass — Forward Pass Simulator
 
-The production URLs use the HashRouter fragment:
+Production URLs use the HashRouter fragment:
 - https://thunderzyro.github.io/Neuralgram/#/learn/neuron
 - https://thunderzyro.github.io/Neuralgram/#/learn/architecture
-
-DEPLOYMENT
-----------
-- vite.config.js sets base to /Neuralgram/.
-- Keep HashRouter; do not change to BrowserRouter without adding an appropriate
-  GitHub Pages fallback strategy.
-- GitHub Actions workflow: .github/workflows/deploy.yml.
-- The workflow installs dependencies, runs npm run build, and deploys dist/.
-- GitHub Pages must use GitHub Actions as the deployment source.
+- https://thunderzyro.github.io/Neuralgram/#/learn/forward-pass
 
 IMPORTANT FILES
 ---------------
-- src/App.jsx                         App shell and routes.
-- src/main.jsx                        React entry, ThemeProvider and HashRouter.
-- src/pages/HomePage.jsx              Minimal module launcher.
-- src/pages/NeuronPage.jsx            Neuron lesson.
-- src/pages/ArchitecturePage.jsx      Network architecture controls and inspector.
-- src/components/Header.jsx           Main navigation.
-- src/components/NeuronDiagram.jsx    Existing neuron SVG diagram.
-- src/components/NetworkCanvas.jsx    Dynamic multi-layer architecture SVG.
-- src/components/SettingsPanel.jsx    Shared preferences panel.
-- src/context/ThemeContext.jsx        Preference state and localStorage persistence.
-- src/themes/themes.js                Ten theme names and swatches.
-- src/styles.css                      Design system, theme variables and responsive UI.
-- README.md                           User-facing project documentation.
+- src/App.jsx                           App shell and routes.
+- src/main.jsx                          React entry, ThemeProvider and HashRouter.
+- src/pages/HomePage.jsx                Minimal module launcher.
+- src/pages/NeuronPage.jsx              Neuron lesson.
+- src/pages/ArchitecturePage.jsx        Architecture controls and run action.
+- src/pages/ForwardPassPage.jsx         Forward pass playback and parameter state.
+- src/components/Header.jsx             Main navigation.
+- src/components/NeuronDiagram.jsx      Single-neuron SVG diagram.
+- src/components/NetworkCanvas.jsx     Architecture SVG.
+- src/components/ForwardPassCanvas.jsx Animated forward-pass SVG.
+- src/components/CalculationPanel.jsx   Per-neuron calculation display.
+- src/components/ParameterEditor.jsx  Editable inputs, weights, and biases.
+- src/components/PlaybackControls.jsx  Simulation playback.
+- src/components/SettingsPanel.jsx     Shared preferences panel.
+- src/context/ThemeContext.jsx          Preference state and localStorage.
+- src/themes/themes.js                  Ten theme definitions.
+- src/utils/forwardPass.js              Parameter normalization and calculations.
+- src/styles.css                        Design system and responsive styles.
+- tests/forwardPass.test.js             Calculation and parameter tests.
+- README.md                              User-facing project documentation.
 
 NOT IMPLEMENTED YET
 -------------------
-- Forward propagation step-by-step simulator.
-- Editable numeric input values, weights, and biases with live calculations.
-- Activation-function explorer (ReLU, sigmoid, tanh, etc.).
+- Activation selector and sigmoid / tanh options; all layers currently use ReLU.
+- Parameter persistence or reusable saved network presets.
 - Loss-function visualizer.
 - Gradient descent playground.
 - Backpropagation animation.
@@ -125,18 +154,15 @@ NOT IMPLEMENTED YET
 - User-provided image integration (no user images have been supplied).
 - Custom backgrounds and sound effects.
 - User accounts, cloud sync, or server-side preference storage.
-- License file (a license has not been selected).
+- License file (a license has not been selected yet).
 
 ROADMAP
 -------
-1. v0.4 — Forward propagation: animate signals through layers and explain each
-   neuron's calculation as it happens.
-2. v0.5 — Interactive inputs, weights, and bias with visible calculations.
-3. v0.6 — Activation functions and their effects on outputs.
-4. v0.7 — Loss functions and gradient descent.
-5. v0.8 — Backpropagation visualization.
-6. v0.9 — Training playground and simple datasets.
-7. v1.0 — Reinforcement learning introduction and a small agent playground.
+1. v0.6 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
+2. v0.7 — Loss functions and gradient descent.
+3. v0.8 — Backpropagation visualization.
+4. v0.9 — Training playground with simple datasets.
+5. v1.0 — Reinforcement learning introduction and a small agent playground.
 
 DEVELOPMENT RULES
 -----------------
@@ -148,7 +174,7 @@ DEVELOPMENT RULES
 - Explain ideas in simple language before introducing equations.
 - Offer Visual and Math modes where useful.
 - Do not add controls that do not work.
-- Preserve settings across routes and refreshes.
+- Preserve display settings across routes and refreshes.
 - Respect the animation preference and the operating system's reduced-motion
   preference.
 - Do not add user-supplied images until the owner supplies and approves them.
@@ -159,14 +185,16 @@ DEVELOPMENT RULES
 
 BUILD / VERIFICATION
 --------------------
-Local verification:
+Run locally:
     npm install
+    npm test
     npm run build
 
-Run locally:
-    npm run dev
+The build-only CI workflow runs on main and feature branches. The Pages
+deployment workflow only deploys pushes to main. Do not deploy a preview branch
+to the production Pages site.
 
-Before reporting completion, verify the production build or GitHub Actions
-build result and report any unverified items honestly.
+Before reporting completion, verify both the automated tests and production
+build, and report any unverified items honestly.
 
 END OF HANDOFF

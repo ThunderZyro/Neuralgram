@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { ArrowRight, Minus, Play, Plus, RotateCcw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import NetworkCanvas from "../components/NetworkCanvas.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 
@@ -17,6 +18,7 @@ function CountControl({ label, value, min, max, onChange }) {
 
 export default function ArchitecturePage() {
   const { settings } = useThemeSettings();
+  const navigate = useNavigate();
   const [inputCount, setInputCount] = useState(3);
   const [hiddenLayerCount, setHiddenLayerCount] = useState(2);
   const [hiddenNeuronCount, setHiddenNeuronCount] = useState(3);
@@ -51,11 +53,26 @@ export default function ArchitecturePage() {
     setSelectedNode("0:0");
   };
 
+  const runForwardPass = () => {
+    navigate("/learn/forward-pass", {
+      state: {
+        architecture: {
+          inputCount,
+          hiddenSizes: Array.from({ length: hiddenLayerCount }, () => hiddenNeuronCount),
+          outputCount,
+        },
+      },
+    });
+  };
+
   return (
     <main className="main-content workspace-page">
       <div className="page-heading">
         <div><span className="eyebrow"><span className="eyebrow-line" /> MODULE 02</span><h1>Network <span>Architecture.</span></h1><p>Change the layers and inspect any neuron.</p></div>
-        <span className="version-chip">V0.3</span>
+        <div className="architecture-heading-actions">
+          <button type="button" className="run-forward-button" onClick={runForwardPass}><Play size={14} fill="currentColor" /> Run forward pass <ArrowRight size={15} /></button>
+          <span className="version-chip">V0.3</span>
+        </div>
       </div>
 
       <section className="architecture-layout">

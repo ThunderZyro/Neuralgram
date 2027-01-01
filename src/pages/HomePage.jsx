@@ -1,4 +1,4 @@
-import { ArrowUpRight, BrainCircuit, Layers3, Network } from "lucide-react";
+import { ArrowUpRight, BrainCircuit, Layers3, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function ModuleCard({ number, title, description, icon: Icon, to, status }) {
@@ -32,11 +32,12 @@ export default function HomePage() {
       <section className="module-section">
         <div className="section-heading">
           <div><span className="section-kicker">LEARNING MODULES</span><h2>Choose where to start</h2></div>
-          <span className="module-count">02 MODULES</span>
+          <span className="module-count">03 MODULES</span>
         </div>
         <div className="module-grid">
           <ModuleCard number="01" title="Neuron Explorer" description="Inspect neurons, inputs and signals." icon={BrainCircuit} to="/learn/neuron" status="AVAILABLE" />
-          <ModuleCard number="02" title="Network Architecture" description="Build a network with connected layers." icon={Layers3} to="/learn/architecture" status="NEW IN 0.3" />
+          <ModuleCard number="02" title="Network Architecture" description="Build a network with connected layers." icon={Layers3} to="/learn/architecture" status="V0.3" />
+          <ModuleCard number="03" title="Forward Pass" description="Watch values travel through a network." icon={Play} to="/learn/forward-pass" status="NEW IN 0.4" />
         </div>
       </section>
 
