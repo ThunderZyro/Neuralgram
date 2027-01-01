@@ -537,6 +537,17 @@ H. Navigation, UX, and accessibility
   main commit succeeds before release status is marked deployed.
 - README.md, AI_CONTEXT.txt, and release notes describe only implemented behavior.
 
+8.0.0 implementation status
+1. Foundation — IMPLEMENTED ON feature/v8-foundation (validation pending):
+   - Added src/utils/tensor.js with finite vector/matrix shape checks, deterministic
+     seeded random generation, transpose, matrix multiplication, vector addition,
+     and LayerNorm with explicit scale/shift parameters.
+   - Added src/utils/modelConfig.js with versioned dense/transformer configuration
+     validation, explicit dimension constraints, and deterministic default configs.
+   - Added tests/modelFoundation.test.js for shapes, deterministic seeds, matrix
+     operations, LayerNorm, configuration round trips, and invalid configurations.
+   - This work is not yet merged or deployed. CI and production build are pending.
+
 8.0.0 implementation order
 1. Foundation: shared tensor utilities, deterministic random source, shape checks,
    numerical tests, and versioned model configuration schema.
