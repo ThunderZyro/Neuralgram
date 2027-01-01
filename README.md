@@ -1,10 +1,10 @@
 # Neuralgram
 
-A minimal, interactive lab for neural networks and language-model foundations.
+A minimal, interactive lab for neural networks, language-model foundations, and reinforcement learning.
 
 **Live:** https://thunderzyro.github.io/Neuralgram/  
 **Source:** https://github.com/ThunderZyro/Neuralgram  
-**Release:** v1.0.0
+**Release:** v1.1.0
 
 ## Learning modules
 
@@ -16,6 +16,11 @@ A minimal, interactive lab for neural networks and language-model foundations.
 | **Tokenizers** | Compare word, character, and custom subword tokenization |
 | **Training** | Train a multi-layer network on XOR, circle, and linear datasets |
 | **Backpropagation** | Trace gradients through a fixed network, one sample at a time |
+| **Reinforcement Learning** | Teach an agent to navigate a grid with Q-learning |
+
+## Reinforcement Learning
+
+Explore the agent/environment loop in a 5×5 grid world. Move the agent manually, train it for 10, 100, or 500 episodes, inspect its action values, and see its best learned route. The playground uses tabular Q-learning with an ε-greedy exploration policy.
 
 ## Nerd Mode
 
@@ -46,17 +51,11 @@ Tests use Node.js's built-in test runner.
 
 ## Scope
 
-Network Training uses three small educational datasets and full-batch gradient descent; it is not a general-purpose ML framework. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
-
-## Roadmap
-
-- **v1.1:** Reinforcement-learning introduction and an interactive agent.
+The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
 
 ## Deployment
 
 Merges to `main` run CI and deploy the production site to GitHub Pages.
-
-v1.0.0 passed **50 tests**, the production build, and GitHub Pages deployment. [PR #10](https://github.com/ThunderZyro/Neuralgram/pull/10) · [Main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53130761645) · [Deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53130761665).
 
 ## License
 
