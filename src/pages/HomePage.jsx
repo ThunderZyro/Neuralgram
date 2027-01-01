@@ -24,7 +24,7 @@ export default function HomePage() {
   );
 
   return (
-    <main className={"main-content home-page" + (settings.nerdMode ? " nerd-home" : "")}>
+    <main id="main-content" tabIndex={-1} className={"main-content home-page" + (settings.nerdMode ? " nerd-home" : "")}>
       <section className="home-hero home-hero-minimal">
         <div className="eyebrow"><span className="eyebrow-line" /> {settings.nerdMode ? "NEURALGRAM / COMPUTATIONAL SYSTEMS" : "NEURALGRAM"}</div>
         <h1 className="selectable-text">{settings.nerdMode ? <>Mathematical <span>substrates.</span></> : <>Learn how models <span>work.</span></>}</h1>

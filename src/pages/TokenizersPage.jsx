@@ -83,7 +83,7 @@ export default function TokenizersPage() {
   const selectedMode = MODE_OPTIONS.find((item) => item.id === mode);
 
   return (
-    <main className="main-content workspace-page tokenizer-page">
+    <main id="main-content" tabIndex={-1} className="main-content workspace-page tokenizer-page">
       <div className="page-heading">
         <div>
           <h1 className="selectable-text">{settings.nerdMode ? <>Lexical <span>Segmentation.</span></> : <>Tokenizers<span>.</span></>}</h1>

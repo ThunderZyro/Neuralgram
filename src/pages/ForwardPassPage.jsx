@@ -118,7 +118,7 @@ export default function ForwardPassPage() {
   };
 
   return (
-    <main className="main-content workspace-page">
+    <main id="main-content" tabIndex={-1} className="main-content workspace-page">
       <div className="page-heading">
         <div>
           <h1 className="selectable-text">{settings.nerdMode ? <>Layerwise <span>Propagation.</span></> : <>Forward <span>Pass.</span></>}</h1>

@@ -28,22 +28,24 @@ function SettingToggle({ label, checked, onChange }) {
 export default function SettingsPanel() {
   const [open, setOpen] = useState(false);
   const { settings, updateSetting, resetSettings } = useThemeSettings();
+  const reduceMotion = settings.animationIntensity === "reduced";
 
   return (
     <div className="settings-dock">
       <AnimatePresence>
         {open && (
           <motion.aside
+            id="settings-panel"
             className="settings-panel"
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: reduceMotion ? 0 : 0.16 }}
             aria-label="Neuralgram settings"
           >
             <div className="settings-heading">
               <div><span className="panel-label">SITE-WIDE</span><h2>Preferences</h2></div>
-              <button className="icon-button" onClick={() => setOpen(false)} aria-label="Close settings"><X size={16} /></button>
+              <button type="button" className="icon-button" onClick={() => setOpen(false)} aria-label="Close settings"><X size={16} /></button>
             </div>
 
             <section className="settings-section">
@@ -100,11 +102,11 @@ export default function SettingsPanel() {
                 <option value="math">Math</option>
               </SettingSelect>
             </section>
-            <button className="reset-settings" onClick={resetSettings}><RotateCcw size={14} /> Reset preferences</button>
+            <button type="button" className="reset-settings" onClick={resetSettings}><RotateCcw size={14} /> Reset preferences</button>
           </motion.aside>
         )}
       </AnimatePresence>
-      <button className={"settings-trigger" + (open ? " is-open" : "")} onClick={() => setOpen((value) => !value)} aria-label={open ? "Close settings" : "Open settings"} aria-expanded={open}>
+      <button type="button" className={"settings-trigger" + (open ? " is-open" : "")} onClick={() => setOpen((value) => !value)} aria-label={open ? "Close settings" : "Open settings"} aria-expanded={open} aria-controls="settings-panel">
         {open ? <X size={18} /> : <Settings size={18} />}<span>Settings</span>
       </button>
     </div>

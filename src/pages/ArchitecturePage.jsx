@@ -78,7 +78,7 @@ export default function ArchitecturePage() {
   };
 
   return (
-    <main className="main-content workspace-page">
+    <main id="main-content" tabIndex={-1} className="main-content workspace-page">
       <div className="page-heading">
         <div>
           <h1 className="selectable-text">{settings.nerdMode ? <>Feedforward <span>Topology.</span></> : <>Network <span>Architecture.</span></>}</h1>

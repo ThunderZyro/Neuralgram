@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
   color-scheme: dark;
   --root-font-size: 16px;
@@ -99,7 +97,9 @@ body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--bg); co
 body, button, input, select { font-family: "Space Grotesk", sans-serif; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
 button, select { color: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, .network-node:focus-visible, .neuron-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .network-node:focus-visible, .neuron-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.skip-link { position: absolute; top: 8px; left: 8px; z-index: 40; padding: 9px 12px; transform: translateY(-160%); border: 1px solid var(--accent); border-radius: 8px; color: var(--text); background: var(--surface-raised); font-size: .75rem; font-weight: 600; transition: transform .16s ease; }
+.skip-link:focus { transform: translateY(0); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 .app-shell { min-height: 100vh; overflow: clip; background: var(--bg); }
