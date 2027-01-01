@@ -66,7 +66,7 @@ The transformer playground uses a small fixed vocabulary, four-dimensional demo 
 
 Merges to `main` run CI and deploy the production site to GitHub Pages.
 
-v1.2.0 verification is recorded after CI and GitHub Pages deployment complete.
+v1.2.0 passed **70 tests**, the production build, and GitHub Pages deployment. [PR #16](https://github.com/ThunderZyro/Neuralgram/pull/16) · [Main CI](https://github.com/ThunderZyro/Neuralgram/actions/runs/53137046562) · [Deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53137046685).
 
 ## License
 
