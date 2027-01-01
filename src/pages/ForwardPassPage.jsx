@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Network } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import ActivationLab from "../components/ActivationLab.jsx";
 import CalculationPanel from "../components/CalculationPanel.jsx";
 import ForwardPassCanvas from "../components/ForwardPassCanvas.jsx";
 import ParameterEditor from "../components/ParameterEditor.jsx";
@@ -28,9 +29,11 @@ export default function ForwardPassPage() {
   const parameters = parameterState?.architectureKey === architectureKey
     ? parameterState.value
     : defaultParameters;
+  const [activationFunction, setActivationFunction] = useState("relu");
+
   const model = useMemo(
-    () => createForwardPass(architecture, parameters),
-    [architecture, parameters]
+    () => createForwardPass(architecture, parameters, activationFunction),
+    [architecture, parameters, activationFunction]
   );
   const [stepIndex, setStepIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -127,6 +130,11 @@ export default function ForwardPassPage() {
         <span>{model.totalNeurons} neurons</span>
         <span>{model.connectionCount.toLocaleString()} connections</span>
       </div>
+
+      <ActivationLab
+        activation={activationFunction}
+        onActivationChange={setActivationFunction}
+      />
 
       <ParameterEditor
         model={model}

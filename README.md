@@ -4,6 +4,16 @@
 
 Explore neurons, build networks, follow calculations, and experiment with text tokenization.
 
+## v0.7.0 — Activation functions
+
+### Activation lab
+
+- Choose ReLU, sigmoid, or tanh for every non-input layer in the Forward Pass simulator.
+- Compare the three functions on separate, correctly scaled curves.
+- Move the probe value to compare their exact outputs at the same input.
+- The calculation panel displays the selected activation and its matching equation.
+- ReLU remains the default; the selection recalculates the full network.
+
 ## v0.6.1 — Minimal pages and customization
 
 - Simplified all learning pages and removed repeated module/version badges, live labels, footers, and explanations.
@@ -26,7 +36,7 @@ Explore neurons, build networks, follow calculations, and experiment with text t
 
 Open **Settings** to customize the theme, spacing, font size, animation intensity and speed, diagram labels, extra explanations, and the default Visual / Math view.
 
-The custom subword tokenizer is an educational greedy longest-match demo, not an exact BPE, WordPiece, or Unigram implementation. The neural network simulator currently uses ReLU for non-input layers.
+The custom subword tokenizer is an educational greedy longest-match demo, not an exact BPE, WordPiece, or Unigram implementation. The Forward Pass simulator supports ReLU, sigmoid, and tanh activation functions. The selected function is applied uniformly to all hidden and output layers; ReLU is the default.
 
 ## Live site
 
@@ -99,7 +109,6 @@ Requires Node.js and npm.
 
 ## Roadmap
 
-- v0.7 — Activation-function selector and ReLU / sigmoid / tanh comparisons.
 - v0.8 — Loss functions and gradient descent.
 - v0.9 — Backpropagation visualization.
 - v1.0 — Training playground with simple datasets.

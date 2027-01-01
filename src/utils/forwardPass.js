@@ -6,6 +6,50 @@ const DEFAULT_ARCHITECTURE = {
 
 const round = (value) => Math.round((value + Number.EPSILON) * 10000) / 10000;
 
+export const ACTIVATION_FUNCTIONS = Object.freeze({
+  relu: {
+    label: "ReLU",
+    formula: "max(0, z)",
+    description: "Sets negative values to zero and keeps positive values unchanged.",
+  },
+  sigmoid: {
+    label: "Sigmoid",
+    formula: "1 / (1 + e^(-z))",
+    description: "Squashes every value into a range strictly between 0 and 1.",
+  },
+  tanh: {
+    label: "Tanh",
+    formula: "tanh(z)",
+    description: "Squashes values into a range from -1 to 1 and is centered around zero.",
+  },
+});
+
+export function normalizeActivation(activation = "relu") {
+  return Object.prototype.hasOwnProperty.call(ACTIVATION_FUNCTIONS, activation)
+    ? activation
+    : "relu";
+}
+
+export function applyActivation(value, activation = "relu") {
+  const z = Number(value);
+  if (!Number.isFinite(z)) return 0;
+
+  switch (normalizeActivation(activation)) {
+    case "sigmoid":
+      // This branch form avoids overflow for large negative inputs.
+      if (z >= 0) return 1 / (1 + Math.exp(-z));
+      {
+        const exp = Math.exp(z);
+        return exp / (1 + exp);
+      }
+    case "tanh":
+      return Math.tanh(z);
+    case "relu":
+    default:
+      return Math.max(0, z);
+  }
+}
+
 function boundedInteger(value, fallback, min, max) {
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
@@ -114,9 +158,10 @@ export function normalizeParameters(inputArchitecture, inputParameters = {}) {
   return { inputValues, weights, biases };
 }
 
-export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inputParameters) {
+export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inputParameters, activation = "relu") {
   const architecture = normalizeArchitecture(inputArchitecture);
   const parameters = normalizeParameters(architecture, inputParameters);
+  const selectedActivation = normalizeActivation(activation);
   const inputValues = [...parameters.inputValues];
   const layerDefinitions = [
     { id: "input", label: "Input", kind: "input", count: architecture.inputCount },
@@ -159,7 +204,7 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inpu
 
       const weightedSum = runningTotal;
       const z = round(weightedSum + bias);
-      const activation = round(Math.max(0, z));
+      const activation = round(applyActivation(z, selectedActivation));
 
       steps.push({
         index: steps.length,
@@ -174,7 +219,10 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inpu
         bias,
         z,
         activation,
-        activationName: "ReLU",
+        activationId: selectedActivation,
+        activationName: ACTIVATION_FUNCTIONS[selectedActivation].label,
+        activationFormula: ACTIVATION_FUNCTIONS[selectedActivation].formula,
+        activationDescription: ACTIVATION_FUNCTIONS[selectedActivation].description,
       });
       nextValues.push(activation);
     }
@@ -184,6 +232,7 @@ export function createForwardPass(inputArchitecture = DEFAULT_ARCHITECTURE, inpu
 
   return {
     architecture,
+    activation: selectedActivation,
     parameters,
     layers: layerDefinitions,
     inputValues,

@@ -1040,3 +1040,177 @@ button { font: inherit; }
   .tokenizer-advanced .tokenizer-config-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tokenizer-section-heading .tokenizer-reset { padding: 0 8px; }
 }
+
+
+/* v0.7.0 — Activation function comparison lab */
+.activation-lab-card {
+  margin: 0 0 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.activation-lab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.activation-lab-header h2 {
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: .9rem;
+}
+.activation-select-field {
+  display: grid;
+  min-width: 145px;
+  gap: 5px;
+}
+.activation-select-field > span {
+  color: var(--muted);
+  font: .55rem "JetBrains Mono", monospace;
+}
+.activation-select-field select {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  background: var(--surface-soft);
+  font: .66rem "JetBrains Mono", monospace;
+}
+.activation-probe {
+  display: grid;
+  grid-template-columns: auto minmax(100px, 1fr);
+  align-items: center;
+  gap: 7px 14px;
+  margin: 12px 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.activation-probe label {
+  color: var(--muted);
+  font-size: .65rem;
+}
+.activation-probe label strong {
+  color: var(--accent);
+  font-family: "JetBrains Mono", monospace;
+}
+.activation-probe input { width: 100%; accent-color: var(--accent); }
+.activation-probe-hints {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  color: var(--faint);
+  font: .52rem "JetBrains Mono", monospace;
+}
+.activation-curve-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.activation-curve-card {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.activation-curve-card.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface-soft));
+}
+.activation-curve-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.activation-curve-heading strong {
+  color: var(--text);
+  font-size: .73rem;
+}
+.activation-curve-heading span {
+  color: var(--accent);
+  font: .48rem "JetBrains Mono", monospace;
+}
+.activation-curve-card > code {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font: .56rem "JetBrains Mono", monospace;
+}
+.activation-curve-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 5px;
+  overflow: visible;
+}
+.activation-axis,
+.activation-zero-axis {
+  stroke: var(--border-strong, var(--border));
+  stroke-width: 1;
+}
+.activation-zero-axis { stroke-dasharray: 2 3; }
+.activation-probe-line {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.activation-curve-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.activation-curve-plot.sigmoid .activation-curve-line { stroke: var(--accent-2); }
+.activation-curve-plot.tanh .activation-curve-line { stroke: var(--hidden-accent); }
+.activation-probe-dot {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 1.8;
+}
+.activation-curve-plot text {
+  fill: var(--faint);
+  font: 8px "JetBrains Mono", monospace;
+}
+.activation-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+}
+.activation-readout span {
+  color: var(--muted);
+  font-size: .55rem;
+}
+.activation-readout strong {
+  color: var(--text);
+  font: 600 .7rem "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.activation-curve-card p {
+  min-height: 42px;
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .58rem;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .activation-curve-grid { grid-template-columns: 1fr; }
+  .activation-curve-card p { min-height: auto; }
+}
+@media (max-width: 480px) {
+  .activation-lab-header { align-items: flex-start; flex-direction: column; }
+  .activation-select-field { width: 100%; }
+  .activation-probe { grid-template-columns: 1fr; }
+  .activation-probe-hints { grid-column: 1; }
+}
