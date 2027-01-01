@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
+import NerdModePanel from "../components/NerdModePanel.jsx";
 import {
   applyBackpropagationStep,
   calculateBackpropagation,
@@ -381,6 +382,37 @@ export default function BackpropagationPage() {
           )}
         </aside>
       </section>
+      {settings.nerdMode && (
+        <NerdModePanel
+          title="Reverse-mode automatic differentiation and adjoint propagation"
+          description="Backpropagation is reverse-mode differentiation over a directed acyclic computational graph. The forward sweep caches primal activations; the reverse sweep propagates adjoint sensitivities by repeated application of the multivariate chain rule."
+        >
+          <div className="nerd-equation-grid">
+            <div className="nerd-equation-block">
+              <span>Forward recurrence</span>
+              <code>z⁽ˡ⁾ = W⁽ˡ⁾a⁽ˡ⁻¹⁾ + b⁽ˡ⁾; &nbsp; a⁽ˡ⁾ = φ(z⁽ˡ⁾)</code>
+              <p>The fixed topology is 2 → 3 → 2 → 1, and the evaluated scalar objective is L = {format(model.loss, 7)}.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Output adjoint initialization</span>
+              <code>∂L/∂a⁽ᴸ⁾ = 2(a⁽ᴸ⁾ − y)</code>
+              <p>For the single-output squared-error objective, the terminal adjoint is twice the prediction residual.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Hidden-layer reverse recurrence</span>
+              <code>δ⁽ˡ⁾ = (W⁽ˡ⁺¹⁾ᵀδ⁽ˡ⁺¹⁾) ⊙ φ′(z⁽ˡ⁾)</code>
+              <p>The transposed downstream weight operator transports the adjoint into the preceding layer; the Hadamard product applies its local activation Jacobian.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Parameter Jacobians</span>
+              <code>∂L/∂W⁽ˡ⁾ = δ⁽ˡ⁾(a⁽ˡ⁻¹⁾)ᵀ</code>
+              <code>∂L/∂b⁽ˡ⁾ = δ⁽ˡ⁾</code>
+              <p>The rank-one outer product yields the complete weight-gradient matrix for each dense affine layer.</p>
+            </div>
+          </div>
+          <p className="nerd-panel-footnote">The currently selected neuron is {selectedLayer.label} / N{safeSelection.neuronIndex + 1}; its pre-activation is z = {format(selectedCalculation.z, 6)}, its adjoint is ∂L/∂a = {format(selectedCalculation.gradientActivation, 6)}, and its local error signal is δ = {format(selectedCalculation.delta, 6)}. The displayed calculation is for one input-target pair, not a batch-averaged dataset gradient.</p>
+        </NerdModePanel>
+      )}
     </main>
   );
 }

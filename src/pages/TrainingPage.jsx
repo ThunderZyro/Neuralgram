@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Play, Plus, RotateCcw, StepForward, Trash2, TrendingDown } from "lucide-react";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
+import NerdModePanel from "../components/NerdModePanel.jsx";
 import {
   calculateTrainingMetrics,
   DEFAULT_TRAINING_POINTS,
@@ -350,6 +351,37 @@ export default function TrainingPage() {
           </article>
         </aside>
       </section>
+      {settings.nerdMode && (
+        <NerdModePanel
+          title="Empirical risk minimization and parameter-space optimization"
+          description="The training routine performs iterative first-order optimization over a two-dimensional parameter manifold, with the empirical objective determined by the selected discrepancy functional and the currently supplied finite dataset."
+        >
+          <div className="nerd-equation-grid">
+            <div className="nerd-equation-block">
+              <span>Parametric hypothesis class</span>
+              <code>fθ(x) = wx + b; &nbsp; θ = (w, b) ∈ ℝ²</code>
+              <p>Current parameter vector: θ = ({format(parameters.weight, 5)}, {format(parameters.bias, 5)}).</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Empirical objective</span>
+              <code>{lossType === "mse" ? "J(θ) = (1/n) Σᵢ (fθ(xᵢ) − yᵢ)²" : "J(θ) = (1/n) Σᵢ |fθ(xᵢ) − yᵢ|"}</code>
+              <p>For n = {points.length} observations, the presently selected empirical risk evaluates to {format(metrics.loss, 6)}.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Analytical parameter derivatives</span>
+              <code>{lossType === "mse" ? "∂J/∂w = (2/n)Σ xᵢ(fθ(xᵢ)−yᵢ)" : "∂J/∂w = (1/n)Σ sign(eᵢ)xᵢ"}</code>
+              <code>{lossType === "mse" ? "∂J/∂b = (2/n)Σ(fθ(xᵢ)−yᵢ)" : "∂J/∂b = (1/n)Σ sign(eᵢ)"}</code>
+              <p>Current gradient: ({format(metrics.gradientWeight, 6)}, {format(metrics.gradientBias, 6)}).</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Discrete gradient-flow approximation</span>
+              <code>θₜ₊₁ = θₜ − η∇θJ(θₜ)</code>
+              <p>The configured step size is η = {learningRate}; the latest optimization state is epoch {latestEpoch}.</p>
+            </div>
+          </div>
+          <p className="nerd-panel-footnote">The MAE objective is not differentiable at zero residual; this implementation adopts the zero subgradient convention at exact predictions. The current optimizer is full-batch gradient descent over a single affine scalar model, not stochastic optimization of a multilayer parameterization.</p>
+        </NerdModePanel>
+      )}
     </main>
   );
 }

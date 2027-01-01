@@ -6,6 +6,7 @@ import CalculationPanel from "../components/CalculationPanel.jsx";
 import ForwardPassCanvas from "../components/ForwardPassCanvas.jsx";
 import ParameterEditor from "../components/ParameterEditor.jsx";
 import PlaybackControls from "../components/PlaybackControls.jsx";
+import NerdModePanel from "../components/NerdModePanel.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 import {
   createDefaultParameters,
@@ -131,6 +132,37 @@ export default function ForwardPassPage() {
         <span>{model.connectionCount.toLocaleString()} connections</span>
         <span>{model.trainableParameterCount.toLocaleString()} trainable parameters</span>
       </div>
+
+      {settings.nerdMode && (
+        <NerdModePanel
+          title="Vectorized forward propagation"
+          description="The scalar neuron recurrence generalizes to a sequence of affine operators over finite-dimensional vector spaces. The implementation evaluates each destination unit from the preceding layer's activation vector."
+        >
+          <div className="nerd-equation-grid">
+            <div className="nerd-equation-block">
+              <span>Layer recurrence</span>
+              <code>z⁽ˡ⁾ = W⁽ˡ⁾a⁽ˡ⁻¹⁾ + b⁽ˡ⁾</code>
+              <p>For the current architecture, the layer-shape signature is [{networkShape}].</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Nonlinear transformation</span>
+              <code>a⁽ˡ⁾ = φ(z⁽ˡ⁾), &nbsp; φ = {activationFunction}</code>
+              <p>The selected activation is applied component-wise to each pre-activation coordinate.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Affine operator dimensions</span>
+              <code>W⁽ˡ⁾ ∈ ℝ^(nₗ × nₗ₋₁)</code>
+              <p>Every matrix multiplication maps the previous representation into the dimensionality of the destination layer.</p>
+            </div>
+            <div className="nerd-equation-block">
+              <span>Computational graph cardinality</span>
+              <code>|V| = {model.totalNeurons}; &nbsp; |E| = {model.connectionCount}</code>
+              <p>The current graph contains {model.steps.length} neuron evaluations and {model.trainableParameterCount.toLocaleString()} trainable scalar parameters.</p>
+            </div>
+          </div>
+          <p className="nerd-panel-footnote">The forward operator is a deterministic composition f = fᴸ ∘ … ∘ f¹, where each fˡ(a) = φ(W⁽ˡ⁾a + b⁽ˡ⁾). The playback controls expose the sequential evaluation of this computational graph.</p>
+        </NerdModePanel>
+      )}
 
       <ActivationLab
         activation={activationFunction}

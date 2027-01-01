@@ -4,7 +4,7 @@
 
 Neuralgram lets you inspect a neuron, design a network, follow forward calculations, experiment with tokenization, train a simple model, and trace gradients through a multi-layer network. It is built as a visual learning tool: controls update the calculations immediately, while optional explanations keep each page focused.
 
-- **Current release:** 0.9.0
+- **Current release:** 0.9.1
 - **Live site:** https://thunderzyro.github.io/Neuralgram/
 - **Repository:** https://github.com/ThunderZyro/Neuralgram
 - **Stack:** React 18, Vite 6, React Router 6
@@ -84,7 +84,11 @@ The Settings panel provides:
 - Diagram-label and extra-explanation toggles.
 - Visual or Math as the default lesson view.
 
-Preferences are saved in the browser's local storage.
+Preferences are saved in the browser's local storage. The upper-right **Nerd Mode** toggle reveals advanced mathematical notation, derivations, and technical terminology across all six learning modules; it is off by default.
+
+## Nerd Mode
+
+Use the upper-right **Nerd Mode** toggle to reveal an advanced technical appendix on each learning module. It adds matrix and tensor dimensions, affine transformations, Jacobian notation, tokenizer algorithm semantics, empirical-risk equations, and reverse-mode differentiation terminology. The setting persists with the other browser preferences and does not change the underlying calculations.
 
 ## Limitations and scope
 
@@ -114,7 +118,7 @@ Preferences are saved in the browser's local storage.
     npm run build
     npm run preview
 
-The test suite uses Node.js's built-in test runner. The v0.9.0 release passed **53 tests** with zero failures, and the Vite production build succeeded. [View the successful CI run](https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548196) or [Pages deployment](https://github.com/ThunderZyro/Neuralgram/actions/runs/53124548110).
+The test suite uses Node.js's built-in test runner. The v0.9.0 baseline passed **53 tests** with zero failures and the Vite production build succeeded. The v0.9.1 Nerd Mode update is verified by the current branch CI.
 
 ## Project structure
 
@@ -140,11 +144,13 @@ The test suite uses Node.js's built-in test runner. The v0.9.0 release passed **
         ├── styles.css
         ├── polish.css
         ├── backprop.css
+        ├── nerd-mode.css
         ├── components/
         │   ├── ActivationLab.jsx
         │   ├── CalculationPanel.jsx
         │   ├── ForwardPassCanvas.jsx
         │   ├── Header.jsx
+        │   ├── NerdModePanel.jsx
         │   ├── NetworkCanvas.jsx
         │   ├── NeuronDiagram.jsx
         │   ├── ParameterEditor.jsx
