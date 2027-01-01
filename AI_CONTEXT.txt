@@ -220,7 +220,8 @@ CURRENT IMPLEMENTATION
 
 11. Feedback and comments
    - Route: /feedback.
-   - Shared Utterances comment thread backed by GitHub Issues in ThunderZyro/Neuralgram.
+   - Shared Utterances comment thread backed by public GitHub Issue #14 in ThunderZyro/Neuralgram.
+   - Direct link to Issue #14 remains available if the embedded widget is blocked; the Utterances GitHub App must be authorized for the embedded widget.
    - All comments are public; posting requires GitHub authentication.
    - Uses one fixed issue term so visitors share a single feedback discussion.
    - Theme follows the site theme (light or dark).
