@@ -62,6 +62,10 @@ Tests use Node.js's built-in test runner.
 
 The transformer playground uses a small fixed vocabulary, four-dimensional demo embeddings, fixed projection weights, and one bidirectional attention head; it does not train a language model or implement a production transformer. The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
 
+## v8.0.0 foundation (in progress)
+
+The first major-release foundation adds reusable tensor operations, a seeded pseudo-random source, and a versioned model-configuration format for dense and transformer experiments. The application release remains **v1.2.0** while the 8.0.0 roadmap is implemented in stages.
+
 ## Deployment
 
 Merges to `main` run CI and deploy the production site to GitHub Pages.

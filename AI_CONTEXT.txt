@@ -313,6 +313,31 @@ CURRENT IMPLEMENTATION
    - If browser/device testing is unavailable, state that limitation; a passing
      production build alone does not prove responsive behavior.
 
+15. v8.0.0 Foundation (implemented; 8.0.0 remains in progress)
+   - Shared tensor utilities are available in src/utils/tensor.js.
+   - Tensor operations include rectangular-shape inspection, exact shape assertions,
+     bounded tensor creation, map, element-wise add/subtract/multiply, scalar scaling,
+     sum reduction, matrix transpose, and matrix multiplication.
+   - Tensor inputs and computed outputs are checked for finite numeric values.
+     Ragged tensors, shape mismatches, and oversized allocations are rejected.
+   - src/utils/seededRandom.js provides a deterministic Mulberry32 random source.
+     Equal unsigned 32-bit seed values reproduce the same sequence.
+   - Network Training now uses the shared seeded random source for parameter
+     initialization; its existing deterministic behavior remains covered by tests.
+   - src/utils/modelConfig.js defines schema version 1 for dense and transformer
+     model configurations, strict validation, defaults, JSON serialization,
+     and validated JSON parsing.
+   - Dense configuration records layer sizes, activation, task, and seed.
+     Transformer configuration records embedding size, block count, head count,
+     feed-forward width, maximum sequence length, attention mode, and seed.
+   - These are reusable foundations only. The Model Studio UI, configurable
+     transformer execution engine, CSV workflow, and model persistence UI are
+     not implemented by this milestone slice.
+   - Tests: tests/tensor.test.js, tests/seededRandom.test.js, and
+     tests/modelConfig.test.js.
+
+
+
 TECH STACK
 -----------
 - React 18 and Vite 6.
@@ -377,6 +402,9 @@ Pages:
 
 Utilities:
 - src/utils/forwardPass.js
+- src/utils/tensor.js
+- src/utils/seededRandom.js
+- src/utils/modelConfig.js
 - src/utils/neuron.js
 - src/utils/tokenizer.js
 - src/utils/networkTraining.js
@@ -386,6 +414,9 @@ Utilities:
 
 Tests:
 - tests/activation.test.js
+- tests/tensor.test.js
+- tests/seededRandom.test.js
+- tests/modelConfig.test.js
 - tests/forwardPass.test.js
 - tests/neuron.test.js
 - tests/tokenizer.test.js
@@ -568,6 +599,9 @@ H. Navigation, UX, and accessibility
 DEVELOPMENT RULES
 -----------------
 - Keep every page minimal and avoid repeated explanations or decorative badges.
+- Use src/utils/tensor.js for new shared tensor math; validate shapes and finite values at module boundaries.
+- Use src/utils/seededRandom.js for reproducible initialization, shuffling, and training experiments; never duplicate a local PRNG implementation.
+- Store model configurations with an explicit schemaVersion; reject unknown versions, unsupported keys, invalid dimensions, and incompatible tensor shapes instead of silently clamping imported files.
 - Treat mobile responsiveness as a required acceptance criterion for every new
   component, page, and UI change; do not defer it to a later cleanup pass.
 - Follow the Responsive mobile implementation section and extend src/polish.css
@@ -596,6 +630,20 @@ DEVELOPMENT RULES
 - Completed implementation work is expected to be merged to main and deployed
   when supported. Use a feature/docs branch while working and validating.
 - Do not claim the site is deployed until the GitHub Pages deployment succeeds.
+
+
+8.0.0 IMPLEMENTATION STATUS
+---------------------------
+- The published product baseline remains v1.2.0 until the complete major release
+  meets the 8.0.0 acceptance criteria.
+- Milestone 1, Foundation, provides shared tensor math, deterministic random
+  generation, strict shape checks, numerical tests, and versioned model configs.
+- Foundation modules: src/utils/tensor.js, src/utils/seededRandom.js, and
+  src/utils/modelConfig.js.
+- Existing Network Training initialization uses the shared deterministic PRNG.
+- Next implementation milestone: Transformer core, following the order in the
+  8.0.0 implementation plan. Do not mark the Model Studio or v8.0.0 release
+  complete until all acceptance criteria and deployment checks pass.
 
 BUILD / VERIFICATION
 --------------------

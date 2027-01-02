@@ -1,4 +1,5 @@
 import { activate, activationDerivative, normalizeBackpropActivation } from "./backpropagation.js";
+import { createSeededRandom } from "./seededRandom.js";
 
 const round = (value) => Math.round((value + Number.EPSILON) * 1e10) / 1e10;
 const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
@@ -102,11 +103,7 @@ function validateLayerSizes(layerSizes) {
 
 export function createNetworkParameters(layerSizes, seed = 42) {
   validateLayerSizes(layerSizes);
-  let state = Number(seed) >>> 0;
-  const random = () => {
-    state = (1664525 * state + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
+  const random = createSeededRandom(Number(seed));
 
   const weights = [];
   const biases = [];
