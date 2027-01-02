@@ -13,7 +13,7 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 | **Neuron** | Inputs, weights, bias, and activation functions |
 | **Architecture** | Build dense feed-forward network topologies |
 | **Forward Pass** | Step through layer-by-layer computations |
-| **Tokenizers** | Compare word, character, and custom subword tokenization |
+| **Tokenizers** | Compare word, character, custom subword, BPE, and WordPiece tokenization |
 | **Training** | Train a multi-layer network on XOR, circle, and linear datasets |
 | **Backpropagation** | Trace gradients through a fixed network, one sample at a time |
 | **Reinforcement Learning** | Teach an agent to navigate a grid with Q-learning |
@@ -30,6 +30,15 @@ Explore the agent/environment loop in a 5×5 grid world. Move the agent manually
 ## Transformers & Attention
 
 Configure embedding width, attention heads, transformer block count, feed-forward width, sequence cap, and causal or bidirectional masking. Inspect per-head Q/K/V, attention heatmaps, residual blocks, LayerNorm scale/shift, block outputs, and operation-level tensor shapes. Parameters are initialized deterministically for this local educational demo.
+
+## Tokenizer Workbench
+
+The Tokenizers module keeps word, Unicode grapheme, and custom greedy modes, and adds two separate learned-subword demonstrations:
+
+- **BPE:** trains from an editable local corpus, counts adjacent symbol pairs, records deterministic ranked merges, and applies those merges in rank order.
+- **WordPiece:** builds a corpus-scored vocabulary with initial and `##` continuation pieces, then greedily selects the longest valid match. A word that cannot be fully segmented becomes one unknown token.
+
+Both modes expose pre-tokenization, vocabulary editing, training traces, token IDs, BOS/EOS markers, unknown-token behavior, and decoded text. Training and encoding run locally in the browser. Unicode grapheme segmentation is used when `Intl.Segmenter` is available. The implementations are educational and do not claim compatibility with Hugging Face, OpenAI, or any external model tokenizer.
 
 ## Nerd Mode
 
@@ -60,7 +69,7 @@ Tests use Node.js's built-in test runner.
 
 ## Scope
 
-The transformer playground uses a small fixed vocabulary expanded to configured dimensions and deterministic seeded demonstration weights. It executes configurable multi-head attention and stacked residual blocks, but does not train a language model or implement dropout, learned positional embeddings, gradient-based transformer training, or pretrained model compatibility. The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
+The transformer playground uses a small fixed vocabulary expanded to configured dimensions and deterministic seeded demonstration weights. It executes configurable multi-head attention and stacked residual blocks, but does not train a language model or implement dropout, learned positional embeddings, gradient-based transformer training, or pretrained model compatibility. The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. The tokenizer workbench includes educational character-level BPE training and merge-ranked encoding, plus corpus-scored WordPiece vocabulary training and greedy ## continuation matching. These are not guaranteed to match external model tokenizers or their training pipelines.
 
 ## v8.0.0 foundation (in progress)
 

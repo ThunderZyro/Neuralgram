@@ -1,13 +1,37 @@
 import { useEffect, useMemo, useState } from "react";
-import { Binary, CaseSensitive, Copy, FileText, Hash, RotateCcw } from "lucide-react";
-import { tokenizeText, DEFAULT_TOKENIZER_TEXT, DEFAULT_TOKEN_VOCABULARY } from "../utils/tokenizer.js";
+import {
+  Binary,
+  CaseSensitive,
+  Copy,
+  FileText,
+  GitMerge,
+  Hash,
+  RotateCcw,
+} from "lucide-react";
+import {
+  tokenizeText,
+  tokenizeWithModel,
+  trainBPE,
+  trainWordPiece,
+  DEFAULT_TOKENIZER_TEXT,
+  DEFAULT_TOKEN_VOCABULARY,
+} from "../utils/tokenizer.js";
 import NerdModePanel from "../components/NerdModePanel.jsx";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
+
+const DEFAULT_TRAINING_CORPUS = [
+  "Neural networks are cool!",
+  "Neural networks learn from data.",
+  "Neural models learn patterns from examples.",
+  "Networks can learn useful representations.",
+].join("\n");
 
 const MODE_OPTIONS = [
   { id: "word", label: "Word", icon: FileText, description: "Words, spaces and punctuation." },
   { id: "character", label: "Character", icon: CaseSensitive, description: "One Unicode grapheme per token." },
-  { id: "subword", label: "Custom subword", icon: Binary, description: "Longest match from your vocabulary." },
+  { id: "subword", label: "Custom", icon: Binary, description: "Your own greedy vocabulary." },
+  { id: "bpe", label: "BPE", icon: GitMerge, description: "Learn ranked pair merges from a corpus." },
+  { id: "wordpiece", label: "WordPiece", icon: Binary, description: "Greedy longest match with ## continuations." },
 ];
 
 function TokenChip({ piece, index }) {
@@ -29,11 +53,19 @@ function SettingField({ label, value, onChange, placeholder }) {
   );
 }
 
+function renderPretokens(tokens) {
+  return tokens.map((token) => (/^\s+$/u.test(token) ? token.replaceAll(" ", "·").replaceAll("\n", "↵") : token)).join(" · ");
+}
+
 export default function TokenizersPage() {
   const { settings } = useThemeSettings();
   const [text, setText] = useState(DEFAULT_TOKENIZER_TEXT);
-  const [mode, setMode] = useState("subword");
+  const [mode, setMode] = useState("bpe");
   const [vocabularyText, setVocabularyText] = useState(DEFAULT_TOKEN_VOCABULARY.join("\n"));
+  const [trainingCorpus, setTrainingCorpus] = useState(DEFAULT_TRAINING_CORPUS);
+  const [maxMerges, setMaxMerges] = useState("24");
+  const [targetVocabSize, setTargetVocabSize] = useState("48");
+  const [vocabularyOverride, setVocabularyOverride] = useState("");
   const [addBos, setAddBos] = useState(false);
   const [addEos, setAddEos] = useState(false);
   const [bosToken, setBosToken] = useState("[BOS]");
@@ -43,10 +75,55 @@ export default function TokenizersPage() {
   const [startId, setStartId] = useState("0");
   const [copyStatus, setCopyStatus] = useState("");
 
-  const vocabulary = useMemo(() => vocabularyText.split(/\r?\n/).filter((entry) => entry.length > 0), [vocabularyText]);
-  const result = useMemo(() => tokenizeText(text, {
-    mode, vocabulary, addBos, addEos, bosToken, eosToken, unknownToken, unknownFallback, startId,
-  }), [text, mode, vocabulary, addBos, addEos, bosToken, eosToken, unknownToken, unknownFallback, startId]);
+  const vocabulary = useMemo(
+    () => vocabularyText.split(/\r?\n/).filter((entry) => entry.length > 0),
+    [vocabularyText]
+  );
+  const bpeModel = useMemo(
+    () => trainBPE(trainingCorpus, { maxMerges: maxMerges }),
+    [trainingCorpus, maxMerges]
+  );
+  const wordPieceModel = useMemo(
+    () => trainWordPiece(trainingCorpus, { vocabSize: targetVocabSize }),
+    [trainingCorpus, targetVocabSize]
+  );
+  const baseModel = mode === "bpe" ? bpeModel : wordPieceModel;
+  const activeModel = useMemo(() => {
+    if (mode !== "bpe" && mode !== "wordpiece") return null;
+    const editedVocabulary = vocabularyOverride.trim()
+      ? [...new Set(vocabularyOverride.split(/\r?\n/).filter((entry) => entry.length > 0))]
+      : baseModel.vocabulary;
+    return { ...baseModel, vocabulary: editedVocabulary };
+  }, [mode, baseModel, vocabularyOverride]);
+
+  const result = useMemo(() => {
+    const options = {
+      vocabulary,
+      addBos,
+      addEos,
+      bosToken,
+      eosToken,
+      unknownToken,
+      unknownFallback,
+      startId,
+    };
+    if (mode === "bpe" || mode === "wordpiece") {
+      return tokenizeWithModel(text, mode, activeModel, options);
+    }
+    return tokenizeText(text, { ...options, mode });
+  }, [
+    text,
+    mode,
+    activeModel,
+    vocabulary,
+    addBos,
+    addEos,
+    bosToken,
+    eosToken,
+    unknownToken,
+    unknownFallback,
+    startId,
+  ]);
 
   useEffect(() => {
     setCopyStatus("");
@@ -54,8 +131,12 @@ export default function TokenizersPage() {
 
   const reset = () => {
     setText(DEFAULT_TOKENIZER_TEXT);
-    setMode("subword");
+    setMode("bpe");
     setVocabularyText(DEFAULT_TOKEN_VOCABULARY.join("\n"));
+    setTrainingCorpus(DEFAULT_TRAINING_CORPUS);
+    setMaxMerges("24");
+    setTargetVocabSize("48");
+    setVocabularyOverride("");
     setAddBos(false);
     setAddEos(false);
     setBosToken("[BOS]");
@@ -81,13 +162,14 @@ export default function TokenizersPage() {
   };
 
   const selectedMode = MODE_OPTIONS.find((item) => item.id === mode);
+  const isLearnedMode = mode === "bpe" || mode === "wordpiece";
 
   return (
     <main id="main-content" tabIndex={-1} className="main-content workspace-page tokenizer-page">
       <div className="page-heading">
         <div>
           <h1 className="selectable-text">{settings.nerdMode ? <>Lexical <span>Segmentation.</span></> : <>Tokenizers<span>.</span></>}</h1>
-          {settings.showExplanations && <p>Text becomes tokens; token IDs turn those pieces into numbers models can process.</p>}
+          {settings.showExplanations && <p>Train a small vocabulary, inspect how tokens are formed, and trace the resulting IDs.</p>}
         </div>
       </div>
 
@@ -102,7 +184,7 @@ export default function TokenizersPage() {
           <textarea value={text} maxLength={1200} onChange={(event) => setText(event.currentTarget.value)} placeholder="Type text..." />
         </label>
 
-        <div className="tokenizer-mode-grid" role="group" aria-label="Tokenizer strategy">
+        <div className="tokenizer-mode-grid tokenizer-mode-grid-five" role="group" aria-label="Tokenizer strategy">
           {MODE_OPTIONS.map((option) => {
             const Icon = option.icon;
             return (
@@ -120,6 +202,93 @@ export default function TokenizersPage() {
             );
           })}
         </div>
+
+        {isLearnedMode && activeModel && (
+          <section className="tokenizer-training-panel" aria-label="Tokenizer training">
+            <div className="tokenizer-settings-heading">
+              <h3>{mode === "bpe" ? "BPE training" : "WordPiece training"}</h3>
+              <span>{mode === "bpe" ? activeModel.mergeRules.length + " merges" : activeModel.vocabulary.length + " vocabulary entries"}</span>
+            </div>
+            <label className="tokenizer-text-label">
+              <span>Training corpus · local only</span>
+              <textarea
+                className="tokenizer-corpus-input"
+                value={trainingCorpus}
+                maxLength={6000}
+                onChange={(event) => {
+                  setTrainingCorpus(event.currentTarget.value);
+                  setVocabularyOverride("");
+                }}
+                spellCheck="false"
+              />
+            </label>
+            <div className="tokenizer-training-meta">
+              <div><span>Pre-tokens</span><code>{activeModel.preTokens.length}</code></div>
+              <div><span>Vocabulary</span><code>{activeModel.vocabulary.length}</code></div>
+              {mode === "bpe"
+                ? <div><span>Learned merges</span><code>{activeModel.mergeCount}</code></div>
+                : <div><span>Candidate pieces</span><code>{activeModel.candidates.length}</code></div>}
+            </div>
+            <div className="tokenizer-pretoken-preview">
+              <span>Pre-tokenization</span>
+              <code>{renderPretokens(activeModel.preTokens) || "—"}</code>
+            </div>
+            <details className="tokenizer-vocabulary-editor">
+              <summary>
+                <span>Edit trained vocabulary</span>
+                <span>{activeModel.vocabulary.length} entries</span>
+              </summary>
+              <label className="tokenizer-text-label">
+                <span>One token per line · {mode === "wordpiece" ? "## marks continuation pieces" : "BPE token strings"}</span>
+                <textarea
+                  className="tokenizer-vocabulary-input"
+                  value={vocabularyOverride || baseModel.vocabulary.join("\n")}
+                  onChange={(event) => setVocabularyOverride(event.currentTarget.value)}
+                  spellCheck="false"
+                />
+              </label>
+              <button type="button" className="tokenizer-inline-button" onClick={() => setVocabularyOverride("")}>Restore trained vocabulary</button>
+            </details>
+            <div className="tokenizer-training-trace">
+              <div className="tokenizer-trace-heading">
+                <span>{mode === "bpe" ? "Merge sequence" : "Top vocabulary candidates"}</span>
+                <span>{mode === "bpe" ? "Rank · pair · frequency" : "Rank · token · score"}</span>
+              </div>
+              {mode === "bpe" ? (
+                activeModel.steps.length ? (
+                  <ol>
+                    {activeModel.steps.slice(0, 24).map((step) => (
+                      <li key={step.rank}>
+                        <span>{step.rank}</span>
+                        <code>{step.left} + {step.right} → {step.token}</code>
+                        <small>×{step.frequency}</small>
+                      </li>
+                    ))}
+                  </ol>
+                ) : <p className="tokenizer-trace-empty">No repeated pairs were available to merge. Add repeated words to the corpus.</p>
+              ) : (
+                activeModel.trainingSteps.length ? (
+                  <ol>
+                    {activeModel.trainingSteps.slice(0, 20).map((step) => (
+                      <li key={step.rank}>
+                        <span>{step.rank}</span>
+                        <code>{step.token}</code>
+                        <small>freq {step.frequency} · {step.score}</small>
+                      </li>
+                    ))}
+                  </ol>
+                ) : <p className="tokenizer-trace-empty">The corpus did not produce additional subword candidates.</p>
+              )}
+            </div>
+            {settings.showExplanations && (
+              <p className="tokenizer-method-note">
+                {mode === "bpe"
+                  ? "BPE starts with grapheme symbols, repeatedly merges the most frequent adjacent pair, then applies those merges in learned rank order."
+                  : "WordPiece training ranks corpus substrings for this teaching demo. Encoding uses greedy longest-match lookup; continuation pieces begin with ##. A word with no complete segmentation becomes [UNK]."}
+              </p>
+            )}
+          </section>
+        )}
 
         <section className="tokenizer-output-panel">
           <div className="tokenizer-settings-heading">
@@ -154,12 +323,12 @@ export default function TokenizersPage() {
           </div>
 
           {result.tokens.some((piece) => piece.kind === "unknown") && (
-            <p className="tokenizer-warning">Some text was represented by the unknown token. The original text is preserved in the decoded output.</p>
+            <p className="tokenizer-warning">Unmatched text used the unknown token. Its original text is retained in the decoded output.</p>
           )}
         </section>
 
         <details className="tokenizer-settings-panel tokenizer-advanced">
-          <summary><span>Customize tokenizer</span><span>{mode === "subword" ? result.vocabulary.length + " vocabulary entries" : "Token IDs and markers"}</span></summary>
+          <summary><span>Token settings</span><span>{isLearnedMode ? "Markers and IDs" : mode === "subword" ? result.vocabulary.length + " vocabulary entries" : "Markers and IDs"}</span></summary>
           {mode === "subword" && (
             <div className="tokenizer-advanced-group">
               <label className="tokenizer-text-label">
@@ -173,10 +342,29 @@ export default function TokenizersPage() {
                   <option value="unknown">Use unknown token</option>
                 </select>
               </label>
-              {settings.showExplanations && <p>Longest vocabulary entries are matched first. This is greedy matching, not exact BPE or Unigram tokenization.</p>}
             </div>
           )}
-
+          {mode === "bpe" && (
+            <>
+              <label className="tokenizer-field tokenizer-algorithm-limit">
+                <span>Maximum BPE merges</span>
+                <input type="number" min="0" max="256" value={maxMerges} onChange={(event) => { setMaxMerges(event.currentTarget.value); setVocabularyOverride(""); }} />
+              </label>
+              <label className="tokenizer-select-field">
+                <span>Unseen graphemes</span>
+                <select value={unknownFallback} onChange={(event) => setUnknownFallback(event.currentTarget.value)}>
+                  <option value="character">Keep as character tokens</option>
+                  <option value="unknown">Use unknown token</option>
+                </select>
+              </label>
+            </>
+          )}
+          {mode === "wordpiece" && (
+            <label className="tokenizer-field tokenizer-algorithm-limit">
+              <span>Target vocabulary size</span>
+              <input type="number" min="1" max="512" value={targetVocabSize} onChange={(event) => { setTargetVocabSize(event.currentTarget.value); setVocabularyOverride(""); }} />
+            </label>
+          )}
           <div className="tokenizer-config-grid">
             <label className="tokenizer-field">
               <span>Starting ID</span>
@@ -184,7 +372,7 @@ export default function TokenizersPage() {
             </label>
             <SettingField label="BOS marker" value={bosToken} onChange={setBosToken} placeholder="[BOS]" />
             <SettingField label="EOS marker" value={eosToken} onChange={setEosToken} placeholder="[EOS]" />
-            {mode === "subword" && <SettingField label="Unknown marker" value={unknownToken} onChange={setUnknownToken} placeholder="[UNK]" />}
+            {(mode === "subword" || isLearnedMode) && <SettingField label="Unknown marker" value={unknownToken} onChange={setUnknownToken} placeholder="[UNK]" />}
           </div>
           <div className="tokenizer-toggle-row">
             <label><input type="checkbox" checked={addBos} onChange={(event) => setAddBos(event.currentTarget.checked)} /><span>Add BOS</span></label>
@@ -196,20 +384,20 @@ export default function TokenizersPage() {
       {settings.showExplanations && (
         <section className="tokenizer-learning-grid">
           <article className="tokenizer-explain-card">
-            <h2>Why subwords?</h2>
-            <p>A vocabulary can reuse smaller pieces to represent unfamiliar words.</p>
+            <h2>Subwords</h2>
+            <p>Reusable pieces can represent familiar and unfamiliar words with fewer vocabulary entries than a whole-word vocabulary.</p>
           </article>
           <article className="tokenizer-explain-card">
-            <h2>IDs are labels</h2>
-            <p>A token ID identifies a vocabulary entry. It does not contain the token's meaning.</p>
+            <h2>Token IDs</h2>
+            <p>An ID points to a vocabulary entry. It is an index, not a numerical representation of meaning.</p>
           </article>
         </section>
       )}
 
       {settings.nerdMode && (
         <NerdModePanel
-          title="Lexical segmentation, vocabulary projection, and identifierization"
-          description="Tokenization is a discrete sequence transformation that maps a character string into an ordered token sequence, after which a vocabulary-indexing function assigns each token a model-facing integer identifier."
+          title="Lexical segmentation and vocabulary projection"
+          description="Tokenization maps a character sequence to ordered vocabulary entries, then applies a discrete index function to produce the model-facing integer sequence."
         >
           <div className="nerd-equation-grid">
             <div className="nerd-equation-block">
@@ -220,24 +408,30 @@ export default function TokenizersPage() {
             <div className="nerd-equation-block">
               <span>Vocabulary indexing</span>
               <code>ι : V → ℕ₀; &nbsp; tᵢ ↦ idᵢ</code>
-              <p>The integer identifier is an index into the vocabulary namespace; it is not a numerical encoding of semantic content.</p>
+              <p>Each integer is a vocabulary index, not a numerical encoding of semantic content.</p>
             </div>
             <div className="nerd-equation-block">
-              <span>Subword prefix selection</span>
-              <code>tₖ = first longest v ∈ V matching s[k:]</code>
-              <p>Custom subword mode orders vocabulary entries by descending grapheme length and greedily consumes the first matching prefix at the current cursor position.</p>
+              <span>Subword operation</span>
+              <code>{mode === "bpe" ? "ranked pair merge: (a, b) → ab" : mode === "wordpiece" ? "argmax |v| : v ∈ V matches s[k:]" : "longest vocabulary prefix"}</code>
+              <p>{mode === "bpe" ? bpeModel.mergeCount + " pair merges were learned from the current corpus." : mode === "wordpiece" ? "The encoder greedily selects the longest valid initial or ## continuation token." : "The active mode determines how the source sequence is segmented."}</p>
             </div>
             <div className="nerd-equation-block">
               <span>Special-token namespace</span>
               <code>ID(BOS) = {result.specialIds.bos}; ID(EOS) = {result.specialIds.eos}; ID(UNK) = {result.specialIds.unknown}</code>
-              <p>Optional boundary markers and the unknown-token fallback occupy reserved identifiers after the active vocabulary's base ID range.</p>
+              <p>Boundary markers and unknown-token fallback use reserved identifiers after the vocabulary range.</p>
             </div>
           </div>
-          <p className="nerd-panel-footnote">This implementation is an educational greedy longest-prefix matcher. It does not learn ranked pair-merges or implement canonical BPE, WordPiece, or Unigram objectives. Character mode uses Unicode grapheme segmentation when Intl.Segmenter is available.</p>
+          <p className="nerd-panel-footnote">BPE merge training and WordPiece greedy continuation matching are implemented separately. Both are educational demonstrations; their training rules and vocabularies are not claimed to match external model tokenizers.</p>
         </NerdModePanel>
       )}
 
-      <p className="tokenizer-disclaimer">Educational greedy-matching demo · not production BPE or Unigram.</p>
+      <p className="tokenizer-disclaimer">
+        {mode === "bpe"
+          ? "Educational character-level BPE · corpus and merge table are editable · no external tokenizer compatibility claimed."
+          : mode === "wordpiece"
+            ? "Educational WordPiece-style vocabulary training and ## longest-match encoding · no external tokenizer compatibility claimed."
+            : "Educational word, grapheme, and custom greedy-matching modes."}
+      </p>
     </main>
   );
 }
