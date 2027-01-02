@@ -320,7 +320,8 @@ export function trainWordPiece(corpus, options = {}) {
     }
 
     for (let start = 0; start < characters.length; start += 1) {
-      for (let end = start + 2; end <= characters.length; end += 1) {
+      const candidateEnd = Math.min(characters.length, start + 16);
+      for (let end = start + 2; end <= candidateEnd; end += 1) {
         const raw = characters.slice(start, end).join("");
         const token = start === 0 ? raw : "##" + raw;
         const previous = candidates.get(token);

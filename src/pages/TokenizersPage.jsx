@@ -345,10 +345,19 @@ export default function TokenizersPage() {
             </div>
           )}
           {mode === "bpe" && (
-            <label className="tokenizer-field tokenizer-algorithm-limit">
-              <span>Maximum BPE merges</span>
-              <input type="number" min="0" max="256" value={maxMerges} onChange={(event) => { setMaxMerges(event.currentTarget.value); setVocabularyOverride(""); }} />
-            </label>
+            <>
+              <label className="tokenizer-field tokenizer-algorithm-limit">
+                <span>Maximum BPE merges</span>
+                <input type="number" min="0" max="256" value={maxMerges} onChange={(event) => { setMaxMerges(event.currentTarget.value); setVocabularyOverride(""); }} />
+              </label>
+              <label className="tokenizer-select-field">
+                <span>Unseen graphemes</span>
+                <select value={unknownFallback} onChange={(event) => setUnknownFallback(event.currentTarget.value)}>
+                  <option value="character">Keep as character tokens</option>
+                  <option value="unknown">Use unknown token</option>
+                </select>
+              </label>
+            </>
           )}
           {mode === "wordpiece" && (
             <label className="tokenizer-field tokenizer-algorithm-limit">
