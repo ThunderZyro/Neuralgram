@@ -35,6 +35,10 @@ test("rejects unsupported schema versions, extra fields, and invalid dense shape
   const invalidDense = createDefaultModelConfig();
   invalidDense.architecture.layerSizes = [2, 0, 1];
   assert.equal(validateModelConfig(invalidDense).valid, false);
+
+  const sparseLayerSizes = createDefaultModelConfig();
+  sparseLayerSizes.architecture.layerSizes = [2, , 1];
+  assert.equal(validateModelConfig(sparseLayerSizes).valid, false);
 });
 
 test("rejects invalid transformer head dimensions and unsupported configuration keys", () => {

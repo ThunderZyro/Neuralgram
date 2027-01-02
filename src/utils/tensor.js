@@ -34,7 +34,10 @@ export function getTensorShape(tensor) {
 export function assertTensorShape(tensor, expectedShape, name = "tensor") {
   if (
     !Array.isArray(expectedShape) ||
-    !expectedShape.every((dimension) => Number.isInteger(dimension) && dimension >= 0)
+    expectedShape.length === 0 ||
+    !Array.from({ length: expectedShape.length }, (_, index) =>
+      Number.isInteger(expectedShape[index]) && expectedShape[index] >= 0
+    ).every(Boolean)
   ) {
     throw new TypeError("The expected shape must contain non-negative integers.");
   }
@@ -57,7 +60,9 @@ export function createTensor(shape, fillValue = 0) {
   if (
     !Array.isArray(shape) ||
     shape.length === 0 ||
-    !shape.every((dimension) => Number.isInteger(dimension) && dimension > 0)
+    !Array.from({ length: shape.length }, (_, index) =>
+      Number.isInteger(shape[index]) && shape[index] > 0
+    ).every(Boolean)
   ) {
     throw new TypeError("Tensor dimensions must be positive integers.");
   }
