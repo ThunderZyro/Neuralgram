@@ -33,6 +33,11 @@ export default function HomePage() {
         {settings.nerdMode
           ? <p className="nerd-home-notation selectable-text">fθ : ℝⁿ → ℝᵐ&nbsp; · &nbsp; θ ∈ ℝᴾ&nbsp; · &nbsp; ∇θL(θ)</p>
           : settings.showExplanations && <p>Explore neural networks and the language-model tools built around them.</p>}
+        <Link className="studio-home-entry" to="/studio">
+          <Workflow size={16} />
+          <span><strong>Open Model Studio</strong><small>Configure · Train · Inspect · Evaluate</small></span>
+          <ArrowUpRight size={16} />
+        </Link>
       </section>
 
       <section className="module-section">
