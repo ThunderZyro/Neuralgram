@@ -267,12 +267,23 @@ CURRENT IMPLEMENTATION
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
+   - Content width: Standard or Wide.
+   - Contrast: Standard or High, with stronger text, muted text, borders, and focus outlines.
    - Animation intensity: Reduced, Standard, Full.
    - Animation speed: Slow, Normal, Fast.
+   - Page-transition style: Fade, Slide, Scale, or Spring.
+   - Independent toggles for page transitions, hover effects, and ambient motion.
+   - Ambient motion animates the home hero node and, in Full mode, staggered module-card entry.
+   - Page navigation uses Framer Motion transitions and respects both the in-app
+     Reduced setting and the operating-system prefers-reduced-motion setting.
+   - Escape closes the Settings panel; the panel remains touch-scrollable on mobile.
    - Diagram labels toggle.
    - Extra explanations toggle.
    - Default lesson view: Visual or Math.
-   - Preferences are persisted in localStorage, including the Nerd Mode boolean.
+   - Preferences are persisted in localStorage. New settings are normalized and
+     older saved preference objects migrate safely with defaults for new keys.
+   - Shared preference parsing and validation: src/utils/preferences.js;
+     tests: tests/preferences.test.js.
 
 14. Accessibility and interaction polish
    - A keyboard-visible Skip to content link targets the main content region on
@@ -400,6 +411,7 @@ Application:
 - src/App.jsx
 - src/main.jsx
 - src/context/ThemeContext.jsx
+- src/utils/preferences.js
 - src/styles.css
 - src/polish.css
 - src/nerd-mode.css
@@ -408,6 +420,7 @@ Application:
 Shared components:
 - src/components/Header.jsx
 - src/components/SettingsPanel.jsx
+- src/components/RouteTransitions.jsx
 - src/components/NerdModePanel.jsx
 
 Learning components:
@@ -448,6 +461,7 @@ Utilities:
 
 Tests:
 - tests/activation.test.js
+- tests/preferences.test.js
 - tests/tensor.test.js
 - tests/seededRandom.test.js
 - tests/modelConfig.test.js

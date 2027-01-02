@@ -26,7 +26,7 @@ export function normalizePreferences(saved) {
     return { ...DEFAULT_PREFERENCES };
   }
 
-  const fontSize = Number(saved.fontSize);
+  const fontSize = saved.fontSize == null || saved.fontSize === "" ? Number.NaN : Number(saved.fontSize);
   return {
     ...DEFAULT_PREFERENCES,
     theme: THEMES.some((theme) => theme.id === saved.theme)
