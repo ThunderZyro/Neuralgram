@@ -156,7 +156,7 @@ export function validateModelConfig(input) {
     if (!Array.isArray(sizes) || sizes.length < 2 || sizes.length > 5) {
       errors.push("A dense model must have 2 to 5 layer sizes.");
     } else {
-      if (!Array.from({ length: sizes.length }, (_, index) => isIntegerInRange(sizes[index], 1, 16)).every(Boolean)) {
+      if (!sizes.every((size, index) => Object.prototype.hasOwnProperty.call(sizes, index) && isIntegerInRange(size, 1, 16))) {
         errors.push("Dense layer sizes must be integers from 1 to 16.");
       }
       if (!isIntegerInRange(sizes[0], 1, 8)) {

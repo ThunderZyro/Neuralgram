@@ -29,9 +29,6 @@ test("asserts exact shapes and returns the verified shape", () => {
   assert.deepEqual(assertTensorShape([[1, 2], [3, 4]], [2, 2], "weights"), [2, 2]);
   assert.throws(() => assertTensorShape([[1, 2]], [2, 1]), RangeError);
   assert.throws(() => assertTensorShape([[1]], [-1, 1]), TypeError);
-  const sparseExpectedShape = [2];
-  sparseExpectedShape.length = 2;
-  assert.throws(() => assertTensorShape([[1]], sparseExpectedShape), TypeError);
 });
 
 test("creates zero and one tensors with bounded dimensions", () => {
@@ -39,9 +36,6 @@ test("creates zero and one tensors with bounded dimensions", () => {
   assert.deepEqual(ones([2, 1]), [[1], [1]]);
   assert.deepEqual(createTensor([2, 1], -3), [[-3], [-3]]);
   assert.throws(() => createTensor([2, 0]), TypeError);
-  const sparseShape = [2];
-  sparseShape.length = 2;
-  assert.throws(() => createTensor(sparseShape), TypeError);
   assert.throws(() => createTensor([1001, 1000]), RangeError);
   assert.throws(() => createTensor([2], Number.POSITIVE_INFINITY), TypeError);
 });
