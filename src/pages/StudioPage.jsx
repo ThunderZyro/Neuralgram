@@ -227,10 +227,12 @@ export default function StudioPage() {
       ...previous,
       architecture: { ...previous.architecture, ...patch },
     }));
+    setModelState(null);
     setTrainMessage("");
   };
 
   const updateTransformerArchitecture = (key, value) => {
+    setModelState(null);
     setConfig((previous) => {
       const architecture = { ...previous.architecture, [key]: value };
       if (key === "embeddingSize" && architecture.embeddingSize % architecture.numHeads !== 0) {
@@ -540,7 +542,11 @@ export default function StudioPage() {
                 min={0}
                 max={4294967295}
                 value={config.seed}
-                onChange={(value) => setConfig((previous) => ({ ...previous, seed: value }))}
+                onChange={(value) => {
+                  setConfig((previous) => ({ ...previous, seed: value }));
+                  setModelState(null);
+                  setTrainMessage("");
+                }}
                 hint="The same seed and configuration reproduce the same initial parameters."
               />
             </div>
