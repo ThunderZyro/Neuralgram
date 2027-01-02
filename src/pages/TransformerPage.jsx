@@ -1,17 +1,21 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { BrainCircuit, ChevronDown, Workflow } from "lucide-react";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 import NerdModePanel from "../components/NerdModePanel.jsx";
-import { analyzeTransformer } from "../utils/transformer.js";
+import {
+  analyzeTransformer,
+  DEFAULT_TRANSFORMER_CONFIG,
+} from "../utils/transformer.js";
 import "../transformer.css";
 
 const format = (value) => Number.isFinite(value) ? value.toFixed(3) : "—";
+const HEAD_OPTIONS = [1, 2, 4];
 
 function VectorReadout({ label, values, accent = false }) {
   return (
     <div className={"transformer-vector" + (accent ? " is-accent" : "")}>
-      <span>{label}</span>
-      <div className="transformer-vector-values">
+      <span>{label} <small>{values.length}D</small></span>
+      <div className="transformer-vector-values" style={{ "--vector-size": values.length }}>
         {values.map((value, index) => <code key={index}>{format(value)}</code>)}
       </div>
     </div>
@@ -31,29 +35,104 @@ function Metric({ label, value }) {
   return <div className="transformer-metric"><span>{label}</span><strong>{value}</strong></div>;
 }
 
+function ConfigSelect({ label, value, onChange, options }) {
+  return (
+    <label className="transformer-config-field">
+      <span>{label}</span>
+      <select value={String(value)} onChange={(event) => onChange(Number(event.currentTarget.value))}>
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function AttentionHeatmap({ analysis, tokens, headIndex }) {
+  const rows = analysis.attention.allWeights[headIndex] || [];
+  return (
+    <div className="transformer-heatmap-wrap">
+      <div className="transformer-heatmap-heading">
+        <span>Attention matrix</span>
+        <small>HEAD {headIndex + 1} · QUERY × KEY</small>
+      </div>
+      <div className="transformer-heatmap" style={{ "--heatmap-columns": tokens.length }}>
+        <span className="transformer-heatmap-corner">Q/K</span>
+        {tokens.map((token, index) => (
+          <span className="transformer-heatmap-label" key={"key-" + index}>{token.text}</span>
+        ))}
+        {rows.map((row, queryIndex) => (
+          <Fragment key={"row-" + queryIndex}>
+            <span className="transformer-heatmap-label" key={"query-" + queryIndex}>{tokens[queryIndex].text}</span>
+            {row.map((weight, keyIndex) => (
+              <span
+                className={"transformer-heatmap-cell" + (queryIndex === analysis.focusIndex ? " is-selected" : "")}
+                key={queryIndex + "-" + keyIndex}
+                title={tokens[queryIndex].text + " → " + tokens[keyIndex].text + ": " + format(weight)}
+                aria-label={tokens[queryIndex].text + " attends to " + tokens[keyIndex].text + ": " + format(weight)}
+                style={{ "--weight": weight, "--weight-level": (weight * 100) + "%" }}
+              >
+                {weight.toFixed(2)}
+              </span>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+      <div className="transformer-heatmap-legend">
+        {analysis.config.attentionMode === "causal"
+          ? "Causal mask: future-token weights are zero."
+          : "Bidirectional: every token can attend to every token."}
+      </div>
+    </div>
+  );
+}
+
 export default function TransformerPage() {
   const { settings } = useThemeSettings();
   const [sentence, setSentence] = useState("the cat sat on mat");
   const [focusIndex, setFocusIndex] = useState(1);
+  const [selectedHead, setSelectedHead] = useState(0);
   const [usePositions, setUsePositions] = useState(true);
+  const [normScale, setNormScale] = useState(1);
+  const [normBias, setNormBias] = useState(0);
+  const [config, setConfig] = useState({ ...DEFAULT_TRANSFORMER_CONFIG });
+
   const analysis = useMemo(
-    () => analyzeTransformer(sentence, focusIndex, usePositions),
-    [sentence, focusIndex, usePositions]
+    () => analyzeTransformer(sentence, focusIndex, usePositions, config, {
+      selectedHead,
+      normScale,
+      normBias,
+    }),
+    [sentence, focusIndex, usePositions, config, selectedHead, normScale, normBias]
   );
   const active = analysis.tokens[analysis.focusIndex];
+  const head = analysis.selectedHead;
+  const selectedHeadQuery = analysis.attention?.splitQueries[analysis.focusIndex]?.[head] || [];
+  const selectedHeadKey = analysis.attention?.splitKeys[analysis.focusIndex]?.[head] || [];
+  const selectedHeadValue = analysis.attention?.splitValues[analysis.focusIndex]?.[head] || [];
+
+  function updateConfig(key, value) {
+    setConfig((current) => {
+      const next = { ...current, [key]: value };
+      if (key === "embeddingSize" && next.embeddingSize % next.numHeads !== 0) {
+        next.numHeads = HEAD_OPTIONS.find((count) => count <= next.embeddingSize && next.embeddingSize % count === 0) || 1;
+        setSelectedHead(0);
+      }
+      if (key === "numHeads") setSelectedHead((currentHead) => Math.min(currentHead, value - 1));
+      return next;
+    });
+  }
 
   return (
     <main id="main-content" tabIndex={-1} className="main-content workspace-page transformer-page">
       <div className="page-heading transformer-page-heading">
         <div>
           <h1 className="selectable-text">
-            {settings.nerdMode ? <>Attention <span>Mechanism.</span></> : <>Transformer <span>Explorer.</span></>}
+            {settings.nerdMode ? <>Multi-head <span>Attention.</span></> : <>Transformer <span>Explorer.</span></>}
           </h1>
           {settings.showExplanations && !settings.nerdMode && (
-            <p>Follow tokens from embeddings through attention and a simplified transformer block.</p>
+            <p>Configure attention heads and transformer blocks, then inspect the tensors.</p>
           )}
         </div>
-        <span className="transformer-shape-chip"><Workflow size={13} /> SINGLE HEAD · 4D</span>
+        <span className="transformer-shape-chip"><Workflow size={13} /> {config.numHeads} HEADS · {config.embeddingSize}D</span>
       </div>
 
       <section className="transformer-controls">
@@ -63,7 +142,7 @@ export default function TransformerPage() {
             value={sentence}
             onChange={(event) => setSentence(event.currentTarget.value)}
             placeholder="Type a short sentence"
-            maxLength={180}
+            maxLength={420}
             aria-label="Input text for the transformer"
           />
         </label>
@@ -86,16 +165,45 @@ export default function TransformerPage() {
         </label>
       </section>
 
+      <section className="transformer-config-controls" aria-label="Transformer configuration">
+        <ConfigSelect label="Embedding" value={config.embeddingSize} onChange={(value) => updateConfig("embeddingSize", value)} options={[4, 8, 16]} />
+        <ConfigSelect label="Blocks" value={config.numBlocks} onChange={(value) => updateConfig("numBlocks", value)} options={[1, 2, 3]} />
+        <ConfigSelect label="Heads" value={config.numHeads} onChange={(value) => updateConfig("numHeads", value)} options={HEAD_OPTIONS.filter((count) => config.embeddingSize % count === 0)} />
+        <ConfigSelect label="Feed-forward" value={config.feedForwardSize} onChange={(value) => updateConfig("feedForwardSize", value)} options={[8, 16, 32]} />
+        <ConfigSelect label="Max tokens" value={config.maxSequenceLength} onChange={(value) => updateConfig("maxSequenceLength", value)} options={[6, 8, 12]} />
+        <label className="transformer-config-field">
+          <span>Attention mask</span>
+          <select value={config.attentionMode} onChange={(event) => updateConfig("attentionMode", event.currentTarget.value)}>
+            <option value="bidirectional">Bidirectional</option>
+            <option value="causal">Causal</option>
+          </select>
+        </label>
+        <label className="transformer-config-field">
+          <span>Inspect head</span>
+          <select value={head} onChange={(event) => setSelectedHead(Number(event.currentTarget.value))}>
+            {Array.from({ length: config.numHeads }, (_, index) => <option value={index} key={index}>Head {index + 1}</option>)}
+          </select>
+        </label>
+        <label className="transformer-config-field">
+          <span>LayerNorm scale (γ)</span>
+          <input type="number" min="-5" max="5" step="0.1" value={normScale} onChange={(event) => setNormScale(Math.min(5, Math.max(-5, Number(event.currentTarget.value) || 0)))} />
+        </label>
+        <label className="transformer-config-field">
+          <span>LayerNorm shift (β)</span>
+          <input type="number" min="-5" max="5" step="0.1" value={normBias} onChange={(event) => setNormBias(Math.min(5, Math.max(-5, Number(event.currentTarget.value) || 0)))} />
+        </label>
+      </section>
+
       {analysis.omittedCount > 0 && (
         <p className="transformer-limit-note" role="status">
-          Showing the first 6 tokens. {analysis.omittedCount} extra token{analysis.omittedCount === 1 ? "" : "s"} omitted.
+          Showing the first {config.maxSequenceLength} tokens. {analysis.omittedCount} extra token{analysis.omittedCount === 1 ? "" : "s"} omitted.
         </p>
       )}
 
       <section className="transformer-token-section">
         <div className="transformer-section-top">
           <span className="panel-label">INPUT SEQUENCE</span>
-          <span className="transformer-count">{analysis.tokens.length} / 6 TOKENS</span>
+          <span className="transformer-count">{analysis.tokens.length} / {config.maxSequenceLength} TOKENS</span>
         </div>
         {analysis.tokens.length ? (
           <div className="transformer-token-list">
@@ -121,28 +229,28 @@ export default function TransformerPage() {
         <>
           <section className="transformer-stage-grid">
             <article className="transformer-card">
-              <StageHeading number="01" title="Embeddings" detail="Token → vector" />
+              <StageHeading number="01" title="Embeddings" detail="Token → representation" />
               <div className="transformer-token-meta">
                 <strong>{active.text}</strong>
                 <span>{active.known ? "VOCAB ID " + active.id : "UNKNOWN · ID 0"}</span>
               </div>
-              <VectorReadout label="Embedding" values={active.embedding} />
-              <VectorReadout label="Position" values={active.positional} />
+              <VectorReadout label="Token embedding" values={active.embedding} />
+              <VectorReadout label="Position encoding" values={active.positional} />
               <VectorReadout label={usePositions ? "Combined input" : "Input (position off)"} values={active.input} accent />
               {settings.showExplanations && (
-                <p className="transformer-card-note">Each known word uses a small fixed demo vector. Unknown words share the [UNK] vector.</p>
+                <p className="transformer-card-note">The fixed teaching vocabulary expands into the selected embedding width. Positional encoding is added before projection.</p>
               )}
             </article>
 
             <article className="transformer-card transformer-attention-card">
-              <StageHeading number="02" title="Self-attention" detail="Which tokens matter?" />
+              <StageHeading number="02" title="Multi-head attention" detail={"Head " + (head + 1) + " · scaled dot-product"} />
               <div className="transformer-qkv-grid">
-                <VectorReadout label="Query (Q)" values={analysis.attention.query} />
-                <VectorReadout label="Key (K)" values={active ? analysis.attention.keys[analysis.focusIndex] : []} />
-                <VectorReadout label="Value (V)" values={active ? analysis.attention.values[analysis.focusIndex] : []} />
+                <VectorReadout label="Query head" values={selectedHeadQuery} />
+                <VectorReadout label="Key head" values={selectedHeadKey} />
+                <VectorReadout label="Value head" values={selectedHeadValue} />
               </div>
               <div className="transformer-attention-list">
-                <div className="transformer-attention-title"><span>Attention weights</span><small>SUM = 1.000</small></div>
+                <div className="transformer-attention-title"><span>Selected token weights</span><small>SUM = 1.000</small></div>
                 {analysis.tokens.map((token, index) => (
                   <div className="transformer-attention-row" key={index}>
                     <span className="transformer-attention-token">{token.text}</span>
@@ -151,30 +259,71 @@ export default function TransformerPage() {
                   </div>
                 ))}
               </div>
-              <VectorReadout label="Weighted value sum" values={analysis.attention.output} accent />
+              <VectorReadout label="Head output" values={analysis.attention.headOutputs[head]} accent />
+              <VectorReadout label="Concatenated + output projection" values={analysis.attention.output} accent />
               {settings.showExplanations && (
-                <p className="transformer-card-note">The selected token compares its Query with every Key. Softmax turns the scores into weights for a weighted sum of Values.</p>
+                <p className="transformer-card-note">Each head attends in a smaller feature space. Head outputs are concatenated and projected back to the embedding width.</p>
               )}
             </article>
 
             <article className="transformer-card">
-              <StageHeading number="03" title="Transformer block" detail="Residual + feed-forward" />
+              <StageHeading number="03" title="Transformer block" detail="Residual + normalization + FFN" />
               <div className="transformer-block-flow">
-                <div><span>Residual add</span><strong>Input + attention</strong></div>
+                <div><span>Multi-head attention</span><strong>{config.numHeads} × {config.embeddingSize / config.numHeads}D</strong></div>
                 <ChevronDown size={14} />
-                <div><span>Layer norm</span><strong>Normalize features</strong></div>
+                <div><span>Residual + LayerNorm</span><strong>γ / β per feature</strong></div>
                 <ChevronDown size={14} />
-                <div><span>Feed-forward</span><strong>4 → 6 → 4 · ReLU</strong></div>
+                <div><span>Feed-forward</span><strong>{config.embeddingSize} → {config.feedForwardSize} → {config.embeddingSize}</strong></div>
                 <ChevronDown size={14} />
-                <div><span>Residual + norm</span><strong>Final representation</strong></div>
+                <div><span>Residual + LayerNorm</span><strong>Block output</strong></div>
               </div>
               <VectorReadout label="After attention norm" values={analysis.block.normalizedAfterAttention} />
               <VectorReadout label="Feed-forward hidden" values={analysis.block.feedForwardHidden} />
               <VectorReadout label="Block output" values={analysis.block.output} accent />
               {settings.showExplanations && (
-                <p className="transformer-card-note">The block adds the attention result, normalizes it, applies a small ReLU network, then adds and normalizes again.</p>
+                <p className="transformer-card-note">The configured block applies two residual connections. Each LayerNorm has explicit, editable scale and shift values.</p>
               )}
             </article>
+          </section>
+
+          <section className="transformer-inspector-grid">
+            <article className="transformer-card">
+              <StageHeading number="04" title="Attention map" detail="Query positions × key positions" />
+              <AttentionHeatmap analysis={analysis} tokens={analysis.tokens} headIndex={head} />
+            </article>
+            <article className="transformer-card">
+              <StageHeading number="05" title="Block stack" detail="Output of each configured block" />
+              <div className="transformer-block-list">
+                {analysis.blocks.map((block, index) => (
+                  <div className="transformer-block-item" key={index}>
+                    <span>BLOCK {index + 1}</span>
+                    <VectorReadout label="Selected token output" values={block.output[analysis.focusIndex]} accent />
+                  </div>
+                ))}
+              </div>
+            </article>
+          </section>
+
+          <section className="transformer-shape-section">
+            <div className="transformer-section-top">
+              <span className="panel-label">TENSOR SHAPE INSPECTOR</span>
+              <span className="transformer-count">{analysis.shapeTrace.length} OPERATIONS</span>
+            </div>
+            <div className="transformer-shape-table-wrap">
+              <table className="transformer-shape-table">
+                <thead><tr><th>Block</th><th>Operation</th><th>Input shape</th><th>Output shape</th></tr></thead>
+                <tbody>
+                  {analysis.shapeTrace.map((step, index) => (
+                    <tr key={index}>
+                      <td>{step.block}</td>
+                      <td>{step.operation}</td>
+                      <td><code>[{step.inputShape.join(", ")}]</code></td>
+                      <td><code>[{step.outputShape.join(", ")}]</code></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section className="transformer-summary">
@@ -184,9 +333,9 @@ export default function TransformerPage() {
             </div>
             <div className="transformer-metrics">
               <Metric label="Tokens" value={analysis.tokens.length} />
-              <Metric label="Embedding size" value={4} />
-              <Metric label="Attention heads" value={1} />
-              <Metric label="Feed-forward" value="4 → 6 → 4" />
+              <Metric label="Embedding" value={config.embeddingSize + "D"} />
+              <Metric label="Heads" value={config.numHeads} />
+              <Metric label="Blocks" value={config.numBlocks} />
             </div>
           </section>
         </>
@@ -194,40 +343,38 @@ export default function TransformerPage() {
 
       {settings.nerdMode && active && (
         <NerdModePanel
-          title="Scaled dot-product self-attention and residual sublayer composition"
-          description="For the selected token, the query is compared with every key. A stable softmax produces attention coefficients, which form a weighted sum of the corresponding value vectors."
+          title="Multi-head scaled dot-product attention and residual block composition"
+          description="Q, K, and V are projected, split across heads, masked, and normalized independently. Head outputs are concatenated, projected, and passed through residual LayerNorm and a feed-forward sublayer."
         >
           <div className="nerd-equation-grid">
             <div className="nerd-equation-block">
-              <span>Position encoding</span>
-              <code>PE(pos, 2i) = sin(pos / 10000^(2i/d))</code>
-              <p>Odd dimensions use cosine. The positional vector is added to the token embedding before projection.</p>
+              <span>Attention</span>
+              <code>softmax((QKᵀ / √dₖ) + M)V</code>
+              <p>{config.numHeads} heads · head dimension {config.embeddingSize / config.numHeads} · {config.attentionMode} mask.</p>
             </div>
             <div className="nerd-equation-block">
-              <span>Attention score</span>
-              <code>softmax(QKᵀ / √dₖ)</code>
-              <p>Selected token attention weights: {analysis.attention.weights.map((weight) => weight.toFixed(3)).join(", ")}.</p>
+              <span>Head composition</span>
+              <code>Concat(head₁, …, headₕ)Wᴼ</code>
+              <p>Selected head weights: {analysis.attention.weights.map((weight) => weight.toFixed(3)).join(", ")}.</p>
             </div>
             <div className="nerd-equation-block">
-              <span>Residual attention</span>
-              <code>LN(X + Attention(X))</code>
-              <p>Current normalized vector: {analysis.block.normalizedAfterAttention.map(format).join(", ")}.</p>
+              <span>Layer normalization</span>
+              <code>γ ⊙ ((x − μ) / √(σ² + ε)) + β</code>
+              <p>γ = {normScale.toFixed(2)} · β = {normBias.toFixed(2)} · ε = 1e−5.</p>
             </div>
             <div className="nerd-equation-block">
               <span>Feed-forward sublayer</span>
               <code>LN(H + W₂ ReLU(W₁H + b₁) + b₂)</code>
-              <p>Hidden dimension: {FEED_FORWARD_SIZE_LABEL}.</p>
+              <p>{config.embeddingSize} → {config.feedForwardSize} → {config.embeddingSize}; {config.numBlocks} blocks.</p>
             </div>
           </div>
-          <p className="nerd-panel-footnote">Educational simplification: one bidirectional attention head, fixed demonstration weights, no causal mask, dropout, training, learned normalization scale/shift, or multi-head concatenation.</p>
+          <p className="nerd-panel-footnote">Fixed educational vocabulary and deterministic seeded demonstration weights. The core implements attention and block execution, not language-model training or pretrained model compatibility.</p>
         </NerdModePanel>
       )}
 
       <p className="transformer-disclaimer">
-        Simplified educational model · fixed demo weights · one bidirectional attention head
+        Educational transformer core · seeded demo weights · local execution only
       </p>
     </main>
   );
 }
-
-const FEED_FORWARD_SIZE_LABEL = "6";

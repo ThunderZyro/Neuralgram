@@ -17,7 +17,7 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 | **Training** | Train a multi-layer network on XOR, circle, and linear datasets |
 | **Backpropagation** | Trace gradients through a fixed network, one sample at a time |
 | **Reinforcement Learning** | Teach an agent to navigate a grid with Q-learning |
-| **Transformers & Attention** | Inspect embeddings, positional encoding, self-attention, and a transformer block |
+| **Transformers & Attention** | Configure multi-head attention, causal masks, transformer blocks, and tensor shapes |
 
 ## About and feedback
 
@@ -29,7 +29,7 @@ Explore the agent/environment loop in a 5×5 grid world. Move the agent manually
 
 ## Transformers & Attention
 
-Explore token embeddings, sinusoidal positional encoding, scaled dot-product self-attention, and a simplified residual transformer block. Edit the input sentence, select a token, inspect Query/Key/Value projections, and see attention weights and intermediate vectors update live. The demonstration uses one bidirectional attention head and fixed teaching weights.
+Configure embedding width, attention heads, transformer block count, feed-forward width, sequence cap, and causal or bidirectional masking. Inspect per-head Q/K/V, attention heatmaps, residual blocks, LayerNorm scale/shift, block outputs, and operation-level tensor shapes. Parameters are initialized deterministically for this local educational demo.
 
 ## Nerd Mode
 
@@ -60,11 +60,15 @@ Tests use Node.js's built-in test runner.
 
 ## Scope
 
-The transformer playground uses a small fixed vocabulary, four-dimensional demo embeddings, fixed projection weights, and one bidirectional attention head; it does not train a language model or implement a production transformer. The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
+The transformer playground uses a small fixed vocabulary expanded to configured dimensions and deterministic seeded demonstration weights. It executes configurable multi-head attention and stacked residual blocks, but does not train a language model or implement dropout, learned positional embeddings, gradient-based transformer training, or pretrained model compatibility. The reinforcement-learning playground demonstrates tabular Q-learning in one fixed grid world; it is not a general-purpose RL framework. Network Training uses three small educational datasets and full-batch gradient descent. The Backpropagation module remains a separate single-sample gradient lesson. Custom subword tokenization is an educational greedy longest-match demo, not canonical BPE, WordPiece, or Unigram.
 
 ## v8.0.0 foundation (in progress)
 
 The first major-release foundation adds reusable tensor operations, a seeded pseudo-random source, and a versioned model-configuration format for dense and transformer experiments. The application release remains **v1.2.0** while the 8.0.0 roadmap is implemented in stages.
+
+## v8.0.0 Transformer Core
+
+Implemented the second major-release milestone: configurable multi-head attention, causal/bidirectional masks, stacked transformer blocks, LayerNorm scale/shift, and a live tensor-shape inspector. The Model Studio and full v8.0.0 release remain in progress.
 
 ## Deployment
 
