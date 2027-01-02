@@ -68,7 +68,7 @@ function AttentionHeatmap({ analysis, tokens, headIndex }) {
                 key={queryIndex + "-" + keyIndex}
                 title={tokens[queryIndex].text + " → " + tokens[keyIndex].text + ": " + format(weight)}
                 aria-label={tokens[queryIndex].text + " attends to " + tokens[keyIndex].text + ": " + format(weight)}
-                style={{ "--weight": weight }}
+                style={{ "--weight": weight, "--weight-level": (weight * 100) + "%" }}
               >
                 {weight.toFixed(2)}
               </span>
@@ -186,11 +186,11 @@ export default function TransformerPage() {
         </label>
         <label className="transformer-config-field">
           <span>LayerNorm scale (γ)</span>
-          <input type="number" min="-5" max="5" step="0.1" value={normScale} onChange={(event) => setNormScale(Number(event.currentTarget.value))} />
+          <input type="number" min="-5" max="5" step="0.1" value={normScale} onChange={(event) => setNormScale(Math.min(5, Math.max(-5, Number(event.currentTarget.value) || 0)))} />
         </label>
         <label className="transformer-config-field">
           <span>LayerNorm shift (β)</span>
-          <input type="number" min="-5" max="5" step="0.1" value={normBias} onChange={(event) => setNormBias(Number(event.currentTarget.value))} />
+          <input type="number" min="-5" max="5" step="0.1" value={normBias} onChange={(event) => setNormBias(Math.min(5, Math.max(-5, Number(event.currentTarget.value) || 0)))} />
         </label>
       </section>
 

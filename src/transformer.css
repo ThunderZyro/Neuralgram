@@ -87,7 +87,7 @@
 }
 .transformer-heatmap-cell {
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) calc(var(--weight) * 100%), var(--surface-soft));
+  background: color-mix(in srgb, var(--accent) var(--weight-level), var(--surface-soft));
   font-family: "JetBrains Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
