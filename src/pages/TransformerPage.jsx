@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { BrainCircuit, ChevronDown, Workflow } from "lucide-react";
 import { useThemeSettings } from "../context/ThemeContext.jsx";
 import NerdModePanel from "../components/NerdModePanel.jsx";
@@ -60,7 +60,7 @@ function AttentionHeatmap({ analysis, tokens, headIndex }) {
           <span className="transformer-heatmap-label" key={"key-" + index}>{token.text}</span>
         ))}
         {rows.map((row, queryIndex) => (
-          <>
+          <Fragment key={"row-" + queryIndex}>
             <span className="transformer-heatmap-label" key={"query-" + queryIndex}>{tokens[queryIndex].text}</span>
             {row.map((weight, keyIndex) => (
               <span
@@ -73,7 +73,7 @@ function AttentionHeatmap({ analysis, tokens, headIndex }) {
                 {weight.toFixed(2)}
               </span>
             ))}
-          </>
+          </Fragment>
         ))}
       </div>
       <div className="transformer-heatmap-legend">

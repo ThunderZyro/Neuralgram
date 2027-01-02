@@ -339,9 +339,9 @@ CURRENT IMPLEMENTATION
    - Dense configuration records layer sizes, activation, task, and seed.
      Transformer configuration records embedding size, block count, head count,
      feed-forward width, maximum sequence length, attention mode, and seed.
-   - These are reusable foundations only. The Model Studio UI, configurable
-     transformer execution engine, CSV workflow, and model persistence UI are
-     not implemented by this milestone slice.
+   - These are reusable foundations. The unified Model Studio shell, CSV
+     workflow, local experiment saves, and model persistence UI remain unfinished.
+     The configurable transformer runtime is documented in section 17.
    - Tests: tests/tensor.test.js, tests/seededRandom.test.js, and
      tests/modelConfig.test.js.
 
