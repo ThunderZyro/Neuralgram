@@ -1,7 +1,19 @@
+import { createSeededRandom } from "./seededRandom.js";
+
 export const EMBEDDING_SIZE = 4;
 export const FEED_FORWARD_SIZE = 6;
 export const MAX_TOKENS = 6;
 export const LAYER_NORM_EPSILON = 1e-5;
+
+export const DEFAULT_TRANSFORMER_CONFIG = Object.freeze({
+  embeddingSize: EMBEDDING_SIZE,
+  numBlocks: 1,
+  numHeads: 2,
+  feedForwardSize: FEED_FORWARD_SIZE,
+  maxSequenceLength: MAX_TOKENS,
+  attentionMode: "bidirectional",
+  seed: 42,
+});
 
 const VOCABULARY = Object.freeze({
   the: { id: 1, vector: [0.12, 0.08, 0.31, 0.22] },
@@ -20,45 +32,6 @@ const VOCABULARY = Object.freeze({
 
 const UNKNOWN_TOKEN = Object.freeze({ id: 0, vector: [0.25, 0.25, 0.25, 0.25] });
 
-const QUERY_WEIGHTS = [
-  [0.70, 0.10, 0.00, 0.10],
-  [0.20, 0.80, 0.10, 0.00],
-  [0.00, 0.20, 0.70, 0.10],
-  [0.10, 0.00, 0.20, 0.80],
-];
-const KEY_WEIGHTS = [
-  [0.60, 0.20, 0.10, 0.00],
-  [0.10, 0.70, 0.00, 0.20],
-  [0.20, 0.00, 0.80, 0.10],
-  [0.00, 0.10, 0.20, 0.70],
-];
-const VALUE_WEIGHTS = [
-  [0.80, 0.10, 0.00, 0.10],
-  [0.00, 0.70, 0.20, 0.10],
-  [0.10, 0.00, 0.70, 0.20],
-  [0.20, 0.10, 0.00, 0.80],
-];
-const QUERY_BIAS = [0.01, -0.02, 0, 0.015];
-const KEY_BIAS = [-0.01, 0.01, 0.02, 0];
-const VALUE_BIAS = [0, 0.01, -0.01, 0.02];
-
-const FEED_FORWARD_W1 = [
-  [0.35, -0.20, 0.15, 0.40, -0.10, 0.25],
-  [-0.15, 0.30, 0.45, -0.25, 0.20, 0.10],
-  [0.25, 0.10, -0.30, 0.20, 0.35, -0.15],
-  [0.10, 0.25, 0.20, 0.15, -0.20, 0.40],
-];
-const FEED_FORWARD_B1 = [0.02, 0, 0.01, -0.02, 0.03, 0];
-const FEED_FORWARD_W2 = [
-  [0.30, -0.10, 0.20, 0.15],
-  [-0.20, 0.35, 0.10, 0.25],
-  [0.15, 0.20, -0.10, 0.30],
-  [0.25, -0.15, 0.35, 0.10],
-  [-0.10, 0.25, 0.15, -0.20],
-  [0.20, 0.10, 0.25, 0.35],
-];
-const FEED_FORWARD_B2 = [0.01, -0.01, 0.02, 0];
-
 function isFiniteVector(vector) {
   return Array.isArray(vector) && vector.length > 0 && vector.every(Number.isFinite);
 }
@@ -69,36 +42,107 @@ function assertVector(vector, name = "Vector") {
   }
 }
 
-export function tokenizeText(input) {
-  if (typeof input !== "string") {
-    throw new TypeError("Input text must be a string.");
+function assertMatrix(matrix, rows, columns, name) {
+  if (
+    !Array.isArray(matrix) ||
+    matrix.length !== rows ||
+    !matrix.every((row) => Array.isArray(row) && row.length === columns && row.every(Number.isFinite))
+  ) {
+    throw new RangeError(name + " must have shape [" + rows + ", " + columns + "].");
   }
-  const allTokens = input.trim() ? input.trim().split(/\s+/u) : [];
+}
+
+function assertFiniteResult(values, name) {
+  if (!values.every(Number.isFinite)) {
+    throw new RangeError(name + " produced a non-finite value.");
+  }
+  return values;
+}
+
+function inRangeInteger(value, minimum, maximum) {
+  return Number.isInteger(value) && value >= minimum && value <= maximum;
+}
+
+export function normalizeTransformerConfig(input = {}) {
+  const source = input?.architecture && typeof input.architecture === "object"
+    ? { ...input.architecture, seed: input.seed ?? input.architecture.seed }
+    : input;
+  const config = { ...DEFAULT_TRANSFORMER_CONFIG, ...source };
+
+  if (!inRangeInteger(config.embeddingSize, 4, 128)) {
+    throw new RangeError("Embedding size must be an integer from 4 to 128.");
+  }
+  if (!inRangeInteger(config.numBlocks, 1, 12)) {
+    throw new RangeError("Transformer blocks must be an integer from 1 to 12.");
+  }
+  if (!inRangeInteger(config.numHeads, 1, 16)) {
+    throw new RangeError("Attention heads must be an integer from 1 to 16.");
+  }
+  if (config.embeddingSize % config.numHeads !== 0) {
+    throw new RangeError("Embedding size must be divisible by the attention head count.");
+  }
+  if (!inRangeInteger(config.feedForwardSize, 4, 512)) {
+    throw new RangeError("Feed-forward width must be an integer from 4 to 512.");
+  }
+  if (!inRangeInteger(config.maxSequenceLength, 1, 512)) {
+    throw new RangeError("Maximum sequence length must be an integer from 1 to 512.");
+  }
+  if (!["causal", "bidirectional"].includes(config.attentionMode)) {
+    throw new RangeError("Attention mode must be causal or bidirectional.");
+  }
+  if (!inRangeInteger(config.seed, 0, 4294967295)) {
+    throw new RangeError("Seed must be an unsigned 32-bit integer.");
+  }
+
   return {
-    tokens: allTokens.slice(0, MAX_TOKENS),
-    omittedCount: Math.max(0, allTokens.length - MAX_TOKENS),
+    embeddingSize: config.embeddingSize,
+    numBlocks: config.numBlocks,
+    numHeads: config.numHeads,
+    feedForwardSize: config.feedForwardSize,
+    maxSequenceLength: config.maxSequenceLength,
+    attentionMode: config.attentionMode,
+    seed: config.seed,
   };
 }
 
-export function getTokenEmbedding(token) {
+export function tokenizeText(input, maxTokens = MAX_TOKENS) {
+  if (typeof input !== "string") {
+    throw new TypeError("Input text must be a string.");
+  }
+  if (!inRangeInteger(maxTokens, 1, 512)) {
+    throw new RangeError("Maximum token count must be an integer from 1 to 512.");
+  }
+  const allTokens = input.trim() ? input.trim().split(/\s+/u) : [];
+  return {
+    tokens: allTokens.slice(0, maxTokens),
+    omittedCount: Math.max(0, allTokens.length - maxTokens),
+  };
+}
+
+export function getTokenEmbedding(token, dimensions = EMBEDDING_SIZE) {
   if (typeof token !== "string" || !token.trim()) {
     throw new TypeError("Token must be a non-empty string.");
   }
+  if (!inRangeInteger(dimensions, 4, 128)) {
+    throw new RangeError("Embedding dimensions must be an integer from 4 to 128.");
+  }
+
   const match = VOCABULARY[token.toLocaleLowerCase()];
   const entry = match || UNKNOWN_TOKEN;
-  return {
-    id: entry.id,
-    vector: [...entry.vector],
-    known: Boolean(match),
-  };
+  const vector = Array.from({ length: dimensions }, (_, index) => {
+    if (index < EMBEDDING_SIZE) return entry.vector[index];
+    return entry.vector[index % EMBEDDING_SIZE] * Math.cos((index + 1) * (entry.id + 1) * 0.17);
+  });
+
+  return { id: entry.id, vector, known: Boolean(match) };
 }
 
 export function positionalEncoding(position, dimensions = EMBEDDING_SIZE) {
   if (!Number.isInteger(position) || position < 0) {
     throw new RangeError("Position must be a non-negative integer.");
   }
-  if (!Number.isInteger(dimensions) || dimensions < 1 || dimensions > 64) {
-    throw new RangeError("Dimensions must be an integer from 1 to 64.");
+  if (!inRangeInteger(dimensions, 1, 128)) {
+    throw new RangeError("Dimensions must be an integer from 1 to 128.");
   }
 
   return Array.from({ length: dimensions }, (_, index) => {
@@ -114,7 +158,7 @@ export function addVectors(left, right) {
   if (left.length !== right.length) {
     throw new RangeError("Vectors must have the same dimensions.");
   }
-  return left.map((value, index) => value + right[index]);
+  return assertFiniteResult(left.map((value, index) => value + right[index]), "Vector addition");
 }
 
 export function dotProduct(left, right) {
@@ -123,22 +167,28 @@ export function dotProduct(left, right) {
   if (left.length !== right.length) {
     throw new RangeError("Vectors must have the same dimensions.");
   }
-  return left.reduce((sum, value, index) => sum + value * right[index], 0);
+  const result = left.reduce((sum, value, index) => sum + value * right[index], 0);
+  if (!Number.isFinite(result)) throw new RangeError("Dot product produced a non-finite value.");
+  return result;
 }
 
 export function projectVector(vector, matrix, bias) {
   assertVector(vector);
-  if (!Array.isArray(matrix) || matrix.length !== vector.length ||
-      !matrix.every((row) => isFiniteVector(row)) ||
-      !Array.isArray(bias) || bias.length === 0 || !bias.every(Number.isFinite)) {
+  if (
+    !Array.isArray(matrix) ||
+    matrix.length !== vector.length ||
+    !matrix.every((row) => isFiniteVector(row)) ||
+    !isFiniteVector(bias)
+  ) {
     throw new TypeError("Projection matrix or bias is invalid.");
   }
   const outputSize = bias.length;
-  if (!matrix.every((row) => row.length === outputSize)) {
-    throw new RangeError("Projection matrix rows must match the bias dimensions.");
-  }
-  return Array.from({ length: outputSize }, (_, column) =>
-    vector.reduce((sum, value, row) => sum + value * matrix[row][column], bias[column])
+  assertMatrix(matrix, vector.length, outputSize, "Projection matrix");
+  return assertFiniteResult(
+    Array.from({ length: outputSize }, (_, column) =>
+      vector.reduce((sum, value, row) => sum + value * matrix[row][column], bias[column])
+    ),
+    "Linear projection"
   );
 }
 
@@ -147,55 +197,251 @@ export function softmax(values) {
   const maximum = Math.max(...values);
   const exponentials = values.map((value) => Math.exp(value - maximum));
   const total = exponentials.reduce((sum, value) => sum + value, 0);
+  if (!Number.isFinite(total) || total <= 0) {
+    throw new RangeError("Softmax normalization failed.");
+  }
   return exponentials.map((value) => value / total);
 }
 
-export function layerNormalize(vector, epsilon = LAYER_NORM_EPSILON) {
+export function layerNormalize(
+  vector,
+  epsilon = LAYER_NORM_EPSILON,
+  gamma = Array.isArray(vector) ? Array(vector.length).fill(1) : [],
+  beta = Array.isArray(vector) ? Array(vector.length).fill(0) : []
+) {
   assertVector(vector);
   if (!Number.isFinite(epsilon) || epsilon <= 0) {
     throw new RangeError("Epsilon must be a positive finite number.");
   }
+  if (!isFiniteVector(gamma) || !isFiniteVector(beta) ||
+      gamma.length !== vector.length || beta.length !== vector.length) {
+    throw new RangeError("LayerNorm scale and shift must match the feature dimensions.");
+  }
+
   const mean = vector.reduce((sum, value) => sum + value, 0) / vector.length;
   const variance = vector.reduce((sum, value) => sum + ((value - mean) ** 2), 0) / vector.length;
   const denominator = Math.sqrt(variance + epsilon);
-  return vector.map((value) => (value - mean) / denominator);
+  return assertFiniteResult(
+    vector.map((value, index) => ((value - mean) / denominator) * gamma[index] + beta[index]),
+    "Layer normalization"
+  );
+}
+
+export function createAttentionMask(sequenceLength, attentionMode = "bidirectional") {
+  if (!inRangeInteger(sequenceLength, 1, 512)) {
+    throw new RangeError("Sequence length must be an integer from 1 to 512.");
+  }
+  if (!["causal", "bidirectional"].includes(attentionMode)) {
+    throw new RangeError("Attention mode must be causal or bidirectional.");
+  }
+
+  return Array.from({ length: sequenceLength }, (_, queryIndex) =>
+    Array.from({ length: sequenceLength }, (_, keyIndex) =>
+      attentionMode === "bidirectional" || keyIndex <= queryIndex
+    )
+  );
+}
+
+function createLinearParameters(inputSize, outputSize, random) {
+  const limit = Math.sqrt(6 / (inputSize + outputSize));
+  const weights = Array.from({ length: inputSize }, () =>
+    Array.from({ length: outputSize }, () => (random() * 2 - 1) * limit)
+  );
+  return { weights, bias: Array(outputSize).fill(0) };
+}
+
+export function createTransformerParameters(inputConfig = {}, seedOverride) {
+  const config = normalizeTransformerConfig({
+    ...inputConfig,
+    seed: seedOverride ?? inputConfig.seed ?? DEFAULT_TRANSFORMER_CONFIG.seed,
+  });
+  const random = createSeededRandom(config.seed);
+  const blocks = Array.from({ length: config.numBlocks }, () => ({
+    query: createLinearParameters(config.embeddingSize, config.embeddingSize, random),
+    key: createLinearParameters(config.embeddingSize, config.embeddingSize, random),
+    value: createLinearParameters(config.embeddingSize, config.embeddingSize, random),
+    output: createLinearParameters(config.embeddingSize, config.embeddingSize, random),
+    feedForward1: createLinearParameters(config.embeddingSize, config.feedForwardSize, random),
+    feedForward2: createLinearParameters(config.feedForwardSize, config.embeddingSize, random),
+    norm1: {
+      gamma: Array(config.embeddingSize).fill(1),
+      beta: Array(config.embeddingSize).fill(0),
+    },
+    norm2: {
+      gamma: Array(config.embeddingSize).fill(1),
+      beta: Array(config.embeddingSize).fill(0),
+    },
+  }));
+
+  return { config, blocks };
+}
+
+export function splitHeads(vector, numHeads) {
+  assertVector(vector);
+  if (!inRangeInteger(numHeads, 1, 16) || vector.length % numHeads !== 0) {
+    throw new RangeError("The vector dimensions must divide evenly across attention heads.");
+  }
+  const headSize = vector.length / numHeads;
+  return Array.from({ length: numHeads }, (_, headIndex) =>
+    vector.slice(headIndex * headSize, (headIndex + 1) * headSize)
+  );
+}
+
+function flattenHeads(heads) {
+  return heads.flat();
+}
+
+function validateInputVectors(inputVectors, embeddingSize) {
+  if (!Array.isArray(inputVectors) || inputVectors.length < 1 || inputVectors.length > 512) {
+    throw new TypeError("Attention needs between 1 and 512 token vectors.");
+  }
+  inputVectors.forEach((vector, index) => {
+    assertVector(vector, "Input vector " + index);
+    if (vector.length !== embeddingSize) {
+      throw new RangeError("Every input vector must match the configured embedding size.");
+    }
+  });
+}
+
+function layerNormSequence(vectors, parameters) {
+  return vectors.map((vector) =>
+    layerNormalize(vector, LAYER_NORM_EPSILON, parameters.gamma, parameters.beta)
+  );
+}
+
+export function calculateSelfAttention(inputVectors, focusIndex = 0, options = {}) {
+  if (!Array.isArray(inputVectors) || inputVectors.length === 0) {
+    throw new TypeError("Self-attention needs at least one input vector.");
+  }
+  const embeddingSize = inputVectors[0]?.length;
+  const config = normalizeTransformerConfig({
+    embeddingSize,
+    numHeads: options.numHeads ?? 1,
+    numBlocks: 1,
+    feedForwardSize: Math.max(4, options.feedForwardSize ?? 4),
+    maxSequenceLength: Math.max(1, inputVectors.length),
+    attentionMode: options.attentionMode ?? "bidirectional",
+    seed: options.seed ?? 42,
+  });
+  validateInputVectors(inputVectors, config.embeddingSize);
+  if (!Number.isInteger(focusIndex) || focusIndex < 0 || focusIndex >= inputVectors.length) {
+    throw new RangeError("Focus index is outside the token sequence.");
+  }
+
+  const parameters = options.parameters ?? createTransformerParameters(config).blocks[0];
+  const mask = createAttentionMask(inputVectors.length, config.attentionMode);
+  const queries = inputVectors.map((vector) => projectVector(vector, parameters.query.weights, parameters.query.bias));
+  const keys = inputVectors.map((vector) => projectVector(vector, parameters.key.weights, parameters.key.bias));
+  const values = inputVectors.map((vector) => projectVector(vector, parameters.value.weights, parameters.value.bias));
+  const splitQueries = queries.map((vector) => splitHeads(vector, config.numHeads));
+  const splitKeys = keys.map((vector) => splitHeads(vector, config.numHeads));
+  const splitValues = values.map((vector) => splitHeads(vector, config.numHeads));
+  const headSize = config.embeddingSize / config.numHeads;
+
+  const headResults = Array.from({ length: config.numHeads }, (_, headIndex) => {
+    const scores = [];
+    const weights = [];
+    const outputs = [];
+
+    for (let queryIndex = 0; queryIndex < inputVectors.length; queryIndex += 1) {
+      const rowScores = splitKeys.map((_, keyIndex) =>
+        mask[queryIndex][keyIndex]
+          ? dotProduct(splitQueries[queryIndex][headIndex], splitKeys[keyIndex][headIndex]) / Math.sqrt(headSize)
+          : Number.NEGATIVE_INFINITY
+      );
+      const allowedIndices = rowScores
+        .map((score, index) => Number.isFinite(score) ? index : -1)
+        .filter((index) => index >= 0);
+      const normalizedAllowed = softmax(allowedIndices.map((index) => rowScores[index]));
+      const rowWeights = Array(inputVectors.length).fill(0);
+      allowedIndices.forEach((index, weightIndex) => {
+        rowWeights[index] = normalizedAllowed[weightIndex];
+      });
+
+      scores.push(rowScores.map((score) => Number.isFinite(score) ? score : null));
+      weights.push(rowWeights);
+      outputs.push(Array.from({ length: headSize }, (_, dimension) =>
+        splitValues.reduce((sum, tokenHeads, keyIndex) =>
+          sum + tokenHeads[headIndex][dimension] * rowWeights[keyIndex], 0
+        )
+      ));
+    }
+
+    return { scores, weights, outputs };
+  });
+
+  const concatenated = inputVectors.map((_, tokenIndex) =>
+    flattenHeads(headResults.map((head) => head.outputs[tokenIndex]))
+  );
+  const projectedOutputs = concatenated.map((vector) =>
+    projectVector(vector, parameters.output.weights, parameters.output.bias)
+  );
+  const selectedHeadIndex = inRangeInteger(options.selectedHead, 0, config.numHeads - 1)
+    ? options.selectedHead
+    : 0;
+  const selectedHead = headResults[selectedHeadIndex];
+
+  return {
+    queries,
+    keys,
+    values,
+    splitQueries,
+    splitKeys,
+    splitValues,
+    query: queries[focusIndex],
+    scores: selectedHead.scores[focusIndex],
+    weights: selectedHead.weights[focusIndex],
+    allScores: headResults.map((head) => head.scores),
+    allWeights: headResults.map((head) => head.weights),
+    headOutputs: headResults.map((head) => head.outputs[focusIndex]),
+    concatenated: concatenated[focusIndex],
+    output: projectedOutputs[focusIndex],
+    outputs: projectedOutputs,
+    mask,
+    headSize,
+    selectedHeadIndex,
+    numHeads: config.numHeads,
+  };
 }
 
 function relu(vector) {
   return vector.map((value) => Math.max(0, value));
 }
 
-function meanWeightedVectors(vectors, weights) {
-  return vectors[0].map((_, dimension) =>
-    vectors.reduce((sum, vector, index) => sum + vector[dimension] * weights[index], 0)
-  );
+function addShapeTrace(trace, blockIndex, operation, inputShape, outputShape) {
+  trace.push({
+    block: blockIndex + 1,
+    operation,
+    inputShape,
+    outputShape,
+  });
 }
 
-export function calculateSelfAttention(inputVectors, focusIndex = 0) {
-  if (!Array.isArray(inputVectors) || inputVectors.length === 0 ||
-      !inputVectors.every((vector) => isFiniteVector(vector) && vector.length === EMBEDDING_SIZE)) {
-    throw new TypeError("Self-attention needs at least one valid input vector.");
+function validateNormOverrides(scale, shift, embeddingSize) {
+  if (!Number.isFinite(scale) || scale < -5 || scale > 5) {
+    throw new RangeError("LayerNorm scale must be between -5 and 5.");
   }
-  if (!Number.isInteger(focusIndex) || focusIndex < 0 || focusIndex >= inputVectors.length) {
-    throw new RangeError("Focus index is outside the token sequence.");
+  if (!Number.isFinite(shift) || shift < -5 || shift > 5) {
+    throw new RangeError("LayerNorm shift must be between -5 and 5.");
   }
-
-  const queries = inputVectors.map((vector) => projectVector(vector, QUERY_WEIGHTS, QUERY_BIAS));
-  const keys = inputVectors.map((vector) => projectVector(vector, KEY_WEIGHTS, KEY_BIAS));
-  const values = inputVectors.map((vector) => projectVector(vector, VALUE_WEIGHTS, VALUE_BIAS));
-  const query = queries[focusIndex];
-  const scores = keys.map((key) => dotProduct(query, key) / Math.sqrt(EMBEDDING_SIZE));
-  const weights = softmax(scores);
-  const output = meanWeightedVectors(values, weights);
-
-  return { queries, keys, values, query, scores, weights, output };
+  return {
+    gamma: Array(embeddingSize).fill(scale),
+    beta: Array(embeddingSize).fill(shift),
+  };
 }
 
-export function analyzeTransformer(input, focusIndex = 0, usePositionalEncoding = true) {
-  const { tokens, omittedCount } = tokenizeText(input);
+export function analyzeTransformer(
+  input,
+  focusIndex = 0,
+  usePositionalEncoding = true,
+  configInput = {},
+  options = {}
+) {
+  const config = normalizeTransformerConfig(configInput);
+  const { tokens, omittedCount } = tokenizeText(input, config.maxSequenceLength);
   const tokenData = tokens.map((token, position) => {
-    const embedding = getTokenEmbedding(token);
-    const positionVector = positionalEncoding(position);
+    const embedding = getTokenEmbedding(token, config.embeddingSize);
+    const positionVector = positionalEncoding(position, config.embeddingSize);
     const inputVector = usePositionalEncoding
       ? addVectors(embedding.vector, positionVector)
       : [...embedding.vector];
@@ -211,39 +457,113 @@ export function analyzeTransformer(input, focusIndex = 0, usePositionalEncoding 
   });
 
   if (tokenData.length === 0) {
-    return { tokens: [], omittedCount, focusIndex: 0, attention: null, block: null };
+    return {
+      config,
+      tokens: [],
+      omittedCount,
+      focusIndex: 0,
+      attention: null,
+      block: null,
+      blocks: [],
+      shapeTrace: [],
+      parameters: null,
+    };
   }
 
   const selectedIndex = Math.min(Math.max(0, Math.trunc(focusIndex) || 0), tokenData.length - 1);
-  const attention = calculateSelfAttention(tokenData.map((token) => token.input), selectedIndex);
-  const selectedInput = tokenData[selectedIndex].input;
-  const residualAfterAttention = addVectors(selectedInput, attention.output);
-  const normalizedAfterAttention = layerNormalize(residualAfterAttention);
-  const feedForwardHidden = relu(projectVector(
-    normalizedAfterAttention,
-    FEED_FORWARD_W1,
-    FEED_FORWARD_B1
-  ));
-  const feedForwardOutput = projectVector(
-    feedForwardHidden,
-    FEED_FORWARD_W2,
-    FEED_FORWARD_B2
+  const norm = validateNormOverrides(
+    options.normScale ?? 1,
+    options.normBias ?? 0,
+    config.embeddingSize
   );
-  const residualAfterFeedForward = addVectors(normalizedAfterAttention, feedForwardOutput);
-  const blockOutput = layerNormalize(residualAfterFeedForward);
+  const parameters = options.parameters ?? createTransformerParameters(config);
+  if (!Array.isArray(parameters.blocks) || parameters.blocks.length !== config.numBlocks) {
+    throw new RangeError("Transformer parameters do not match the configured block count.");
+  }
 
-  return {
-    tokens: tokenData,
-    omittedCount,
-    focusIndex: selectedIndex,
-    attention,
-    block: {
+  let hidden = tokenData.map((token) => [...token.input]);
+  const blocks = [];
+  const shapeTrace = [];
+  addShapeTrace(shapeTrace, 0, "Token embeddings + positions", [tokens.length, config.embeddingSize], [tokens.length, config.embeddingSize]);
+
+  parameters.blocks.forEach((blockParameters, blockIndex) => {
+    const attention = calculateSelfAttention(hidden, selectedIndex, {
+      numHeads: config.numHeads,
+      attentionMode: config.attentionMode,
+      selectedHead: options.selectedHead ?? 0,
+      parameters: blockParameters,
+    });
+    addShapeTrace(shapeTrace, blockIndex, "Q / K / V projections", [tokens.length, config.embeddingSize], [tokens.length, config.embeddingSize]);
+    addShapeTrace(shapeTrace, blockIndex, "Split attention heads", [tokens.length, config.embeddingSize], [config.numHeads, tokens.length, attention.headSize]);
+    addShapeTrace(shapeTrace, blockIndex, "Attention scores + mask", [config.numHeads, tokens.length, attention.headSize], [config.numHeads, tokens.length, tokens.length]);
+    addShapeTrace(shapeTrace, blockIndex, "Head outputs + concatenate", [config.numHeads, tokens.length, tokens.length], [tokens.length, config.embeddingSize]);
+    addShapeTrace(shapeTrace, blockIndex, "Output projection", [tokens.length, config.embeddingSize], [tokens.length, config.embeddingSize]);
+
+    const residualAfterAttention = hidden.map((vector, index) =>
+      addVectors(vector, attention.outputs[index])
+    );
+    const norm1 = {
+      gamma: options.parameters ? blockParameters.norm1.gamma : norm.gamma,
+      beta: options.parameters ? blockParameters.norm1.beta : norm.beta,
+    };
+    const normalizedAfterAttention = layerNormSequence(residualAfterAttention, norm1);
+    addShapeTrace(shapeTrace, blockIndex, "Attention residual + LayerNorm", [tokens.length, config.embeddingSize], [tokens.length, config.embeddingSize]);
+
+    const feedForwardHidden = normalizedAfterAttention.map((vector) =>
+      relu(projectVector(vector, blockParameters.feedForward1.weights, blockParameters.feedForward1.bias))
+    );
+    const feedForwardOutput = feedForwardHidden.map((vector) =>
+      projectVector(vector, blockParameters.feedForward2.weights, blockParameters.feedForward2.bias)
+    );
+    addShapeTrace(shapeTrace, blockIndex, "Feed-forward expansion + ReLU", [tokens.length, config.embeddingSize], [tokens.length, config.feedForwardSize]);
+    addShapeTrace(shapeTrace, blockIndex, "Feed-forward projection", [tokens.length, config.feedForwardSize], [tokens.length, config.embeddingSize]);
+
+    const residualAfterFeedForward = normalizedAfterAttention.map((vector, index) =>
+      addVectors(vector, feedForwardOutput[index])
+    );
+    const norm2 = {
+      gamma: options.parameters ? blockParameters.norm2.gamma : norm.gamma,
+      beta: options.parameters ? blockParameters.norm2.beta : norm.beta,
+    };
+    const output = layerNormSequence(residualAfterFeedForward, norm2);
+    addShapeTrace(shapeTrace, blockIndex, "Feed-forward residual + LayerNorm", [tokens.length, config.embeddingSize], [tokens.length, config.embeddingSize]);
+
+    blocks.push({
+      attention,
       residualAfterAttention,
       normalizedAfterAttention,
       feedForwardHidden,
       feedForwardOutput,
       residualAfterFeedForward,
-      output: blockOutput,
+      output,
+      norm1,
+      norm2,
+    });
+    hidden = output;
+  });
+
+  const finalBlock = blocks[blocks.length - 1];
+  const selectedHead = finalBlock.attention.selectedHeadIndex;
+
+  return {
+    config,
+    tokens: tokenData,
+    omittedCount,
+    focusIndex: selectedIndex,
+    selectedHead,
+    attention: finalBlock.attention,
+    block: {
+      residualAfterAttention: finalBlock.residualAfterAttention[selectedIndex],
+      normalizedAfterAttention: finalBlock.normalizedAfterAttention[selectedIndex],
+      feedForwardHidden: finalBlock.feedForwardHidden[selectedIndex],
+      feedForwardOutput: finalBlock.feedForwardOutput[selectedIndex],
+      residualAfterFeedForward: finalBlock.residualAfterFeedForward[selectedIndex],
+      output: finalBlock.output[selectedIndex],
+      norm1: finalBlock.norm1,
+      norm2: finalBlock.norm2,
     },
+    blocks,
+    shapeTrace,
+    parameters,
   };
 }
