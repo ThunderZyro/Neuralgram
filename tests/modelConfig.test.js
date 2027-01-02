@@ -15,6 +15,7 @@ test("provides valid versioned defaults for dense and transformer models", () =>
 
   assert.equal(MODEL_CONFIG_VERSION, 1);
   assert.equal(MODEL_CONFIG_SCHEMA.properties.schemaVersion.const, 1);
+  assert.equal(MODEL_CONFIG_SCHEMA.allOf.length, 2);
   assert.equal(validateModelConfig(dense).valid, true);
   assert.equal(validateModelConfig(transformer).valid, true);
   assert.deepEqual(dense.architecture.layerSizes, [2, 4, 1]);

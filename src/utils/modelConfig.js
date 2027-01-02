@@ -51,6 +51,16 @@ export const MODEL_CONFIG_SCHEMA = Object.freeze({
       oneOf: [DENSE_ARCHITECTURE_SCHEMA, TRANSFORMER_ARCHITECTURE_SCHEMA],
     },
   },
+  allOf: [
+    {
+      if: { properties: { modelType: { const: "dense" } }, required: ["modelType"] },
+      then: { properties: { architecture: DENSE_ARCHITECTURE_SCHEMA } },
+    },
+    {
+      if: { properties: { modelType: { const: "transformer" } }, required: ["modelType"] },
+      then: { properties: { architecture: TRANSFORMER_ARCHITECTURE_SCHEMA } },
+    },
+  ],
 });
 
 function isRecord(value) {
@@ -146,7 +156,7 @@ export function validateModelConfig(input) {
     if (!Array.isArray(sizes) || sizes.length < 2 || sizes.length > 5) {
       errors.push("A dense model must have 2 to 5 layer sizes.");
     } else {
-      if (!sizes.every((size) => isIntegerInRange(size, 1, 16))) {
+      if (!sizes.every((size, index) => Object.prototype.hasOwnProperty.call(sizes, index) && isIntegerInRange(size, 1, 16))) {
         errors.push("Dense layer sizes must be integers from 1 to 16.");
       }
       if (!isIntegerInRange(sizes[0], 1, 8)) {
