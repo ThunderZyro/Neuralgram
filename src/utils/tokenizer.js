@@ -292,7 +292,7 @@ export function trainBPE(corpus, options = {}) {
  */
 export function trainWordPiece(corpus, options = {}) {
   const source = String(corpus ?? "");
-  const preTokens = splitWords(source);
+  const preTokens = splitModelPretokens(source);
   const words = preTokens.filter((token) => !isWhitespaceToken(token));
   const wordFrequencies = new Map();
   for (const word of words) {
@@ -352,7 +352,7 @@ export function trainWordPiece(corpus, options = {}) {
       right.score - left.score ||
       right.frequency - left.frequency ||
       splitCharacters(right.raw).length - splitCharacters(left.raw).length ||
-      left.token.localeCompare(right.token)
+      (left.token < right.token ? -1 : left.token > right.token ? 1 : 0)
     );
 
   const requestedSize = Math.max(
@@ -445,7 +445,7 @@ function encodeWordPiecePieces(source, model, options) {
   const unknownToken = String(options.unknownToken || "[UNK]");
   const pieces = [];
 
-  for (const preToken of splitWords(source)) {
+  for (const preToken of splitModelPretokens(source)) {
     if (isWhitespaceToken(preToken)) {
       pieces.push({ token: preToken, kind: "separator" });
       continue;
