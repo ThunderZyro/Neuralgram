@@ -238,7 +238,44 @@ CURRENT IMPLEMENTATION
      It does not implement dropout, gradient-based transformer training,
      learned positional embeddings, or external pretrained-model compatibility.
 
-10. Global Nerd Mode
+
+10. Unified Model Studio — Milestone 4
+   - Route: /studio; Home provides a compact Model Studio entry point.
+   - One workspace with four keyboard-operable stages: Configure, Train, Inspect,
+     and Evaluate.
+   - Supports versioned dense feed-forward and decoder-style transformer
+     configuration using src/utils/modelConfig.js; invalid values and incompatible
+     transformer head dimensions are rejected with inline validation.
+   - Dense configuration supports 1–8 input features, 0–3 hidden layers of
+     1–16 units, ReLU/sigmoid/tanh hidden activation, one output, and the existing
+     XOR/circle/linear educational tasks.
+   - Transformer configuration supports 4–128 embedding dimensions, 1–12 blocks,
+     1–16 divisible attention heads, 4–512 feed-forward width, 1–512 sequence
+     length, and causal/bidirectional attention.
+   - Live architecture graph, exact weight/bias/LayerNorm parameter counts, and
+     estimated numeric parameter payload (eight bytes per JavaScript number).
+   - Nerd Mode exposes live architecture signatures, dimension notation, and
+     parameter-count equations; Extra explanations controls optional stage copy.
+     The estimate excludes JS array/object overhead and activation memory.
+   - Seeded initialization reuses createNetworkParameters and
+     createTransformerParameters. Equal configurations and seeds reproduce the
+     same initial state.
+   - Dense Train stage reuses full-batch trainNetworkStep on the existing fixed
+     datasets, with Step / Train 10 and loss history.
+   - Transformer Train stage explicitly reports that gradient-based transformer
+     optimization is not currently implemented; it does not imply training.
+   - Inspect stage exposes actual dense matrices/biases and transformer projection,
+     feed-forward, and LayerNorm tensor shapes/counts.
+   - Dense Evaluate stage reports dataset loss, accuracy or mean absolute error,
+     plus sample predictions. Transformer Evaluate runs the actual configured
+     forward pass and exposes token attention weights, final representations,
+     and operation shape traces.
+   - No dataset upload, cloud persistence, external inference, checkpoint import,
+     or model file export is added in this milestone.
+   - Model graph/statistics helpers: src/utils/modelStudio.js; tests:
+     tests/modelStudio.test.js; page styles: src/studio.css.
+
+11. Global Nerd Mode
    - Upper-right header toggle labelled Nerd Mode, with active ON/OFF state.
    - Disabled by default; persisted in the existing localStorage preferences.
    - Replaces beginner-facing page titles and selected labels with technical terminology.
@@ -262,12 +299,12 @@ CURRENT IMPLEMENTATION
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
-11. About and project context
+12. About and project context
    - Route: /about.
    - Concise project purpose, educational scope, and direct links to all eight modules.
    - Source repository link is available on the About page.
 
-12. Feedback and comments
+13. Feedback and comments
    - Route: /feedback.
    - Shared Utterances comment thread backed by public GitHub Issue #14 in ThunderZyro/Neuralgram.
    - Direct link to Issue #14 remains available if the embedded widget is blocked; the Utterances GitHub App must be authorized for the embedded widget.
@@ -276,7 +313,7 @@ CURRENT IMPLEMENTATION
    - Theme follows the site theme (light or dark).
    - Feedback is stored on GitHub, not in browser localStorage.
 
-13. Shared site preferences
+14. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -298,7 +335,7 @@ CURRENT IMPLEMENTATION
    - Shared preference parsing and validation: src/utils/preferences.js;
      tests: tests/preferences.test.js.
 
-14. Accessibility and interaction polish
+15. Accessibility and interaction polish
    - A keyboard-visible Skip to content link targets the main content region on
      every route.
    - The active lesson navigation link exposes aria-current="page".
@@ -310,7 +347,7 @@ CURRENT IMPLEMENTATION
      the Google Fonts request.
 
 
-15. Responsive mobile implementation
+16. Responsive mobile implementation
    - Mobile responsiveness is a required part of every page and feature, not a
      final optional polish step.
    - The current responsive baseline is implemented in src/polish.css. Preserve
@@ -346,7 +383,7 @@ CURRENT IMPLEMENTATION
    - If browser/device testing is unavailable, state that limitation; a passing
      production build alone does not prove responsive behavior.
 
-16. v8.0.0 Foundation (implemented; 8.0.0 remains in progress)
+17. v8.0.0 Foundation (implemented; 8.0.0 remains in progress)
    - Shared tensor utilities are available in src/utils/tensor.js.
    - Tensor operations include rectangular-shape inspection, exact shape assertions,
      bounded tensor creation, map, element-wise add/subtract/multiply, scalar scaling,
@@ -406,7 +443,8 @@ TECH STACK
 
 ROUTES
 ------
-- / — Home
+- / — Home with the Model Studio entry point
+- /studio — Unified Model Studio
 - /learn/neuron — Neuron Explorer
 - /learn/architecture — Network Architecture
 - /learn/forward-pass — Forward Pass
@@ -427,6 +465,7 @@ Application:
 - src/utils/preferences.js
 - src/styles.css
 - src/polish.css
+- src/studio.css
 - src/nerd-mode.css
 - src/themes/themes.js
 
@@ -457,6 +496,7 @@ Pages:
 - src/pages/BackpropagationPage.jsx
 - src/pages/ReinforcementLearningPage.jsx
 - src/pages/TransformerPage.jsx
+- src/pages/StudioPage.jsx
 - src/pages/AboutPage.jsx
 - src/pages/FeedbackPage.jsx
 
@@ -465,6 +505,7 @@ Utilities:
 - src/utils/tensor.js
 - src/utils/seededRandom.js
 - src/utils/modelConfig.js
+- src/utils/modelStudio.js
 - src/utils/neuron.js
 - src/utils/tokenizer.js
 - src/utils/networkTraining.js
@@ -478,6 +519,7 @@ Tests:
 - tests/tensor.test.js
 - tests/seededRandom.test.js
 - tests/modelConfig.test.js
+- tests/modelStudio.test.js
 - tests/forwardPass.test.js
 - tests/neuron.test.js
 - tests/tokenizer.test.js
@@ -493,7 +535,9 @@ NOT IMPLEMENTED / KNOWN LIMITATIONS
 - The Backpropagation Explorer still evaluates one sample at a time and is separate from the dataset trainer.
 - Function approximation, continuous-state environments, and policy-gradient algorithms.
 - Transformer features not implemented: dropout, learned positional embeddings, gradient-based transformer training, and verified pretrained model import/compatibility.
-- Server-side parameter storage, saved user presets, accounts, or cloud sync.
+- CSV import, deterministic train/validation split, mini-batch training, and training/validation metrics.
+- Gradient-based transformer training and transformer optimizer controls.
+- Model checkpoint import/export, browser-local named experiment saves, and cloud sync.
 - A project license (none selected yet).
 
 ROADMAP
@@ -708,9 +752,14 @@ DEVELOPMENT RULES
 - Milestone 3, Tokenizer Workbench, implements separate educational BPE and
   WordPiece trainers/encoders, editable corpora and vocabularies, pre-token and
   merge/candidate traces, Unicode-aware segmentation, and deterministic tests.
-- Next implementation milestone: Unified Model Studio shell with Configure,
-  Train, Inspect, and Evaluate stages. Do not mark the Model Studio or v8.0.0
-  release complete until all acceptance criteria and deployment checks pass.
+- Milestone 4, Unified Model Studio, adds the /studio four-stage workspace,
+  dense and transformer configuration, live architecture and parameter/memory
+  estimates, deterministic initialization, dense training, actual parameter
+  inspection, and dense/transformer evaluation.
+- Next implementation milestone: Dataset and Training Workbench expansion —
+  local CSV import, deterministic train/validation split, mini-batch updates,
+  and validation metrics. v8.0.0 remains incomplete until every acceptance
+  criterion and final deployment check passes.
 
 BUILD / VERIFICATION
 --------------------

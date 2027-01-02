@@ -21,7 +21,14 @@ A minimal, interactive lab for neural networks, language-model foundations, and 
 
 ## About and feedback
 
-The About page summarizes the project and links to all eight modules. The Feedback page hosts a shared GitHub-backed comment thread for bug reports and improvement ideas. Comments are public and posting requires a GitHub account.
+The About page summarizes the project and links to all eight modules. The Home page also links to the unified [Model Studio](https://thunderzyro.github.io/Neuralgram/#/studio). The Feedback page hosts a shared GitHub-backed comment thread for bug reports and improvement ideas. Comments are public and posting requires a GitHub account.
+
+## Model Studio
+
+The [Model Studio](https://thunderzyro.github.io/Neuralgram/#/studio) unifies four stages: Configure, Train, Inspect, and Evaluate. Configure dense feed-forward or decoder-style transformer models, review their live architecture, parameter count, and approximate numeric storage before initialization, then inspect deterministic model state.
+
+Dense models reuse the existing full-batch educational trainer and fixed XOR, circle, or linear datasets. Transformer configurations can be initialized, inspected, and evaluated through the multi-head forward-pass engine; gradient-based transformer training is not implemented. The memory estimate uses eight bytes per JavaScript number and excludes array/object overhead and activations. Studio work remains local to the browser.
+
 
 ## Reinforcement Learning
 
@@ -73,11 +80,15 @@ The transformer playground uses a small fixed vocabulary expanded to configured 
 
 ## v8.0.0 foundation (in progress)
 
-The first major-release foundation adds reusable tensor operations, a seeded pseudo-random source, and a versioned model-configuration format for dense and transformer experiments. The application release remains **v1.2.0** while the 8.0.0 roadmap is implemented in stages.
+The first four major-release milestones add reusable tensor operations, seeded randomness, versioned model configurations, a configurable transformer core, educational BPE/WordPiece tokenizers, and the four-stage Model Studio workspace. The application release remains **v1.2.0** while the 8.0.0 roadmap is implemented in stages.
 
-## v8.0.0 Transformer Core
+## v8.0.0 milestones
 
-Implemented the second major-release milestone: configurable multi-head attention, causal/bidirectional masks, stacked transformer blocks, LayerNorm scale/shift, and a live tensor-shape inspector. The Model Studio and full v8.0.0 release remain in progress.
+- **Milestone 2 — Transformer Core:** configurable multi-head attention, causal/bidirectional masks, stacked transformer blocks, LayerNorm scale/shift, and tensor-shape inspection.
+- **Milestone 3 — Tokenizer Workbench:** educational BPE and WordPiece trainers, encoders, editable corpus/vocabulary, and deterministic tests.
+- **Milestone 4 — Model Studio:** Configure/Train/Inspect/Evaluate workspace, dense/transformer configuration, live architecture and parameter/memory estimates, seeded initialization, dense full-batch training, parameter inspection, and evaluation.
+
+The Model Studio and full v8.0.0 release remain in progress. Next: local CSV import, seeded train/validation splits, mini-batch optimization, and validation metrics.
 
 ## Deployment
 
