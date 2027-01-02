@@ -1,40 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { THEMES } from "../themes/themes.js";
+import { normalizePreferences, DEFAULT_PREFERENCES } from "../utils/preferences.js";
 
 const STORAGE_KEY = "neuralgram-preferences";
-const defaults = {
-  theme: "neural-dark",
-  fontSize: 100,
-  layoutDensity: "compact",
-  animationIntensity: "standard",
-  animationSpeed: "normal",
-  showDiagramLabels: true,
-  showExplanations: false,
-  nerdMode: false,
-  defaultExplanation: "visual",
-};
-
 const ThemeContext = createContext(null);
 
 function readPreferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!saved || typeof saved !== "object") return defaults;
-    return {
-      ...defaults,
-      ...saved,
-      theme: THEMES.some((theme) => theme.id === saved.theme) ? saved.theme : defaults.theme,
-      fontSize: Math.min(120, Math.max(90, Number(saved.fontSize) || defaults.fontSize)),
-      layoutDensity: ["compact", "comfortable"].includes(saved.layoutDensity) ? saved.layoutDensity : defaults.layoutDensity,
-      animationIntensity: ["reduced", "standard", "full"].includes(saved.animationIntensity) ? saved.animationIntensity : defaults.animationIntensity,
-      animationSpeed: ["slow", "normal", "fast"].includes(saved.animationSpeed) ? saved.animationSpeed : defaults.animationSpeed,
-      showDiagramLabels: typeof saved.showDiagramLabels === "boolean" ? saved.showDiagramLabels : defaults.showDiagramLabels,
-      showExplanations: typeof saved.showExplanations === "boolean" ? saved.showExplanations : defaults.showExplanations,
-      nerdMode: typeof saved.nerdMode === "boolean" ? saved.nerdMode : defaults.nerdMode,
-      defaultExplanation: ["visual", "math"].includes(saved.defaultExplanation) ? saved.defaultExplanation : defaults.defaultExplanation,
-    };
+    return normalizePreferences(saved);
   } catch {
-    return defaults;
+    return { ...DEFAULT_PREFERENCES };
   }
 }
 
@@ -42,11 +17,29 @@ export function ThemeProvider({ children }) {
   const [settings, setSettings] = useState(readPreferences);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme;
-    document.documentElement.dataset.animation = settings.animationIntensity;
-    document.documentElement.dataset.density = settings.layoutDensity;
-    document.documentElement.dataset.nerdMode = settings.nerdMode ? "on" : "off";
-    document.documentElement.style.setProperty("--root-font-size", (settings.fontSize * 0.16) + "px");
+    const root = document.documentElement;
+    root.dataset.theme = settings.theme;
+    root.dataset.animation = settings.animationIntensity;
+    root.dataset.animationSpeed = settings.animationSpeed;
+    root.dataset.motionStyle = settings.motionStyle;
+    root.dataset.pageTransitions = settings.pageTransitions ? "on" : "off";
+    root.dataset.hoverEffects = settings.hoverEffects ? "on" : "off";
+    root.dataset.ambientMotion = settings.ambientMotion ? "on" : "off";
+    root.dataset.density = settings.layoutDensity;
+    root.dataset.contentWidth = settings.contentWidth;
+    root.dataset.contrast = settings.contrastMode;
+    root.dataset.nerdMode = settings.nerdMode ? "on" : "off";
+    root.style.setProperty("--root-font-size", (settings.fontSize * 0.16) + "px");
+    root.style.setProperty(
+      "--content-width",
+      settings.contentWidth === "wide" ? "1440px" : "1180px"
+    );
+    root.style.setProperty(
+      "--motion-duration",
+      settings.animationSpeed === "slow" ? "360ms" :
+        settings.animationSpeed === "fast" ? "120ms" : "220ms"
+    );
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {
@@ -55,7 +48,7 @@ export function ThemeProvider({ children }) {
   }, [settings]);
 
   const updateSetting = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
-  const resetSettings = () => setSettings(defaults);
+  const resetSettings = () => setSettings({ ...DEFAULT_PREFERENCES });
   const value = useMemo(() => ({ settings, updateSetting, resetSettings }), [settings]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

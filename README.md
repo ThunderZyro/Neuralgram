@@ -37,7 +37,7 @@ Switch between the standard learning interface and a technical presentation with
 
 ## Preferences
 
-Ten themes, font scaling, compact or comfortable spacing, animation controls, diagram labels, optional explanations, and a default Visual or Math lesson view. Preferences persist in the browser.
+Ten themes, font scaling, compact/comfortable spacing, standard/wide content width, high-contrast mode, and Visual/Math defaults. Motion controls include Reduced/Standard/Full intensity, speed, Fade/Slide/Scale/Spring page transitions, hover effects, and ambient animations. Page motion respects the operating-system reduced-motion preference. Settings persist locally and older saved preferences migrate automatically.
 
 ## Run locally
 

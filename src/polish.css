@@ -403,3 +403,122 @@ button, .nav-link, .theme-choice, .training-button, .rl-text-button { touch-acti
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* User-configurable site motion, layout and accessibility preferences */
+:root {
+  --content-width: 1180px;
+  --motion-duration: 220ms;
+}
+.topbar,
+.main-content {
+  width: min(var(--content-width), calc(100% - 48px));
+}
+:root[data-content-width="wide"] .home-hero h1 { max-width: 900px; }
+:root[data-animation-speed="slow"] .module-card,
+:root[data-animation-speed="slow"] .nav-link,
+:root[data-animation-speed="slow"] .settings-trigger,
+:root[data-animation-speed="slow"] .about-module-link {
+  transition-duration: 360ms;
+}
+:root[data-animation-speed="normal"] .module-card,
+:root[data-animation-speed="normal"] .nav-link,
+:root[data-animation-speed="normal"] .settings-trigger,
+:root[data-animation-speed="normal"] .about-module-link {
+  transition-duration: 220ms;
+}
+:root[data-animation-speed="fast"] .module-card,
+:root[data-animation-speed="fast"] .nav-link,
+:root[data-animation-speed="fast"] .settings-trigger,
+:root[data-animation-speed="fast"] .about-module-link {
+  transition-duration: 120ms;
+}
+:root[data-hover-effects="off"] .module-card:hover,
+:root[data-hover-effects="off"] .settings-trigger:hover,
+:root[data-hover-effects="off"] .settings-trigger.is-open,
+:root[data-hover-effects="off"] .about-module-link:hover,
+:root[data-hover-effects="off"] .run-forward-button:hover {
+  transform: none;
+  filter: none;
+}
+:root[data-hover-effects="off"] .module-card:hover {
+  border-color: var(--border);
+  background: var(--surface);
+}
+:root[data-hover-effects="off"] .module-card:hover .module-card-bottom > svg {
+  transform: none;
+}
+:root[data-contrast="high"] {
+  --muted: color-mix(in srgb, var(--text) 78%, var(--bg));
+  --faint: color-mix(in srgb, var(--text) 66%, var(--bg));
+  --border: color-mix(in srgb, var(--text) 38%, var(--bg));
+}
+:root[data-contrast="high"] button:focus-visible,
+:root[data-contrast="high"] a:focus-visible,
+:root[data-contrast="high"] input:focus-visible,
+:root[data-contrast="high"] select:focus-visible,
+:root[data-contrast="high"] textarea:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+:root[data-ambient-motion="on"][data-animation="standard"] .hero-mini-visual b {
+  animation: neuralgram-pulse 3.8s ease-in-out infinite;
+}
+:root[data-ambient-motion="on"][data-animation="full"] .hero-mini-visual b {
+  animation: neuralgram-pulse 2.4s ease-in-out infinite;
+}
+:root[data-ambient-motion="on"][data-animation="full"] .hero-mini-visual span {
+  animation: neuralgram-float 4.8s ease-in-out infinite;
+}
+:root[data-ambient-motion="on"][data-animation="full"] .hero-mini-visual span:nth-child(2) { animation-delay: -.8s; }
+:root[data-ambient-motion="on"][data-animation="full"] .hero-mini-visual span:nth-child(3) { animation-delay: -1.6s; }
+:root[data-ambient-motion="on"][data-animation="full"] .hero-mini-visual span:nth-child(4) { animation-delay: -2.4s; }
+:root[data-ambient-motion="on"][data-animation="full"] .hero-mini-visual span:nth-child(5) { animation-delay: -3.2s; }
+:root[data-ambient-motion="on"][data-animation="full"] .module-card {
+  animation: neuralgram-card-enter 460ms both;
+}
+:root[data-ambient-motion="on"][data-animation="full"] .module-card:nth-child(2) { animation-delay: 45ms; }
+:root[data-ambient-motion="on"][data-animation="full"] .module-card:nth-child(3) { animation-delay: 90ms; }
+:root[data-ambient-motion="on"][data-animation="full"] .module-card:nth-child(4) { animation-delay: 135ms; }
+:root[data-ambient-motion="on"][data-animation="full"] .module-card:nth-child(5) { animation-delay: 180ms; }
+:root[data-ambient-motion="on"][data-animation="full"] .module-card:nth-child(6) { animation-delay: 225ms; }
+:root[data-ambient-motion="on"][data-animation="full"] .module-card:nth-child(7) { animation-delay: 270ms; }
+:root[data-ambient-motion="on"][data-animation="full"] .module-card:nth-child(8) { animation-delay: 315ms; }
+@keyframes neuralgram-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 46%, transparent); }
+  50% { transform: scale(1.24); box-shadow: 0 0 27px var(--accent); }
+}
+@keyframes neuralgram-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@keyframes neuralgram-card-enter {
+  from { opacity: 0; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.settings-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: .62rem;
+  line-height: 1.5;
+}
+.settings-section select {
+  min-height: 36px;
+}
+@media (max-width: 680px) {
+  .topbar,
+  .main-content {
+    width: calc(100% - 28px);
+  }
+  .settings-panel {
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(78vh, 720px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ambient-motion="on"] .hero-mini-visual b,
+  :root[data-ambient-motion="on"] .hero-mini-visual span,
+  :root[data-ambient-motion="on"] .module-card {
+    animation: none !important;
+  }
+}
