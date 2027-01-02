@@ -119,3 +119,107 @@ test("unknown-token fallback preserves a complete unmatched grapheme sequence", 
   assert.equal(result.tokens[0].kind, "unknown");
   assert.equal(result.decodedText, source);
 });
+
+
+test("BPE learns deterministic ranked merges and encodes with the learned rules", async () => {
+  const { trainBPE, tokenizeWithModel } = await import("../src/utils/tokenizer.js");
+  const model = trainBPE("abab abab", { maxMerges: 2 });
+
+  assert.deepEqual(
+    model.mergeRules.map(({ left, right, token, frequency }) => ({ left, right, token, frequency })),
+    [
+      { left: "a", right: "b", token: "ab", frequency: 4 },
+      { left: "ab", right: "ab", token: "abab", frequency: 2 },
+    ]
+  );
+  const encoded = tokenizeWithModel("abab abab", "bpe", model);
+  assert.deepEqual(encoded.tokens.map((piece) => piece.token), ["abab", " ", "abab"]);
+  assert.equal(encoded.decodedText, "abab abab");
+});
+
+test("BPE pair-frequency ties resolve by first corpus occurrence", async () => {
+  const { trainBPE } = await import("../src/utils/tokenizer.js");
+  const model = trainBPE("ab ab cd cd", { maxMerges: 2 });
+
+  assert.deepEqual(
+    model.mergeRules.map((rule) => rule.token),
+    ["ab", "cd"]
+  );
+});
+
+test("BPE unknown graphemes use the unknown ID while preserving original text", async () => {
+  const { trainBPE, tokenizeWithModel } = await import("../src/utils/tokenizer.js");
+  const model = trainBPE("cat cat", { maxMerges: 4 });
+  const result = tokenizeWithModel("cab", "bpe", model, { unknownFallback: "unknown" });
+
+  assert.equal(result.tokens.at(-1).kind, "unknown");
+  assert.equal(result.tokens.at(-1).token, "[UNK]");
+  assert.equal(result.decodedText, "cab");
+});
+
+test("BPE reserves stable IDs for BOS, EOS, and unknown tokens", async () => {
+  const { trainBPE, tokenizeWithModel } = await import("../src/utils/tokenizer.js");
+  const model = trainBPE("abab abab", { maxMerges: 2 });
+  const result = tokenizeWithModel("abab", "bpe", model, {
+    startId: 20,
+    addBos: true,
+    addEos: true,
+  });
+
+  assert.equal(result.tokens[0].id, 20 + model.vocabulary.length);
+  assert.equal(result.tokens.at(-1).id, 21 + model.vocabulary.length);
+  assert.equal(result.tokens[1].token, "abab");
+  assert.equal(result.decodedText, "abab");
+});
+
+test("WordPiece uses greedy longest-match with ## continuation pieces", async () => {
+  const { tokenizeWithModel } = await import("../src/utils/tokenizer.js");
+  const model = { vocabulary: ["un", "##happy", "u", "##n", "##h", "##a", "##p", "##y"] };
+  const result = tokenizeWithModel("unhappy", "wordpiece", model);
+
+  assert.deepEqual(result.tokens.map((piece) => piece.token), ["un", "##happy"]);
+  assert.equal(result.decodedText, "unhappy");
+});
+
+test("WordPiece maps a word with no complete segmentation to one unknown token", async () => {
+  const { tokenizeWithModel } = await import("../src/utils/tokenizer.js");
+  const model = { vocabulary: ["un", "##n", "##h"] };
+  const result = tokenizeWithModel("unhappy", "wordpiece", model);
+
+  assert.deepEqual(result.tokens.map((piece) => piece.token), ["[UNK]"]);
+  assert.equal(result.tokens[0].original, "unhappy");
+  assert.equal(result.decodedText, "unhappy");
+});
+
+test("WordPiece training is deterministic and always retains its required base pieces", async () => {
+  const { trainWordPiece } = await import("../src/utils/tokenizer.js");
+  const corpus = "banana banana bandana\nband banana";
+  const first = trainWordPiece(corpus, { vocabSize: 20 });
+  const second = trainWordPiece(corpus, { vocabSize: 20 });
+
+  assert.deepEqual(first, second);
+  assert.ok(first.vocabulary.length >= first.baseVocabulary.length);
+  assert.ok(first.trainingSteps.length > 0);
+  assert.ok(first.vocabulary.includes("b"));
+  assert.ok(first.vocabulary.includes("##a"));
+});
+
+test("WordPiece trained from a corpus can encode and decode its training text", async () => {
+  const { trainWordPiece, tokenizeWithModel } = await import("../src/utils/tokenizer.js");
+  const corpus = "small neural models learn\nsmall models learn";
+  const model = trainWordPiece(corpus, { vocabSize: 64 });
+  const result = tokenizeWithModel(corpus, "wordpiece", model);
+
+  assert.equal(result.decodedText, corpus);
+  assert.equal(result.tokens.some((piece) => piece.kind === "unknown"), false);
+});
+
+test("WordPiece preserves Unicode grapheme clusters as vocabulary units", async () => {
+  const { trainWordPiece, tokenizeWithModel } = await import("../src/utils/tokenizer.js");
+  const source = "👩🏽‍💻👩🏽‍💻";
+  const model = trainWordPiece(source, { vocabSize: 8 });
+  const result = tokenizeWithModel(source, "wordpiece", model);
+
+  assert.deepEqual(result.tokens.map((piece) => piece.token), ["👩🏽‍💻", "👩🏽‍💻"]);
+  assert.equal(result.decodedText, source);
+});

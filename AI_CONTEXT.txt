@@ -123,20 +123,32 @@ CURRENT IMPLEMENTATION
    - Sigmoid uses a numerically stable implementation for large positive and
      negative inputs.
 
-5. Tokenizers
+5. Tokenizers and Tokenizer Workbench
    - Route: /learn/tokenizers.
-   - Word, character, and custom subword modes.
+   - Five modes: word, Unicode grapheme, custom greedy subword, BPE, and WordPiece.
    - Token pieces, IDs, character/token/unique/vocabulary counts, and decoded
-     text preview update live.
-   - Character mode uses Intl.Segmenter grapheme segmentation where supported,
-     keeping joined emoji and combining marks together.
-   - Custom mode supports editable vocabulary, greedy longest-match behavior,
-     unmatched-character or unknown-token fallback, BOS/EOS markers, and
-     configurable starting token ID.
-   - Token ID sequence can be copied; clipboard success/failure is surfaced.
-   - Advanced settings are collapsed by default.
-   - Custom subword mode is a teaching demo, not exact BPE, WordPiece, or
-     Unigram tokenization.
+     text preview update live. Token ID sequences can be copied.
+   - BPE training uses an editable local corpus, Unicode-aware pre-tokenization,
+     grapheme symbols, deterministic adjacent-pair frequency counts, stable
+     first-occurrence tie-breaking, configurable merge limits, and ranked merge
+     application during encoding.
+   - BPE exposes initial and learned vocabulary entries, each merge and its
+     frequency, pre-tokenization, unknown-character fallback, and decoded text.
+   - WordPiece training constructs a corpus-scored subword candidate vocabulary,
+     retains required initial/continuation grapheme pieces, and exposes candidate
+     frequency/score traces. Encoding uses greedy longest-match lookup with
+     ## continuation prefixes; a word that cannot be fully segmented maps to
+     one unknown token.
+   - BPE and WordPiece training corpora and resulting vocabularies are editable;
+     custom vocabulary changes affect the active encoder.
+   - Both learned modes support configurable token ID offsets, BOS/EOS markers,
+     unknown-token IDs, token ID copying, and decode previews.
+   - WordPiece and BPE are separate implementations. Their educational corpus
+     training methods do not claim compatibility with external tokenizer
+     vocabularies, byte-level rules, or model-specific pre-tokenizers.
+   - Character mode and learned-model pre-tokenization use Intl.Segmenter where
+     supported to preserve complete Unicode grapheme clusters.
+   - Advanced token settings remain collapsed by default.
 
 6. Network Training
    - Route: /learn/training.
@@ -237,8 +249,9 @@ CURRENT IMPLEMENTATION
    - Neuron: affine functional, activation transfer, input Jacobian, parameter gradient.
    - Architecture: layer-shape signature, matrix dimensions, edge and parameter cardinality.
    - Forward Pass: vectorized affine recurrence and computational graph formulation.
-   - Tokenizers: sequence decomposition, vocabulary indexing, greedy prefix algorithm,
-     special-token namespace, and limitations versus canonical tokenizers.
+   - Tokenizers: pre-token decomposition, vocabulary indexing, BPE merge ranks,
+     WordPiece ## continuation matching, special-token namespace, and limits versus
+     external model tokenizer compatibility.
    - Training: empirical-risk minimization, batch objective, reverse-mode adjoints,
      matrix gradients, and full-batch parameter updates.
    - Backpropagation: reverse-mode autodiff, adjoint recurrence, Jacobians, outer products.
@@ -475,7 +488,7 @@ Tests:
 
 NOT IMPLEMENTED / KNOWN LIMITATIONS
 -----------------------------------
-- Exact production BPE, WordPiece, or Unigram tokenization.
+- Exact external-model tokenizer compatibility, byte-level BPE, model-specific pre-tokenizers, Unigram tokenization, and reproduction of external WordPiece training/vocabulary pipelines.
 - Network Training is limited to the built-in XOR, circle, and linear datasets with full-batch gradient descent; it is not a general-purpose ML framework.
 - The Backpropagation Explorer still evaluates one sample at a time and is separate from the dataset trainer.
 - Function approximation, continuous-state environments, and policy-gradient algorithms.
@@ -692,8 +705,11 @@ DEVELOPMENT RULES
 - Milestone 2, Transformer Core, provides multi-head attention, causal and
   bidirectional masks, configurable residual blocks, LayerNorm scale/shift,
   and operation-level tensor-shape inspection.
-- Next implementation milestone: Tokenizer Workbench with BPE and WordPiece,
-  following the documented 8.0.0 order. Do not mark the Model Studio or v8.0.0
+- Milestone 3, Tokenizer Workbench, implements separate educational BPE and
+  WordPiece trainers/encoders, editable corpora and vocabularies, pre-token and
+  merge/candidate traces, Unicode-aware segmentation, and deterministic tests.
+- Next implementation milestone: Unified Model Studio shell with Configure,
+  Train, Inspect, and Evaluate stages. Do not mark the Model Studio or v8.0.0
   release complete until all acceptance criteria and deployment checks pass.
 
 BUILD / VERIFICATION
