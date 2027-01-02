@@ -254,6 +254,8 @@ CURRENT IMPLEMENTATION
      length, and causal/bidirectional attention.
    - Live architecture graph, exact weight/bias/LayerNorm parameter counts, and
      estimated numeric parameter payload (eight bytes per JavaScript number).
+   - Nerd Mode exposes live architecture signatures, dimension notation, and
+     parameter-count equations; Extra explanations controls optional stage copy.
      The estimate excludes JS array/object overhead and activation memory.
    - Seeded initialization reuses createNetworkParameters and
      createTransformerParameters. Equal configurations and seeds reproduce the
@@ -463,6 +465,7 @@ Application:
 - src/utils/preferences.js
 - src/styles.css
 - src/polish.css
+- src/studio.css
 - src/nerd-mode.css
 - src/themes/themes.js
 
@@ -502,6 +505,7 @@ Utilities:
 - src/utils/tensor.js
 - src/utils/seededRandom.js
 - src/utils/modelConfig.js
+- src/utils/modelStudio.js
 - src/utils/neuron.js
 - src/utils/tokenizer.js
 - src/utils/networkTraining.js

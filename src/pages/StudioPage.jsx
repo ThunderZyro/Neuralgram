@@ -116,12 +116,12 @@ function ArchitectureGraph({ nodes }) {
   );
 }
 
-function SectionTitle({ eyebrow, title, detail }) {
+function SectionTitle({ eyebrow, title, detail, showDetail = true }) {
   return (
     <div className="studio-section-title">
       <span>{eyebrow}</span>
       <h2>{title}</h2>
-      {detail && <p>{detail}</p>}
+      {showDetail && detail && <p>{detail}</p>}
     </div>
   );
 }
@@ -401,7 +401,7 @@ export default function StudioPage() {
             <SectionTitle
               eyebrow="01 / CONFIGURE"
               title="Model configuration"
-              detail="Select a supported architecture and adjust its dimensions."
+              detail="Select a supported architecture and adjust its dimensions."\n              showDetail={settings.showExplanations}
             />
 
             <div className="studio-model-type">
@@ -583,6 +583,25 @@ export default function StudioPage() {
                 {summary.modelType === "transformer" && (
                   <p className="studio-assumption-note">Estimate uses eight bytes per JavaScript number. It includes projection/feed-forward weights, biases, and LayerNorm values, but excludes array/object overhead and activations. Token embeddings are fixed lookup vectors.</p>
                 )}
+                {settings.nerdMode && (
+                  <div className="studio-nerd-readout" role="note">
+                    <span>LIVE MODEL SIGNATURE</span>
+                    {summary.modelType === "dense" ? (
+                      <>
+                        <code>n = [{summary.layerSizes.join(", ")}]</code>
+                        <code>P = Σ (nᵢ₋₁ · nᵢ + nᵢ) = {summary.parameterCount}</code>
+                        <small>{summary.connectionCount} weight edges + {summary.neuronCount - summary.layerSizes[0]} bias terms.</small>
+                      </>
+                    ) : (
+                      <>
+                        <code>d={summary.embeddingSize} · h={summary.numHeads} · dₕ={summary.headSize}</code>
+                        <code>f={summary.feedForwardSize} · B={summary.numBlocks} · L≤{summary.maxSequenceLength}</code>
+                        <code>P = B(4d² + 2df + f + 9d) = {summary.parameterCount}</code>
+                        <small>Fixed embedding lookup table excluded from trainable-parameter cardinality.</small>
+                      </>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </aside>
@@ -591,7 +610,7 @@ export default function StudioPage() {
 
       {stage === "train" && (
         <section className="studio-stage-panel">
-          <SectionTitle eyebrow="02 / TRAIN" title="Training" detail="Optimization state and progress for the initialized model." />
+          <SectionTitle eyebrow="02 / TRAIN" title="Training" detail="Optimization state and progress for the initialized model." showDetail={settings.showExplanations} />
           {!currentModel ? (
             <div className="studio-empty"><Cpu size={22} /><strong>Initialize a model first.</strong><p>Return to Configure and initialize the current architecture.</p><button type="button" onClick={() => setStage("configure")}>Open Configure</button></div>
           ) : currentModel.config.modelType === "transformer" ? (
@@ -638,7 +657,7 @@ export default function StudioPage() {
 
       {stage === "inspect" && (
         <section className="studio-stage-panel">
-          <SectionTitle eyebrow="03 / INSPECT" title="Model inspection" detail="Parameter tensors and architecture derived from the initialized model state." />
+          <SectionTitle eyebrow="03 / INSPECT" title="Model inspection" detail="Parameter tensors and architecture derived from the initialized model state." showDetail={settings.showExplanations} />
           {!currentModel ? (
             <div className="studio-empty"><Eye size={22} /><strong>Nothing to inspect yet.</strong><p>Initialize a model to generate its parameter state.</p><button type="button" onClick={() => setStage("configure")}>Open Configure</button></div>
           ) : currentModel.config.modelType === "dense" ? (
@@ -679,7 +698,7 @@ export default function StudioPage() {
 
       {stage === "evaluate" && (
         <section className="studio-stage-panel">
-          <SectionTitle eyebrow="04 / EVALUATE" title="Evaluation" detail="Run the current initialized or trained parameters through supported examples." />
+          <SectionTitle eyebrow="04 / EVALUATE" title="Evaluation" detail="Run the current initialized or trained parameters through supported examples." showDetail={settings.showExplanations} />
           {!currentModel ? (
             <div className="studio-empty"><BarChart3 size={22} /><strong>No model is ready to evaluate.</strong><p>Initialize a model from Configure first.</p><button type="button" onClick={() => setStage("configure")}>Open Configure</button></div>
           ) : currentModel.config.modelType === "dense" ? (

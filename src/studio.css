@@ -629,3 +629,28 @@
 @media (prefers-reduced-motion: reduce) {
   .studio-home-entry { transition: none; }
 }
+
+.studio-nerd-readout {
+  display: grid;
+  gap: 7px;
+  margin-top: 13px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.studio-nerd-readout > span {
+  color: var(--accent);
+  font: .52rem "JetBrains Mono", monospace;
+  letter-spacing: .07em;
+}
+.studio-nerd-readout code {
+  color: var(--text);
+  font: .6rem/1.5 "JetBrains Mono", monospace;
+  overflow-wrap: anywhere;
+}
+.studio-nerd-readout small {
+  color: var(--muted);
+  font-size: .54rem;
+  line-height: 1.5;
+}
