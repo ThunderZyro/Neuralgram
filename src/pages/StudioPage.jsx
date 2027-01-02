@@ -401,7 +401,8 @@ export default function StudioPage() {
             <SectionTitle
               eyebrow="01 / CONFIGURE"
               title="Model configuration"
-              detail="Select a supported architecture and adjust its dimensions."\n              showDetail={settings.showExplanations}
+              detail="Select a supported architecture and adjust its dimensions."
+              showDetail={settings.showExplanations}
             />
 
             <div className="studio-model-type">
