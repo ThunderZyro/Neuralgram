@@ -51,7 +51,7 @@ const DATASETS = [
 
 const HEAD_OPTIONS = [1, 2, 4, 8, 16];
 const EMBEDDING_OPTIONS = [4, 8, 16, 32, 64, 128];
-const FEED_FORWARD_OPTIONS = [8, 16, 32, 64, 128, 256, 512];
+const FEED_FORWARD_OPTIONS = [4, 8, 16, 32, 64, 128, 256, 512];
 const SEQUENCE_OPTIONS = [8, 16, 32, 64, 128, 256, 512];
 
 const format = (value, digits = 4) => Number.isFinite(value) ? value.toFixed(digits) : "—";
@@ -77,7 +77,6 @@ function NumberField({ label, value, min, max, onChange, hint }) {
         max={max}
         value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
-        
       />
       {hint && <small>{hint}</small>}
     </label>
@@ -101,7 +100,7 @@ function SelectField({ label, value, onChange, options, hint }) {
 
 function ArchitectureGraph({ nodes }) {
   return (
-    <div className="studio-graph-scroll" aria-label="Model architecture">
+    <div className="studio-graph-scroll" role="img" aria-label="Model architecture graph">
       <div className="studio-graph">
         {nodes.map((node, index) => (
           <div className="studio-graph-step" key={node.id}>

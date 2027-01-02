@@ -239,7 +239,7 @@ CURRENT IMPLEMENTATION
      learned positional embeddings, or external pretrained-model compatibility.
 
 
-16. Unified Model Studio — Milestone 4
+10. Unified Model Studio — Milestone 4
    - Route: /studio; Home provides a compact Model Studio entry point.
    - One workspace with four keyboard-operable stages: Configure, Train, Inspect,
      and Evaluate.
@@ -273,7 +273,7 @@ CURRENT IMPLEMENTATION
    - Model graph/statistics helpers: src/utils/modelStudio.js; tests:
      tests/modelStudio.test.js; page styles: src/studio.css.
 
-10. Global Nerd Mode
+11. Global Nerd Mode
    - Upper-right header toggle labelled Nerd Mode, with active ON/OFF state.
    - Disabled by default; persisted in the existing localStorage preferences.
    - Replaces beginner-facing page titles and selected labels with technical terminology.
@@ -297,12 +297,12 @@ CURRENT IMPLEMENTATION
    - Turning Nerd Mode off restores the standard page vocabulary and typography.
    - Nerd Mode does not alter numerical calculations or model state.
 
-11. About and project context
+12. About and project context
    - Route: /about.
    - Concise project purpose, educational scope, and direct links to all eight modules.
    - Source repository link is available on the About page.
 
-12. Feedback and comments
+13. Feedback and comments
    - Route: /feedback.
    - Shared Utterances comment thread backed by public GitHub Issue #14 in ThunderZyro/Neuralgram.
    - Direct link to Issue #14 remains available if the embedded widget is blocked; the Utterances GitHub App must be authorized for the embedded widget.
@@ -311,7 +311,7 @@ CURRENT IMPLEMENTATION
    - Theme follows the site theme (light or dark).
    - Feedback is stored on GitHub, not in browser localStorage.
 
-13. Shared site preferences
+14. Shared site preferences
    - Ten themes.
    - Font size from 90% to 120%.
    - Layout density: Compact or Comfortable.
@@ -333,7 +333,7 @@ CURRENT IMPLEMENTATION
    - Shared preference parsing and validation: src/utils/preferences.js;
      tests: tests/preferences.test.js.
 
-14. Accessibility and interaction polish
+15. Accessibility and interaction polish
    - A keyboard-visible Skip to content link targets the main content region on
      every route.
    - The active lesson navigation link exposes aria-current="page".
@@ -345,7 +345,7 @@ CURRENT IMPLEMENTATION
      the Google Fonts request.
 
 
-15. Responsive mobile implementation
+16. Responsive mobile implementation
    - Mobile responsiveness is a required part of every page and feature, not a
      final optional polish step.
    - The current responsive baseline is implemented in src/polish.css. Preserve
@@ -381,7 +381,7 @@ CURRENT IMPLEMENTATION
    - If browser/device testing is unavailable, state that limitation; a passing
      production build alone does not prove responsive behavior.
 
-16. v8.0.0 Foundation (implemented; 8.0.0 remains in progress)
+17. v8.0.0 Foundation (implemented; 8.0.0 remains in progress)
    - Shared tensor utilities are available in src/utils/tensor.js.
    - Tensor operations include rectangular-shape inspection, exact shape assertions,
      bounded tensor creation, map, element-wise add/subtract/multiply, scalar scaling,
@@ -392,8 +392,7 @@ CURRENT IMPLEMENTATION
      Equal unsigned 32-bit seed values reproduce the same sequence.
    - Network Training now uses the shared seeded random source for parameter
      initialization; its existing deterministic behavior remains covered by tests.
-   - src/utils/modelConfig.js
-- src/utils/modelStudio.js defines schema version 1 for dense and transformer
+   - src/utils/modelConfig.js defines schema version 1 for dense and transformer
      model configurations, strict validation, defaults, JSON serialization,
      and validated JSON parsing.
    - Dense configuration records layer sizes, activation, task, and seed.
